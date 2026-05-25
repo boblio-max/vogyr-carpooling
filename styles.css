@@ -24,13 +24,13 @@ body {
     padding: 20px 40px;
     background-color: #ffffff;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    border-bottom: 3px solid #0056b3; /* Primary Blue Accent */
+    border-bottom: 3px solid  #17309e; /* Primary Blue Accent */
 }
 
 .logo {
     font-size: 24px;
     font-weight: bold;
-    color: #0056b3; /* Royal Blue */
+    color: #17309e; /* Royal Blue */
     cursor: pointer;
 }
 
@@ -48,7 +48,7 @@ nav a {
 }
 
 nav a:hover {
-    color: #dc3545; /* Crimson Red Hover */
+    color: #ef4444; /* Crimson Red Hover */
 }
 
 /* Navigation Buttons */
@@ -63,8 +63,8 @@ nav button {
 
 .btn-secondary {
     background-color: transparent;
-    color: #0056b3;
-    border: 2px solid #0056b3;
+    color: #17039e;
+    border: 2px solid #17309e;
 }
 
 .btn-secondary:hover {
@@ -72,12 +72,12 @@ nav button {
 }
 
 .btn-primary {
-    background-color: #0056b3;
+    background-color: #17309e;
     color: #ffffff;
 }
 
 .btn-primary:hover {
-    background-color: #004085;
+    background-color: #112478;
 }
 
 /* ==========================================================================
@@ -166,7 +166,7 @@ nav button {
 
 /* Active field highlights in Blue */
 .form-group input:focus {
-    border-color: #0056b3;
+    border-color:  #17039e;
     box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.15);
 }
 
@@ -183,7 +183,7 @@ nav button {
 .btn-submit {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, #0056b3, #004085); /* Darker Blue Theme */
+    background: linear-gradient(135deg, #17039e, #112478); /* Darker Blue Theme */
     color: #ffffff;
     border: none;
     border-radius: 6px;
@@ -196,7 +196,7 @@ nav button {
 
 /* Distinctive Red layout accent for the second action form */
 .btn-submit.accent-btn {
-    background: linear-gradient(135deg, #dc3545, #bd2130); /* Bold Red Theme */
+    background: linear-gradient(135deg, #ef4444, #dc2626); /* Bold Red Theme */
 }
 
 .btn-submit:hover {
@@ -247,7 +247,7 @@ footer {
     color: #94a3b8;
     font-size: 14px;
     margin-top: auto;
-    border-top: 4px solid #dc3545; /* Red top accent line */
+    border-top: 4px solid  #ef4444; /* Red top accent line */
 }
 
 /* ==========================================================================
