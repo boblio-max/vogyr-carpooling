@@ -1,275 +1,411 @@
-/* ==========================================================================
-   1. GLOBAL RESET & BASE STYLES
-   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+:root {
+    --primary: #17309e;
+    --primary-dark: #112478;
+    --accent: #ef4444;
+    --accent-hover: #dc2626;
+    --bg: #f8fafc;
+    --text-dark: #0f172a;
+    --text-light: #ffffff;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
 body {
-    background-color: #f8fafc; /* Crisp, clean off-white */
-    color: #1e293b; /* Deep slate for rich text contrast */
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* -------------------------------------
+   SPLASH SCREEN
+-------------------------------------- */
+.splash-body {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    height: 100vh;
+    margin: 0;
+}
+
+.bubble-container {
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, #ffffff, #f0f4ff);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), inset 0 -5px 15px rgba(23, 48, 158, 0.1);
+    animation: float 3s ease-in-out infinite;
+    transition: all 0.5s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.greeting-text {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: capitalize;
+    letter-spacing: 0.5px;
+    text-align: center;
+    width: 100%;
+}
+
+@keyframes popText {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+/* The burst scales up to cover the screen */
+.bubble-container.burst {
+    animation: burstAnim 0.8s cubic-bezier(0.5, 0, 0.1, 1) forwards;
+}
+
+@keyframes burstAnim {
+    0% { transform: scale(1); opacity: 1; }
+    40% { transform: scale(1.2); opacity: 0.9; }
+    100% { transform: scale(25); opacity: 0; }
+}
+
+/* -------------------------------------
+   AUTH LAYOUT (Welcome, Login, Signup)
+-------------------------------------- */
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+}
+
+/* Decorative background shapes */
+.auth-container::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    right: -5%;
+    width: 500px;
+    height: 500px;
+    background: var(--primary);
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    z-index: 0;
+    animation: pulse 8s ease-in-out infinite alternate;
+}
+.auth-container::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: var(--accent);
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    z-index: 0;
+    animation: pulse 10s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1) translate(0, 0); }
+    100% { transform: scale(1.1) translate(-20px, 20px); }
+}
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 28px;
+    padding: 48px;
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.logo-wrapper {
+    background: rgba(23, 48, 158, 0.08);
+    padding: 18px;
+    border-radius: 24px;
+    margin-bottom: 20px;
+    color: var(--primary);
+}
+
+.auth-logo {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.auth-subtitle {
+    color: #64748b;
+    font-size: 16px;
+    margin-bottom: 36px;
+    text-align: center;
     line-height: 1.5;
 }
 
-/* ==========================================================================
-   2. NAVIGATION BAR
-   ========================================================================== */
-.navbar {
+/* Back Button */
+.back-btn {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    padding: 20px 40px;
-    background-color: #ffffff;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    border-bottom: 3px solid  #17309e; /* Primary Blue Accent */
+    color: var(--text-dark);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+.back-btn:hover {
+    transform: translateX(-4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    color: var(--primary);
 }
 
-.logo {
-    font-size: 24px;
-    font-weight: bold;
-    color: #17309e; /* Royal Blue */
-    cursor: pointer;
-}
-
-nav {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-nav a {
-    text-decoration: none;
-    color: #475569;
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
-
-nav a:hover {
-    color: #ef4444; /* Crimson Red Hover */
-}
-
-/* Navigation Buttons */
-nav button {
-    padding: 10px 20px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
+/* -------------------------------------
+   BUTTONS & FORMS
+-------------------------------------- */
+.btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 16px;
     font-weight: 600;
-    transition: all 0.2s ease;
-}
-
-.btn-secondary {
-    background-color: transparent;
-    color: #17039e;
-    border: 2px solid #17309e;
-}
-
-.btn-secondary:hover {
-    background-color: rgba(0, 86, 179, 0.05);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    display: block;
 }
 
 .btn-primary {
-    background-color: #17309e;
-    color: #ffffff;
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
 .btn-primary:hover {
-    background-color: #112478;
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
 }
 
-/* ==========================================================================
-   3. HERO & HEADLINE SECTION
-   ========================================================================== */
-.hero-container {
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 0 20px;
+.btn-secondary {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    margin-top: 16px;
 }
 
-.hero-text {
-    text-align: center;
-    margin-bottom: 40px;
+.btn-secondary:hover {
+    background: rgba(23, 48, 158, 0.05);
+    transform: translateY(-2px);
 }
 
-.hero-text h1 {
-    font-size: 42px;
-    color: #0f172a;
-    margin-bottom: 10px;
-    font-weight: 800;
-}
-
-.hero-text p {
-    font-size: 18px;
-    color: #64748b;
-}
-
-/* ==========================================================================
-   4. DUAL FORM CARDS GRID
-   ========================================================================== */
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 30px;
-    margin-bottom: 50px;
-}
-
-.form-card {
-    background: #ffffff;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-    border: 1px solid #e2e8f0;
-}
-
-.form-card h2 {
-    font-size: 24px;
-    color: #0f172a;
-    margin-bottom: 4px;
-}
-
-.form-card .subtitle {
-    font-size: 14px;
-    color: #64748b;
-    margin-bottom: 24px;
-}
-
-/* ==========================================================================
-   5. INTERACTIVE FORM FIELDS
-   ========================================================================== */
 .form-group {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 18px;
+    width: 100%;
+    margin-bottom: 20px;
+    position: relative;
+    text-align: left;
 }
 
 .form-group label {
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    color: #334155;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
 }
 
 .form-group input {
-    padding: 12px;
-    border: 2px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 15px;
-    color: #1e293b;
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Active field highlights in Blue */
-.form-group input:focus {
-    border-color:  #17039e;
-    box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.15);
-}
-
-/* Side-by-side split for date/time elements */
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-/* ==========================================================================
-   6. ACTION BUTTONS (The Red & Blue Accents)
-   ========================================================================== */
-.btn-submit {
     width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, #17039e, #112478); /* Darker Blue Theme */
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 2px solid #e2e8f0;
     font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 10px;
-    transition: transform 0.1s ease, opacity 0.2s ease;
+    outline: none;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.9);
 }
 
-/* Distinctive Red layout accent for the second action form */
-.btn-submit.accent-btn {
-    background: linear-gradient(135deg, #ef4444, #dc2626); /* Bold Red Theme */
+.form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(23, 48, 158, 0.1);
+    background: #ffffff;
 }
 
-.btn-submit:hover {
-    opacity: 0.95;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.btn-submit:active {
-    transform: scale(0.98);
-}
-
-/* ==========================================================================
-   7. MAP WRAPPER
-   ========================================================================== */
-.map-section {
-    max-width: 1200px;
-    margin: 0 auto 60px auto;
-    padding: 0 20px;
-}
-
-.map-container {
-    background-color: #ffffff;
-    padding: 24px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    border: 1px solid #e2e8f0;
-}
-
-.map-container h2 {
-    font-size: 22px;
-    color: #0f172a;
-    margin-bottom: 4px;
-}
-
-.map-container p {
-    color: #64748b;
-    margin-bottom: 20px;
+.auth-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
     font-size: 15px;
+    margin-top: 24px;
+    display: inline-block;
+    transition: opacity 0.2s;
 }
 
-/* ==========================================================================
-   8. FOOTER
-   ========================================================================== */
-footer {
-    text-align: center;
-    padding: 40px 20px;
-    background-color: #0f172a; /* Dark Blue/Navy base to keep layout grounded */
+.auth-link:hover {
+    opacity: 0.8;
+}
+
+/* -------------------------------------
+   PROFILE SETUP (Avatar)
+-------------------------------------- */
+.avatar-upload {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 32px;
+    cursor: pointer;
+    display: block;
+}
+
+.avatar-preview {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: 4px solid white;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.avatar-upload:hover .avatar-preview {
+    transform: scale(1.05);
+    border-color: #f8fafc;
+}
+
+.avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-icon {
     color: #94a3b8;
-    font-size: 14px;
-    margin-top: auto;
-    border-top: 4px solid  #ef4444; /* Red top accent line */
 }
 
-/* ==========================================================================
-   9. RESPONSIVE MEDIA QUERIES
-   ========================================================================== */
-@media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 15px;
-        padding: 15px 20px;
-    }
+.upload-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: var(--primary);
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 3px solid white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
 
-    .hero-text h1 {
-        font-size: 32px;
-    }
+.avatar-upload:hover .upload-badge {
+    transform: scale(1.1);
+}
 
-    .form-grid {
-        grid-template-columns: 1fr;
+@media (max-width: 600px) {
+    .auth-card {
+        padding: 32px 24px;
+        border-radius: 20px;
     }
+    .back-btn {
+        top: 20px;
+        left: 20px;
+    }
+}
 
-    .form-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
+/* -------------------------------------
+   IDLE ANIMATIONS
+-------------------------------------- */
+body.is-idle .auth-card {
+    animation: idleFloat 4s ease-in-out infinite;
+}
+
+@keyframes idleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+body.is-idle .auth-container::before {
+    animation: idlePulse1 6s ease-in-out infinite alternate;
+}
+body.is-idle .auth-container::after {
+    animation: idlePulse2 6s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes idlePulse1 {
+    0% { transform: scale(1) translate(0, 0); filter: blur(80px); }
+    100% { transform: scale(1.6) translate(-40px, 40px); filter: blur(100px); background: #38bdf8; } /* Adds cyan hue */
+}
+
+@keyframes idlePulse2 {
+    0% { transform: scale(1) translate(0, 0); filter: blur(80px); }
+    100% { transform: scale(1.6) translate(40px, -40px); filter: blur(120px); background: #fbbf24; } /* Adds yellow hue */
+}
+
+body.is-idle .auth-logo {
+    animation: textGlow 3s ease-in-out infinite;
+}
+
+@keyframes textGlow {
+    0%, 100% { text-shadow: 0 0 0px rgba(23,48,158,0); }
+    50% { text-shadow: 0 0 20px rgba(23,48,158,0.6); }
+}
+
+body.is-idle .logo-wrapper svg {
+    animation: spinSlow 12s linear infinite;
+}
+
+@keyframes spinSlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
