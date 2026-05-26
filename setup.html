@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoDrive - Profile Setup</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2 class="auth-logo" style="font-size: 30px;">Complete Profile</h2>
+            <p class="auth-subtitle">Help others recognize you at pickup</p>
+            
+            <form action="#" style="width: 100%;">
+                <!-- Interactive Avatar Upload -->
+                <label for="avatar-input" class="avatar-upload">
+                    <div class="avatar-preview" id="preview">
+                        <svg class="avatar-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div class="upload-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <input type="file" id="avatar-input" style="display: none;" accept="image/*">
+                </label>
+
+                <div class="form-group">
+                    <label>Home Address</label>
+                    <input type="text" placeholder="123 Main St, Springfield" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" placeholder="(555) 123-4567" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Complete Setup</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script to handle avatar image preview -->
+    <script>
+        const input = document.getElementById('avatar-input');
+        const preview = document.getElementById('preview');
+
+        input.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    preview.innerHTML = `<img src="${event.target.result}" alt="Avatar">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+    <script src="idle-animations.js"></script>
+</body>
+</html>
