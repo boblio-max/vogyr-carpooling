@@ -3,61 +3,338 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CoDrive - Profile Setup</title>
+    <title>CoDrive - Complete Profile</title>
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .step-container {
+            display: none;
+            width: 100%;
+        }
+        .step-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin: 20px 0 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
 <body>
     <div class="auth-container">
-        <div class="auth-card">
-            <h2 class="auth-logo" style="font-size: 30px;">Complete Profile</h2>
-            <p class="auth-subtitle">Help others recognize you at pickup</p>
+        <div class="auth-card" style="max-width: 500px; padding: 40px;">
+            <h2 class="auth-logo" style="font-size: 28px;">Complete Profile</h2>
+            <p class="auth-subtitle" id="step-desc">Step 1 of 4: Profile photo & contact info</p>
             
-            <form action="#" style="width: 100%;">
-                <!-- Interactive Avatar Upload -->
-                <label for="avatar-input" class="avatar-upload">
-                    <div class="avatar-preview" id="preview">
-                        <svg class="avatar-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                    </div>
-                    <div class="upload-badge">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="17 8 12 3 7 8"></polyline>
-                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                        </svg>
-                    </div>
-                    <input type="file" id="avatar-input" style="display: none;" accept="image/*">
-                </label>
-
-                <div class="form-group">
-                    <label>Home Address</label>
-                    <input type="text" placeholder="123 Main St, Springfield" required>
-                </div>
-                <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="tel" placeholder="(555) 123-4567" required>
-                </div>
+            <div class="progress-bar-container">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <form id="setup-form" style="width: 100%;">
                 
-                <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Complete Setup</button>
+                <!-- STEP 1: AVATAR & BASIC DETAILS -->
+                <div class="step-container active" id="step-1">
+                    <!-- Interactive Avatar Upload -->
+                    <label for="avatar-input" class="avatar-upload">
+                        <div class="avatar-preview" id="preview">
+                            <svg class="avatar-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="upload-badge">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <input type="file" id="avatar-input" style="display: none;" accept="image/*">
+                    </label>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="setup-phone" placeholder="e.g., (425) 555-0199" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Home Address / Neighborhood</label>
+                        <input type="text" id="setup-address" placeholder="e.g., Bothell, WA" required>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next Step</button>
+                </div>
+
+                <!-- STEP 2: SPORTS ACADEMY & CLUB (REQUIRED) -->
+                <div class="step-container" id="step-2">
+                    <div class="form-group">
+                        <label for="setup-club">Select Sports Academy / Club</label>
+                        <select id="setup-club" onchange="toggleCustomClubField()" required>
+                            <option value="" disabled selected>Choose academy...</option>
+                            <option value="Pacific Batting Lanes">🏏 Pacific Batting Lanes</option>
+                            <option value="Redmond Youth Soccer Club">⚽ Redmond Youth Soccer Club</option>
+                            <option value="Woodinville Baseball League">⚾ Woodinville Baseball League</option>
+                            <option value="Bothell Hoops Academy">🏀 Bothell Hoops Academy</option>
+                            <option value="Seattle Cricket Academy">🏏 Seattle Cricket Academy</option>
+                            <option value="Bellevue Tennis Elite">🎾 Bellevue Tennis Elite</option>
+                            <option value="other">✍️ Other Club (Type below...)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="custom-club-group" style="display: none;">
+                        <label>Specify Club / Academy Name</label>
+                        <input type="text" id="setup-club-custom" placeholder="e.g., Woodinville Cricket Association">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Squad / Age Group Name</label>
+                        <input type="text" id="setup-team" placeholder="e.g., Under 15 Thunderbolts" required>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 15px;">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(1)" style="margin:0;">Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(3)" style="margin:0;">Next Step</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: DRIVER / VEHICLE PREFERENCES -->
+                <div class="step-container" id="step-3">
+                    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
+                        Are you planning to offer rides to other players on your squad? If so, enter vehicle details. (Skip if not driving)
+                    </p>
+
+                    <div class="form-group">
+                        <label>Vehicle Make & Model</label>
+                        <input type="text" id="setup-car-model" placeholder="e.g., Tesla Model Y">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Color</label>
+                            <input type="text" id="setup-car-color" placeholder="e.g., Metallic Blue">
+                        </div>
+                        <div class="form-group">
+                            <label>License Plate</label>
+                            <input type="text" id="setup-car-plate" placeholder="e.g., PBL-GO">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Seats Available</label>
+                        <input type="number" id="setup-car-seats" min="1" max="8" placeholder="3">
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 15px;">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(2)" style="margin:0;">Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(4)" style="margin:0;">Next Step</button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: CARPOOL PREFERENCES & FINISH -->
+                <div class="step-container" id="step-4">
+                    <div class="form-group">
+                        <label>Maximum Pickup Deviation (miles)</label>
+                        <select id="setup-pref-distance">
+                            <option value="5">Within 5 miles</option>
+                            <option value="10" selected>Within 10 miles</option>
+                            <option value="15">Within 15 miles</option>
+                            <option value="25">Within 25 miles</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time Window Flexibility (minutes)</label>
+                        <select id="setup-pref-flex">
+                            <option value="10">Within 10 minutes</option>
+                            <option value="15" selected>Within 15 minutes</option>
+                            <option value="30">Within 30 minutes</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 25px;">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep(3)" style="margin:0;">Back</button>
+                        <button type="submit" class="btn btn-primary animate-btn" style="margin:0; background: #10b981; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);">Complete Onboarding</button>
+                    </div>
+                </div>
             </form>
         </div>
     </div>
 
     <!-- Script to handle avatar image preview -->
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
     <script>
+        // Security check
+        const currentUser = CoDrive.getCurrentUser();
+        if (!currentUser) {
+            CoDriveFx.showToast('Please register or sign in to complete your profile!', 'error');
+            setTimeout(() => { window.location.href = 'signup.html'; }, 1000);
+        }
+
+        // Avatar Logic
         const input = document.getElementById('avatar-input');
         const preview = document.getElementById('preview');
+        let avatarBase64 = '';
 
         input.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(event) {
-                    preview.innerHTML = `<img src="${event.target.result}" alt="Avatar">`;
+                    avatarBase64 = event.target.result;
+                    preview.innerHTML = `<img src="${avatarBase64}" alt="Avatar">`;
                 };
                 reader.readAsDataURL(file);
+            }
+        });
+
+        // Wizard navigation
+        function nextStep(stepNum) {
+            // Validate required inputs on current step before moving
+            if (stepNum === 2) {
+                const phone = document.getElementById('setup-phone').value;
+                const address = document.getElementById('setup-address').value;
+                if (!phone || !address) {
+                    CoDriveFx.showToast('Please fill out all contact details.', 'error');
+                    return;
+                }
+            } else if (stepNum === 3) {
+                const club = document.getElementById('setup-club').value;
+                const team = document.getElementById('setup-team').value;
+                if (!club || !team) {
+                    CoDriveFx.showToast('Please enter your sports club and team squad.', 'error');
+                    return;
+                }
+            }
+
+            // Move to next step
+            document.querySelectorAll('.step-container').forEach(c => c.classList.remove('active'));
+            document.getElementById(`step-${stepNum}`).classList.add('active');
+            
+            // Update progress bar
+            const fill = document.getElementById('progress-fill');
+            fill.style.width = `${stepNum * 25}%`;
+
+            // Update description
+            const desc = document.getElementById('step-desc');
+            const descriptions = [
+                'Step 1 of 4: Profile photo & contact info',
+                'Step 2 of 4: Sports academy & squad',
+                'Step 3 of 4: Vehicle credentials',
+                'Step 4 of 4: Match preferences'
+            ];
+            desc.textContent = descriptions[stepNum - 1];
+        }
+
+        function prevStep(stepNum) {
+            document.querySelectorAll('.step-container').forEach(c => c.classList.remove('active'));
+            document.getElementById(`step-${stepNum}`).classList.add('active');
+            
+            const fill = document.getElementById('progress-fill');
+            fill.style.width = `${stepNum * 25}%`;
+
+            const desc = document.getElementById('step-desc');
+            const descriptions = [
+                'Step 1 of 4: Profile photo & contact info',
+                'Step 2 of 4: Sports academy & squad',
+                'Step 3 of 4: Vehicle credentials',
+                'Step 4 of 4: Match preferences'
+            ];
+            desc.textContent = descriptions[stepNum - 1];
+        }
+
+        function toggleCustomClubField() {
+            const clubVal = document.getElementById('setup-club').value;
+            const customGroup = document.getElementById('custom-club-group');
+            if (clubVal === 'other') {
+                customGroup.style.display = 'block';
+                document.getElementById('setup-club-custom').required = true;
+            } else {
+                customGroup.style.display = 'none';
+                document.getElementById('setup-club-custom').required = false;
+            }
+        }
+
+        // Form Submit
+        document.getElementById('setup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Resolve club
+            let club = document.getElementById('setup-club').value;
+            if (club === 'other') {
+                club = document.getElementById('setup-club-custom').value;
+            }
+
+            const phone = document.getElementById('setup-phone').value;
+            const address = document.getElementById('setup-address').value;
+            const team = document.getElementById('setup-team').value;
+
+            // Vehicle info
+            const make = document.getElementById('setup-car-model').value;
+            const color = document.getElementById('setup-car-color').value;
+            const plate = document.getElementById('setup-car-plate').value;
+            const seats = document.getElementById('setup-car-seats').value;
+
+            let vehicle = null;
+            let role = currentUser.role;
+
+            if (make) {
+                vehicle = { make, model: '', color, plate }; // make holds make/model
+                // If they add vehicle details, make sure their role becomes driver-enabled
+                role = 'driver'; 
+            }
+
+            // Preferences
+            const maxDistance = parseInt(document.getElementById('setup-pref-distance').value);
+            const timeFlexibility = parseInt(document.getElementById('setup-pref-flex').value);
+
+            const profileData = {
+                phone,
+                address,
+                club,
+                team,
+                avatar: avatarBase64 || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150',
+                role,
+                vehicle,
+                preferences: { maxDistance, timeFlexibility }
+            };
+
+            const res = CoDrive.updateProfile(profileData);
+
+            if (res.success) {
+                CoDriveFx.showToast('Profile completed successfully! Welcome to the squad.', 'success');
+                
+                // Prefill any search/offer pending from landing
+                const searchPending = sessionStorage.getItem('codrive_search_pending');
+                const offerPending = sessionStorage.getItem('codrive_offer_pending');
+
+                setTimeout(() => {
+                    if (searchPending) {
+                        window.location.href = 'find-ride.html';
+                    } else if (offerPending) {
+                        window.location.href = 'offer-ride.html';
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                }, 1200);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
             }
         });
     </script>

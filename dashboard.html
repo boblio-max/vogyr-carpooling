@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoDrive - Member Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- === LEFT SIDEBAR NAVIGATION === -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                <circle cx="7" cy="17" r="2"/>
+                <path d="M9 17h6"/>
+                <circle cx="17" cy="17" r="2"/>
+            </svg>
+            <span>CoDrive</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active">
+                <a href="dashboard.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"/>
+                        <rect x="14" y="3" width="7" height="5"/>
+                        <rect x="14" y="12" width="7" height="9"/>
+                        <rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <span>Find a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="offer-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Offer a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="matches.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>My Matches</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="settings.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Parent</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- === MAIN PANEL === -->
+    <main class="main-panel">
+        
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="dashboard-title">
+                <h1>Member Dashboard</h1>
+                <p>Track your carpools, matches, and coordination timeline</p>
+            </div>
+
+            <div class="dashboard-header-actions">
+                <!-- Verified Club Badge -->
+                <div class="academy-badge">
+                    <span id="club-badge-icon">🏏</span>
+                    <span id="user-club-badge">Pacific Batting Lanes</span>
+                </div>
+
+                <!-- Bell Notifications -->
+                <button class="notification-bell-btn" onclick="markAllNotificationsRead()" aria-label="Notifications">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <div class="notification-badge" id="notif-badge" style="display: none;">0</div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="dashboard-content">
+            
+            <!-- Welcome Jumbotron -->
+            <div class="welcome-banner">
+                <h2 id="welcome-message">Welcome back, User!</h2>
+                <p>You have 3 active carpool requests pending review. Ready to coordinate your ride?</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="stat-trips">0</div>
+                        <div class="stat-label">Listed Rides</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="stat-matches">0</div>
+                        <div class="stat-label">Total Matches</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value">5.0</div>
+                        <div class="stat-label">Safety Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Layout columns -->
+            <div class="dashboard-grid">
+                
+                <!-- LEFT COLUMN -->
+                <div class="left-col">
+                    
+                    <!-- Quick action buttons -->
+                    <div class="quick-actions-row">
+                        <div class="action-card" onclick="window.location.href='find-ride.html'">
+                            <div class="action-card-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                            </div>
+                            <h4>Find a Ride</h4>
+                            <p>Commute matching headed to your sports complex</p>
+                        </div>
+                        <div class="action-card accent-hover" onclick="window.location.href='offer-ride.html'">
+                            <div class="action-card-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </div>
+                            <h4>Offer a Ride</h4>
+                            <p>Share seats and drive with nearby academy athletes</p>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation / Smart Matches -->
+                    <div class="dashboard-panel-card">
+                        <div class="panel-header">
+                            <h3>Recommended Matches</h3>
+                            <a href="find-ride.html" class="panel-link">View All</a>
+                        </div>
+                        <div class="match-card-list" id="recommendations-container">
+                            <p style="color: var(--text-muted); font-size: 14px;">No smart matches found yet. Try tweaking your preferences!</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="right-col">
+                    
+                    <!-- Active Carpool Lists / Requests -->
+                    <div class="dashboard-panel-card">
+                        <div class="panel-header">
+                            <h3>Pending Ride Match Requests</h3>
+                            <a href="matches.html" class="panel-link">Details</a>
+                        </div>
+                        <div class="match-card-list" id="requests-container">
+                            <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">No pending requests received.</p>
+                        </div>
+                    </div>
+
+                    <!-- Timeline activities -->
+                    <div class="dashboard-panel-card">
+                        <div class="panel-header">
+                            <h3>CoDrive Activity Timeline</h3>
+                        </div>
+                        <div class="timeline-list" id="timeline-container">
+                            <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">No timeline notifications.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        // Check Session Authentication
+        const currentUser = CoDrive.getCurrentUser();
+        if (!currentUser) {
+            window.location.href = 'welcome.html';
+        }
+
+        // Render User Navigation Info
+        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+        document.getElementById('sidebar-name').textContent = currentUser.fullName;
+        document.getElementById('sidebar-role').textContent = currentUser.role;
+
+        // Render Header Badges
+        const clubText = document.getElementById('user-club-badge');
+        clubText.textContent = currentUser.club || 'No Club Affiliation';
+        const clubIcon = document.getElementById('club-badge-icon');
+        if (currentUser.club && currentUser.club.toLowerCase().includes('batting')) {
+            clubIcon.textContent = '🏏';
+        } else if (currentUser.club && currentUser.club.toLowerCase().includes('soccer')) {
+            clubIcon.textContent = '⚽';
+        } else if (currentUser.club && currentUser.club.toLowerCase().includes('baseball')) {
+            clubIcon.textContent = '⚾';
+        } else if (currentUser.club && currentUser.club.toLowerCase().includes('hoops')) {
+            clubIcon.textContent = '🏀';
+        } else {
+            clubIcon.textContent = '🏆';
+        }
+
+        // Personalize Welcome Jumbotron
+        document.getElementById('welcome-message').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
+
+        // Render Stats
+        const rides = CoDrive.getMyOffers();
+        const reqs = CoDrive.getMyRequests();
+        const incoming = CoDrive.getIncomingRequests();
+
+        document.getElementById('stat-trips').textContent = rides.length;
+        document.getElementById('stat-matches').textContent = reqs.filter(r => r.status === 'accepted').length + rides.filter(r => r.seatsAvailable < r.seats).length;
+
+        // Update notification count
+        const notifs = CoDrive.getNotifications();
+        const unreadCount = notifs.filter(n => !n.read).length;
+        const badge = document.getElementById('notif-badge');
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount;
+            badge.style.display = 'flex';
+        }
+
+        // Render Smart Recommendations
+        const recs = CoDrive.findSmartMatches();
+        const recsContainer = document.getElementById('recommendations-container');
+        
+        if (recs.length > 0) {
+            recsContainer.innerHTML = '';
+            recs.forEach(ride => {
+                const card = document.createElement('div');
+                card.className = 'ride-card';
+                card.innerHTML = `
+                    <div class="ride-card-header">
+                        <div class="ride-card-driver">
+                            <img src="${ride.driverAvatar}" alt="Driver" class="ride-card-avatar">
+                            <div>
+                                <div class="ride-card-name">${ride.driverName}</div>
+                                <div style="font-size:11px; color:#64748b;">${ride.club}</div>
+                            </div>
+                        </div>
+                        <div class="ride-card-seats">${ride.seatsAvailable} seats left</div>
+                    </div>
+                    <div class="ride-card-route">
+                        <div class="route-node">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82"/></svg>
+                            <span>${ride.startLocation}</span>
+                        </div>
+                        <div class="route-node destination">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
+                            <span>${ride.destination}</span>
+                        </div>
+                    </div>
+                    <div class="ride-card-details">
+                        <span>Date: ${ride.date}</span>
+                        <span>Departs: ${ride.time}</span>
+                        <a href="find-ride.html?rideId=${ride.id}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
+                    </div>
+                `;
+                recsContainer.appendChild(card);
+            });
+        }
+
+        // Render Incoming Requests
+        const reqsContainer = document.getElementById('requests-container');
+        if (incoming.length > 0) {
+            reqsContainer.innerHTML = '';
+            incoming.forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'request-item';
+                card.innerHTML = `
+                    <div class="request-user-info">
+                        <img src="${req.riderAvatar}" alt="Rider" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
+                        <div>
+                            <div style="font-size:13px; font-weight:700;">${req.riderName}</div>
+                            <div style="font-size:11px; color:#64748b;">To: ${req.rideDetails.destination}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button onclick="handleDecline('${req.id}')" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
+                        <button onclick="handleAccept('${req.id}')" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
+                    </div>
+                `;
+                reqsContainer.appendChild(card);
+            });
+        }
+
+        // Render Timeline
+        const timelineContainer = document.getElementById('timeline-container');
+        if (notifs.length > 0) {
+            timelineContainer.innerHTML = '';
+            notifs.slice(0, 4).forEach(notif => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                const timeParsed = new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                item.innerHTML = `
+                    <div class="timeline-dot ${notif.read ? '' : 'unread'}"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-text">${notif.message}</div>
+                        <div class="timeline-time">${timeParsed}</div>
+                    </div>
+                `;
+                timelineContainer.appendChild(item);
+            });
+        }
+
+        // Actions
+        function handleAccept(id) {
+            const res = CoDrive.acceptRequest(id);
+            if (res.success) {
+                CoDriveFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
+                setTimeout(() => { window.location.reload(); }, 1200);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        }
+
+        function handleDecline(id) {
+            const res = CoDrive.declineRequest(id);
+            if (res.success) {
+                CoDriveFx.showToast('Match request declined.', 'info');
+                setTimeout(() => { window.location.reload(); }, 1200);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        }
+
+        function markAllNotificationsRead() {
+            CoDrive.markNotificationsRead();
+            badge.style.display = 'none';
+            CoDriveFx.showToast('Notifications marked as read.', 'info');
+            setTimeout(() => { window.location.reload(); }, 1200);
+        }
+    </script>
+</body>
+</html>
