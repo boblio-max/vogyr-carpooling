@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoDrive - Offer a Ride</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .offer-grid {
+            display: grid;
+            grid-template-columns: 3.2fr 2.8fr;
+            gap: 30px;
+        }
+        
+        .offer-form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+        }
+        
+        .preview-pane {
+            position: sticky;
+            top: 110px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .alert-setup-bar {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .alert-setup-bar a {
+            color: var(--primary);
+            text-decoration: underline;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- === LEFT SIDEBAR NAVIGATION === -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                <circle cx="7" cy="17" r="2"/>
+                <path d="M9 17h6"/>
+                <circle cx="17" cy="17" r="2"/>
+            </svg>
+            <span>CoDrive</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="dashboard.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"/>
+                        <rect x="14" y="3" width="7" height="5"/>
+                        <rect x="14" y="12" width="7" height="9"/>
+                        <rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <span>Find a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="offer-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Offer a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="matches.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>My Matches</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="settings.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Parent</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- === MAIN PANEL === -->
+    <main class="main-panel">
+        
+        <header class="dashboard-header">
+            <div class="dashboard-title">
+                <h1>Offer a Ride</h1>
+                <p>Register driving coordinates and coordinate rides with local sports players</p>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            
+            <!-- Alert bar if vehicle not verified -->
+            <div class="alert-setup-bar" id="vehicle-alert-bar" style="display: none;">
+                <span>💡 You haven't added vehicle details yet. Add details to display safety checks to parents.</span>
+                <a href="settings.html">Verify Vehicle</a>
+            </div>
+
+            <div class="offer-grid">
+                
+                <!-- LEFT FORM COLUMN -->
+                <div class="offer-form-card">
+                    <form id="offer-ride-details-form">
+                        
+                        <div class="form-group">
+                            <label for="offer-start">Starting Location / Area</label>
+                            <input type="text" id="offer-start" placeholder="e.g., Redmond Town Center" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="offer-dest">Destination Sports Complex</label>
+                            <select id="offer-dest" required>
+                                <option value="" disabled selected>Select destination</option>
+                                <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
+                                <option value="Bothell Athletic Complex">Bothell Athletic Complex</option>
+                                <option value="Seattle Cricket Academy Grounds">Seattle Cricket Grounds</option>
+                                <option value="Redmond Sports Center">Redmond Sports Center</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="offer-club">Squad Academy Affiliation</label>
+                            <select id="offer-club" required>
+                                <option value="" disabled selected>Select squad club</option>
+                                <option value="Pacific Batting Lanes">🏏 Pacific Batting Lanes</option>
+                                <option value="Redmond Youth Soccer Club">⚽ Redmond Youth Soccer Club</option>
+                                <option value="Woodinville Baseball League">⚾ Woodinville Baseball League</option>
+                                <option value="Bothell Hoops Academy">🏀 Bothell Hoops Academy</option>
+                                <option value="Seattle Cricket Academy">🏏 Seattle Cricket Academy</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="offer-date">Trip Date</label>
+                                <input type="date" id="offer-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="offer-time">Departure Time</label>
+                                <input type="time" id="offer-time" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="offer-seats">Seats Available</label>
+                                <input type="number" id="offer-seats" min="1" max="8" placeholder="3" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="offer-vehicle">Vehicle Reference Description</label>
+                                <input type="text" id="offer-vehicle" placeholder="e.g., Midnight Blue Tesla Model Y" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 15px; width: 100%; background: var(--accent); box-shadow: 0 4px 15px rgba(239,68,68,0.25);">Publish Active Ride Offer</button>
+                    </form>
+                </div>
+
+                <!-- RIGHT PREVIEW COLUMN (STUNNING MICRO-INTERACTIVE FX) -->
+                <div class="preview-pane">
+                    <h3 style="font-size: 18px; font-weight: 800; color: var(--primary-dark);">Live Card Preview</h3>
+                    
+                    <div class="ride-card" style="background: white; border: 1.5px solid var(--primary); box-shadow: 0 10px 25px rgba(23, 48, 158, 0.06);">
+                        <div class="ride-card-header">
+                            <div class="ride-card-driver">
+                                <img src="" alt="Avatar" class="ride-card-avatar" id="prev-avatar">
+                                <div>
+                                    <div class="ride-card-name" id="prev-name">Driver Name</div>
+                                    <div style="font-size:11px; color:#64748b;" id="prev-club">Academy Club</div>
+                                </div>
+                            </div>
+                            <div class="ride-card-seats" id="prev-seats">3 seats left</div>
+                        </div>
+                        <div class="ride-card-route">
+                            <div class="route-node">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                                <span id="prev-start">Starting Location</span>
+                            </div>
+                            <div class="route-node destination">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
+                                <span id="prev-dest">Destination Sports Complex</span>
+                            </div>
+                        </div>
+                        <div style="font-size:13px; margin-bottom:12px; color:#475569;">
+                            🚙 <strong>Vehicle:</strong> <span id="prev-vehicle">Tesla Model Y</span>
+                        </div>
+                        <div class="ride-card-details">
+                            <span>Date: <span id="prev-date">YYYY-MM-DD</span></span>
+                            <span>Departs: <span id="prev-time">00:00</span></span>
+                            <span style="color:var(--primary); font-weight:700; opacity:0.6;">Active Preview</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        // Route protection
+        const currentUser = CoDrive.getCurrentUser();
+        if (!currentUser) {
+            window.location.href = 'welcome.html';
+        }
+
+        // Render sidebar user
+        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+        document.getElementById('sidebar-name').textContent = currentUser.fullName;
+        document.getElementById('sidebar-role').textContent = currentUser.role;
+
+        // Populate vehicle warning
+        if (!currentUser.vehicle) {
+            document.getElementById('vehicle-alert-bar').style.display = 'flex';
+        }
+
+        // Prefill forms if they have values set
+        if (currentUser.club) {
+            document.getElementById('offer-club').value = currentUser.club;
+        }
+
+        const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
+        document.getElementById('offer-vehicle').value = prefillVehicle;
+
+        // Auto-retrieve landing page values
+        window.addEventListener('DOMContentLoaded', () => {
+            const pendingOffer = sessionStorage.getItem('codrive_offer_pending');
+            if (pendingOffer) {
+                const offer = JSON.parse(pendingOffer);
+                document.getElementById('offer-start').value = offer.startLocation;
+                document.getElementById('offer-dest').value = offer.destination;
+                document.getElementById('offer-seats').value = offer.seats;
+                document.getElementById('offer-time').value = offer.time;
+                document.getElementById('offer-date').value = offer.date;
+                
+                sessionStorage.removeItem('codrive_offer_pending');
+                updatePreviewCard();
+            }
+        });
+
+        // Setup Card Preview Dynamic updates
+        const avatar = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+        document.getElementById('prev-avatar').src = avatar;
+        document.getElementById('prev-name').textContent = currentUser.fullName;
+
+        function updatePreviewCard() {
+            const start = document.getElementById('offer-start').value || 'Starting Neighborhood';
+            const dest = document.getElementById('offer-dest').value || 'Destination Sports Complex';
+            const club = document.getElementById('offer-club').value || currentUser.club || 'Academy Affiliated';
+            const date = document.getElementById('offer-date').value || 'YYYY-MM-DD';
+            const time = document.getElementById('offer-time').value || '00:00';
+            const seats = document.getElementById('offer-seats').value || '3';
+            const vehicle = document.getElementById('offer-vehicle').value || 'Tesla Model Y';
+
+            document.getElementById('prev-start').textContent = start;
+            document.getElementById('prev-dest').textContent = dest;
+            document.getElementById('prev-club').textContent = club;
+            document.getElementById('prev-date').textContent = date;
+            document.getElementById('prev-time').textContent = time;
+            document.getElementById('prev-seats').textContent = `${seats} seats left`;
+            document.getElementById('prev-vehicle').textContent = vehicle;
+        }
+
+        // Listeners for live updates
+        ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreviewCard);
+            document.getElementById(id).addEventListener('change', updatePreviewCard);
+        });
+
+        // Initialize preview
+        updatePreviewCard();
+
+        // Form Submit
+        document.getElementById('offer-ride-details-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const startLocation = document.getElementById('offer-start').value;
+            const destination = document.getElementById('offer-dest').value;
+            const club = document.getElementById('offer-club').value;
+            const date = document.getElementById('offer-date').value;
+            const time = document.getElementById('offer-time').value;
+            const seats = document.getElementById('offer-seats').value;
+            const vehicleInfo = document.getElementById('offer-vehicle').value;
+
+            const res = CoDrive.offerRide({ startLocation, destination, date, time, seats, club, vehicleInfo });
+
+            if (res.success) {
+                CoDriveFx.showToast('Your trip has been published successfully! Watch for match requests on the dashboard.', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1200);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

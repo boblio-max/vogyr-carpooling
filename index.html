@@ -9,225 +9,228 @@
 <body>
 
     <!-- === NAVBAR === -->
-    <header class="navbar">
-
-        <div class="logo">CoDrive</div>
+    <header class="navbar" id="navbar">
+        <a href="index.html" class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                <circle cx="7" cy="17" r="2"/>
+                <path d="M9 17h6"/>
+                <circle cx="17" cy="17" r="2"/>
+            </svg>
+            CoDrive
+        </a>
 
         <nav>
             <a href="#how-it-works">How it Works</a>
             <a href="#safety">Safety</a>
-            <a href="#matches">Matches</a>   <!-- Shubh added this-->
-
-            <button class="btn-secondary">Log In</button>
-            <button class="btn-primary">Sign Up</button>
+            <a href="#map">Routes Map</a>
+            <a href="about.html">About Us</a>
+            <div id="nav-auth-buttons" style="display: flex; gap: 12px; align-items: center;">
+                <a href="login.html" class="btn btn-secondary" id="login-nav-btn">Log In</a>
+                <a href="signup.html" class="btn btn-primary" id="signup-nav-btn">Sign Up</a>
+            </div>
         </nav>
-
     </header>
 
-    <!-- === HERO SECTION=== -->
+    <!-- === HERO SECTION === -->
+    <main class="hero-container parallax-container">
+        <!-- Particle FX Background -->
+        <canvas id="particle-canvas"></canvas>
 
-    <main class="hero-container">
-        <section class="hero-text">
-
-            <h1>Share the Ride. Never Miss Practice</h1>
-
-            <p class="hero-subtitle">. <!-- Shubh changed this -->
-                CoDrive helps local sports groups and families safely coordinate
-                carpools for practice, games, and other activities.
+        <section class="hero-text animate-on-scroll" data-animate="fade-up">
+            <h1>Share the Ride.<br>Never Miss Practice.</h1>
+            <p class="hero-subtitle">
+                CoDrive helps local sports groups, academies, and families safely coordinate trusted carpools for practice, matches, batting lanes, and all youth activities.
             </p>
-
             <div class="hero-buttons">
-                <button class="btn-primary">Find a Ride</button>  <!-- So ppl can both find and offer rides ig -->
-                <button class="btn-seconday">Offer a ride</button>
+                <a href="#find-ride-form" class="btn btn-primary">Find a Ride</a>
+                <a href="#offer-ride-form" class="btn btn-secondary">Offer a Ride</a>
             </div>
-
-            <p class="trust-note"> <!-- Idk both gpt, and gemini both want this-->
-                Built for schools, sports clubs, and trusted local communities
+            <p class="trust-note">
+                Sponsoring partner of Pacific Batting Lanes & local sports leagues
             </p>
-
         </section>
 
         <!-- === FORM GRID === -->
-
-        <section class="form-grid">
+        <section class="form-grid animate-on-scroll" data-animate="slide-right" data-delay="150">
             
             <!-- FIND A RIDE -->
-
-            <section class="form-card">
-
+            <section class="form-card tilt-card" id="find-ride-form">
+                <div class="card-glare"></div>
                 <h2>Find a Ride</h2>
+                <p class="subtitle">Request a trusted carpool for upcoming activity</p>
 
-                <p class="subtitle">Request a carpool for upcoming activity</p>
-
-                <form action="#" method="POST">
-
-                    <div class="form-group">
-                        <label for="rider-name">Parent / Child Name</label> <!-- Changes here and lines below make sure to check-->
-                        <input 
-                            type="text" 
-                            id="rider-name" 
-                            placeholder="e.g., Ronit Agarwal" 
-                            required
-                        />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="rider-team">Team / Academy</label>
-                        <input 
-                            type="text" 
-                            id="rider-team" 
-                            placeholder="e.g., Seattle Orcas" 
-                            required
-                        />
-                    </div>
-
+                <form id="landing-find-form">
                     <div class="form-group">
                         <label for="rider-pickup">Pick-Up Location</label>
-                        <input
-                            type="text"
-                            id="rider-pickup"
-                            placeholder="e.g., Bothell Park"
-                            required
-                        />    
+                        <input type="text" id="rider-pickup" placeholder="e.g., Bothell Park & Ride" required />    
                     </div>
 
                     <div class="form-group">
-                        <label for="rider-dest">
-                            Destination (Facility, Complex, Field, etc.)
-                        </label>
-
-                        <input
-                            type="text"
-                            id="rider-dest"
-                            placeholder="e.g., Pacific Batting Lanes"
-                            required
-                        />
+                        <label for="rider-dest">Destination Facility / Academy</label>
+                        <select id="rider-dest" required>
+                            <option value="" disabled selected>Select destination</option>
+                            <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
+                            <option value="Bothell Athletic Complex">Bothell Athletic Complex</option>
+                            <option value="Seattle Cricket Academy Grounds">Seattle Cricket Grounds</option>
+                            <option value="Redmond Sports Center">Redmond Sports Center</option>
+                        </select>
                     </div>
 
                     <div class="form-row">
-
                         <div class="form-group">
                             <label for="rider-date">Date</label>
-
-                            <input 
-                                type="date" 
-                                id="rider-date" 
-                                required
-                            />
+                            <input type="date" id="rider-date" required />
                         </div>
 
                         <div class="form-group">
-                            <label for="rider-time">Time</label>
-
-                            <input 
-                                type="time" 
-                                id="rider-time" 
-                                required
-                            />
+                            <label for="rider-time">Arrival Time</label>
+                            <input type="time" id="rider-time" required />
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-submit">Request a Match</button>
-
+                    <button type="submit" class="btn-submit">Search Matches</button>
                 </form>
-
             </section>
 
-
-            <!-- === OFFER A RIDE === -->
-            <section class="form-card">
+            <!-- OFFER A RIDE -->
+            <section class="form-card tilt-card" id="offer-ride-form">
+                <div class="card-glare"></div>
                 <h2>Offer a Ride</h2>
+                <p class="subtitle">Help local families coordinate and travel together</p>
 
-                <p class="subtitle">Help nearby families coordinate and travel together.</p>
-
-                <form action="#" method="POST">
-
-                    <div class="form-group"> <!-- More changes over here-->
-                        <label for="driver-name">Driver Name</label>
-                        
-                        <input 
-                            type="text" 
-                            id="driver-name" 
-                            placeholder="e.g., Ronit Agarwal" 
-                            required
-                        />
-                    </div>
-
+                <form id="landing-offer-form">
                     <div class="form-group">
                         <label for="driver-start">Starting Location</label>
-
-                        <input
-                            type="text"
-                            id="driver-start"
-                            placeholder="e.g., North Bothell"
-                            required
-                        />
+                        <input type="text" id="driver-start" placeholder="e.g., North Bothell or Redmond" required />
                     </div>
 
                     <div class="form-group">
-                        <label for="driver-team">Team/ Academy</label>
-
-                        <input
-                            type="text"
-                            id="driver-team"
-                            placeholder="e.g., Seattle Thunderbolts"
-                            required
-                        />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="driver-dest">Destination Academy / Complex</label>
-
-                        <input 
-                            type="text" 
-                            id="driver-dest" 
-                            placeholder="e.g., Pacific Batting Lanes" 
-                            required
-                        />
+                        <label for="driver-dest">Destination Facility</label>
+                        <select id="driver-dest" required>
+                            <option value="" disabled selected>Select destination</option>
+                            <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
+                            <option value="Bothell Athletic Complex">Bothell Athletic Complex</option>
+                            <option value="Seattle Cricket Academy Grounds">Seattle Cricket Grounds</option>
+                            <option value="Redmond Sports Center">Redmond Sports Center</option>
+                        </select>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="driver-seats">Seats Available</label>
-
-                            <input 
-                                type="number" 
-                                id="driver-seats" 
-                                min="1" 
-                                max="8" 
-                                placeholder="3" 
-                                required
-                            />
+                            <label for="driver-seats">Seats</label>
+                            <input type="number" id="driver-seats" min="1" max="8" placeholder="3" required />
                         </div>
                         <div class="form-group">
                             <label for="driver-time">Departure Time</label>
-
-                            <input 
-                                type="time" 
-                                id="driver-time" 
-                                required
-                            />
+                            <input type="time" id="driver-time" required />
                         </div>
                     </div>
-                    <button 
-                        type="submit" 
-                        class="btn-submit accent-btn">Register Trip
-                    </button>
+                    <button type="submit" class="btn-submit accent-btn">Register Trip</button>
                 </form>
             </section>
 
-        </div>
+        </section>
     </main>
 
-    <!-- === MAP SECTION === -->
+    <!-- === HOW IT WORKS SECTION === -->
+    <section class="how-section" id="how-it-works">
+        <div class="section-header animate-on-scroll" data-animate="fade-up">
+            <h2>How CoDrive Works</h2>
+            <p>Seamless ride coordination designed specifically for busy sports parents and teen athletes.</p>
+        </div>
 
-    <section class="map-section">
-        <div class="map-container">
+        <div class="how-grid">
+            <div class="how-card animate-on-scroll" data-animate="fade-up" data-delay="100">
+                <div class="how-icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <h3>1. Join the League</h3>
+                <p>Register as a parent, coach, or 15+ student driver. Enter your home address and your sports academy or club affiliation.</p>
+            </div>
+
+            <div class="how-card accent-step animate-on-scroll" data-animate="fade-up" data-delay="200">
+                <div class="how-icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <h3>2. Request or Post</h3>
+                <p>Post your upcoming practice commute details or search for drivers heading to the same complex around the same session time.</p>
+            </div>
+
+            <div class="how-card animate-on-scroll" data-animate="fade-up" data-delay="300">
+                <div class="how-icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+                <h3>3. Match & Coordinate</h3>
+                <p>Accept matches dynamically, exchange contact details, and open direct WhatsApp threads to coordinate pickup times instantly.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- === SAFETY & TRUST SECTION === -->
+    <section class="safety-section" id="safety">
+        <div class="section-header animate-on-scroll" data-animate="fade-up">
+            <h2>Safety & Trust First</h2>
+            <p>We build our community on local accountability and shared trusted spaces.</p>
+        </div>
+
+        <div class="safety-grid">
+            <div class="safety-card tilt-card animate-on-scroll" data-animate="fade-up" data-delay="100">
+                <div class="card-glare"></div>
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    Club Verification
+                </h3>
+                <p>All members specify their verified sports academy, batting lane, or school. Carpools are limited to members within your trusted circle.</p>
+            </div>
+
+            <div class="safety-card tilt-card animate-on-scroll" data-animate="fade-up" data-delay="200">
+                <div class="card-glare"></div>
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Driver Screening
+                </h3>
+                <p>Every driver undergoes identity verification. Teen driver accounts are linked directly with parent accounts for complete transparency.</p>
+            </div>
+
+            <div class="safety-card tilt-card animate-on-scroll" data-animate="fade-up" data-delay="300">
+                <div class="card-glare"></div>
+                <h3>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="10" r="3"/>
+                        <path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2 0-3.7 3-6.7 6.7-6.7 3.7 0 6.7 3 6.7 6.7 0 2.3-2.2 5.7-6.7 10.2z"/>
+                    </svg>
+                    Real-Time Details
+                </h3>
+                <p>Full driver profile visibility, vehicle description, and active trip updates make sure your child is always collected and dropped safely.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- === MAP SECTION === -->
+    <section class="map-section" id="map">
+        <div class="map-container animate-on-scroll" data-animate="fade-up">
             <h2>Live Activity Routes</h2>
-            <p>See who is driving to the ground near you.</p>
+            <p>Coordinate routes going to your academy facility near Woodinville, Bothell, and Redmond.</p>
+            <!-- Centered Woodinville, WA Embed Map -->
             <iframe 
-                src="https://www.google.com/maps/embed?..." 
-                width="600" 
+                src="https://maps.google.com/maps?q=Woodinville,%20WA&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+                width="100%" 
                 height="450" 
                 style="border:0;" 
                 allowfullscreen="" 
@@ -236,14 +239,205 @@
         </div>
     </section>
 
+    <!-- === TESTIMONIALS SECTION === -->
+    <section class="testimonials-section">
+        <div class="section-header animate-on-scroll" data-animate="fade-up">
+            <h2>Trusted by Parents & Coaches</h2>
+            <p>See how communities are saving hours of driving time weekly.</p>
+        </div>
+
+        <div class="testimonials-grid">
+            <div class="testimonial-card animate-on-scroll" data-animate="fade-up" data-delay="100">
+                <p class="testimonial-text">
+                    "Between cricket practice and baseball sessions at Pacific Batting Lanes, I was driving 6 hours a week. CoDrive helped me find two other moms on the same squad. Now we rotate weeks. Life saver!"
+                </p>
+                <div class="testimonial-user">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80" alt="Sarah Jenkins" class="testimonial-avatar">
+                    <div class="testimonial-info">
+                        <h4>Sarah Jenkins</h4>
+                        <p>Parent, Seattle Youth Cricket</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card animate-on-scroll" data-animate="fade-up" data-delay="200">
+                <p class="testimonial-text">
+                    "Our players are scattered across the Eastside. CoDrive makes sure everyone arrives on time for matches, and it builds amazing team camaraderie! Parents love it, and practice starts exactly on schedule."
+                </p>
+                <div class="testimonial-user">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80" alt="Coach David" class="testimonial-avatar">
+                    <div class="testimonial-info">
+                        <h4>Coach David K.</h4>
+                        <p>Head Coach, PBL Gladiators</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card animate-on-scroll" data-animate="fade-up" data-delay="300">
+                <p class="testimonial-text">
+                    "Being 16, driving alone to games was stressful. Carpooling with younger kids from my academy makes it super fun, and my parents love knowing exactly when we arrive at the sports grounds."
+                </p>
+                <div class="testimonial-user">
+                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=80" alt="Ronit Agarwal" class="testimonial-avatar">
+                    <div class="testimonial-info">
+                        <h4>Ronit Agarwal</h4>
+                        <p>Teen Driver (16), Academy Team</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- === 🏏 PARTNER ACADEMY CAROUSEL === -->
+    <section class="academy-carousel-section">
+        <h3 class="carousel-title">Trusted Academies & Sports Facilities</h3>
+        <div class="academy-carousel">
+            <div class="carousel-track">
+                <!-- Set 1 -->
+                <div class="carousel-item">
+                    <span>Pacific Batting Lanes</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                
+                <!-- Set 2 (Duplicate for seamless loop) -->
+                <div class="carousel-item">
+                    <span>Pacific Batting Lanes</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+                <div class="carousel-item">
+                    <span>Club</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- === FOOTER === -->
     <footer>
-        <p>&copy; 2026 CoDrive Network. All rights reserved.</p>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>CoDrive</h3>
+                <p>Bringing communities together through trusted local carpooling networks for youth sports, schools, and activities.</p>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <h4>Navigate</h4>
+                    <ul>
+                        <li><a href="#how-it-works">How it Works</a></li>
+                        <li><a href="#safety">Safety first</a></li>
+                        <li><a href="#map">Live Routes</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Member Area</h4>
+                    <ul>
+                        <li><a href="login.html">Log In</a></li>
+                        <li><a href="signup.html">Create Account</a></li>
+                        <li><a href="welcome.html">Welcome Splash</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 CoDrive Network. All rights reserved.</p>
+            <p>Developed by Shubh Parihar and Nikhil Mahankali.</p>
+        </div>
     </footer>
 
-    <!-- btw if you are reading this nikhil the AI is recommending that 
-     you add a how it works section, a safety section, and a match preview section
-     so add that if you want, also if you want to undo any changes I did then go ahead 
-     I did add a section about teams so if that will overcomplicate it remove it-->
+    <!-- Core Logic & FX Scripts -->
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        // Track Navbar Scrolled state
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 30) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
 
+        // Toggle Navbar auth buttons depending on login state
+        const currentUser = CoDrive.getCurrentUser();
+        const authContainer = document.getElementById('nav-auth-buttons');
+        if (currentUser && authContainer) {
+            authContainer.innerHTML = `
+                <a href="dashboard.html" class="btn btn-secondary" style="font-weight:700;">Dashboard</a>
+                <button onclick="CoDrive.logout()" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
+            `;
+        }
+
+        // Handle forms on landing page
+        document.getElementById('landing-find-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pickup = document.getElementById('rider-pickup').value;
+            const dest = document.getElementById('rider-dest').value;
+            const date = document.getElementById('rider-date').value;
+            const time = document.getElementById('rider-time').value;
+
+            const searchParams = { pickup, destination: dest, date, time };
+            sessionStorage.setItem('codrive_search_pending', JSON.stringify(searchParams));
+
+            if (CoDrive.getCurrentUser()) {
+                window.location.href = 'find-ride.html';
+            } else {
+                CoDriveFx.showToast('Please log in or sign up to search real-time matches!', 'info');
+                setTimeout(() => {
+                    window.location.href = 'login.html?redirect=find-ride';
+                }, 1500);
+            }
+        });
+
+        document.getElementById('landing-offer-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const start = document.getElementById('driver-start').value;
+            const dest = document.getElementById('driver-dest').value;
+            const seats = document.getElementById('driver-seats').value;
+            const time = document.getElementById('driver-time').value;
+
+            // Generate tomorrow's date for landing quick entry
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const date = tomorrow.toISOString().split('T')[0];
+
+            const offerParams = { startLocation: start, destination: dest, seats, time, date };
+            sessionStorage.setItem('codrive_offer_pending', JSON.stringify(offerParams));
+
+            if (CoDrive.getCurrentUser()) {
+                window.location.href = 'offer-ride.html';
+            } else {
+                CoDriveFx.showToast('Please log in to register and list your ride!', 'info');
+                setTimeout(() => {
+                    window.location.href = 'login.html?redirect=offer-ride';
+                }, 1500);
+            }
+        });
+    </script>
 </body>
 </html>

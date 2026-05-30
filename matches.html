@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoDrive - My Matches</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .tabs-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+        
+        .tab-btn.active {
+            color: var(--primary);
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+        
+        .matches-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        /* WhatsApp Chat Mock Modal */
+        .chat-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .chat-overlay.active {
+            display: flex;
+        }
+        
+        .chat-box {
+            background: #efeae2; /* WhatsApp original background hue */
+            width: 100%;
+            max-width: 440px;
+            height: 550px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: chatSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes chatSlideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chat-header {
+            background: #075e54; /* WhatsApp Teal */
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .chat-body {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); /* Original WhatsApp tile background */
+            background-repeat: repeat;
+        }
+        
+        .msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+        }
+        
+        .msg.received {
+            background: white;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+        
+        .msg.sent {
+            background: #d9fdd3; /* WhatsApp light green sent bulb */
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+        
+        .msg-time {
+            font-size: 9px;
+            color: #64748b;
+            text-align: right;
+            margin-top: 4px;
+            display: block;
+        }
+        
+        .chat-footer {
+            background: #f0f2f5;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .chat-input {
+            flex-grow: 1;
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .chat-send-btn {
+            background: #00a884;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- === LEFT SIDEBAR NAVIGATION === -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                <circle cx="7" cy="17" r="2"/>
+                <path d="M9 17h6"/>
+                <circle cx="17" cy="17" r="2"/>
+            </svg>
+            <span>CoDrive</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="dashboard.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"/>
+                        <rect x="14" y="3" width="7" height="5"/>
+                        <rect x="14" y="12" width="7" height="9"/>
+                        <rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <span>Find a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="offer-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Offer a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="matches.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>My Matches</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="settings.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Parent</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- === MAIN PANEL === -->
+    <main class="main-panel">
+        
+        <header class="dashboard-header">
+            <div class="dashboard-title">
+                <h1>My Carpool Matches</h1>
+                <p>Manage pending booking approvals and chat with matched commute drivers</p>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            
+            <!-- Tabs Menu -->
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('riding-pane', this)">My Carpools (Riding)</button>
+                <button class="tab-btn" onclick="switchTab('driving-pane', this)">My Passengers (Driving)</button>
+            </div>
+
+            <!-- TAB 1: RIDING PANE -->
+            <div class="tab-pane active" id="riding-pane">
+                <div class="matches-grid" id="riding-matches-grid">
+                    <!-- Sourced Dynamically -->
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+                        No riding matches booked yet. Search and request match from the search tab!
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: DRIVING PANE -->
+            <div class="tab-pane" id="driving-pane">
+                <div class="matches-grid" id="driving-matches-grid">
+                    <!-- Sourced Dynamically -->
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+                        No driving passenger requests registered yet. Offer a ride to allow local parents to request a seat!
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- === WHATSAPP MOCK COORDINATION CHAT MODAL === -->
+    <div class="chat-overlay" id="chat-modal">
+        <div class="chat-box">
+            
+            <header class="chat-header">
+                <img src="" alt="Driver" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid white;" id="chat-avatar">
+                <div style="flex-grow: 1;">
+                    <div style="font-weight:700; font-size:14px;" id="chat-name">Sarah Jenkins</div>
+                    <div style="font-size:11px; opacity:0.8;" id="chat-status">Online</div>
+                </div>
+                <button onclick="closeChat()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
+            </header>
+
+            <div class="chat-body" id="chat-messages-container">
+                <!-- Messages populate here -->
+            </div>
+
+            <footer class="chat-footer">
+                <input type="text" class="chat-input" id="chat-text-input" placeholder="Type a message..." onkeypress="handleChatEnter(event)">
+                <button class="chat-send-btn" onclick="sendMockChatMessage()" aria-label="Send">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        // Route protection
+        const currentUser = CoDrive.getCurrentUser();
+        if (!currentUser) {
+            window.location.href = 'welcome.html';
+        }
+
+        // Render user menu
+        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+        document.getElementById('sidebar-name').textContent = currentUser.fullName;
+        document.getElementById('sidebar-role').textContent = currentUser.role;
+
+        // Tab switcher
+        function switchTab(paneId, btnEl) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(paneId).classList.add('active');
+            btnEl.classList.add('active');
+        }
+
+        // Render Riding matches
+        function renderRidingMatches() {
+            const requests = CoDrive.getMyRequests();
+            const grid = document.getElementById('riding-matches-grid');
+
+            if (requests.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+                        <p style="font-weight:700; font-size:15px; margin-bottom:4px;">No Riding Matches</p>
+                        <p style="font-size:12px;">You haven't requested any carpool rides yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = '';
+            requests.forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'ride-card';
+                card.style.background = 'white';
+                
+                let contactBtn = '';
+                if (req.status === 'accepted') {
+                    // Shared contact with WhatsApp trigger
+                    contactBtn = `
+                        <button onclick="openChatModal('${req.id}')" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
+                            Coordinate on WhatsApp
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="ride-card-header">
+                        <div class="ride-card-driver">
+                            <img src="${req.rideDetails.driverAvatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80'}" alt="Driver" class="ride-card-avatar">
+                            <div>
+                                <div class="ride-card-name">${req.rideDetails.driverName}</div>
+                                <div style="font-size:11px; color:#64748b;">${req.rideDetails.club}</div>
+                            </div>
+                        </div>
+                        <div class="request-badge-status ${req.status}">${req.status}</div>
+                    </div>
+                    <div class="ride-card-route">
+                        <div class="route-node">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                            <span><strong>Pickup:</strong> ${req.pickupLocation}</span>
+                        </div>
+                        <div class="route-node destination">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
+                            <span><strong>To:</strong> ${req.rideDetails.destination}</span>
+                        </div>
+                    </div>
+                    <div style="font-size:12px; color:#64748b; margin-top:8px;">
+                        🚙 <strong>Vehicle:</strong> ${req.rideDetails.vehicleInfo}
+                    </div>
+                    <div style="font-size:11px; font-style:italic; background:#f1f5f9; padding:8px 12px; border-radius:8px; margin-top:10px; color:#475569;">
+                        " ${req.message || 'No message left.'} "
+                    </div>
+                    <div class="ride-card-details" style="margin-top:14px;">
+                        <span>Date: ${req.rideDetails.date}</span>
+                        <span>Departs: ${req.rideDetails.time}</span>
+                    </div>
+                    ${contactBtn}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render Passenger matches
+        function renderDrivingMatches() {
+            const incoming = CoDrive.getIncomingRequests();
+            const grid = document.getElementById('driving-matches-grid');
+            
+            // Fetch accepted offers as well to show matched passengers
+            const rides = CoDrive.getMyOffers();
+            const allRequests = CoDrive.getData(CoDrive.KEYS.REQUESTS);
+            
+            const drivingMatches = [];
+            
+            // Gather all passenger records for my rides
+            rides.forEach(ride => {
+                const matchedReqs = allRequests.filter(r => r.rideId === ride.id);
+                matchedReqs.forEach(req => {
+                    drivingMatches.push({
+                        ...req,
+                        rideDetails: ride
+                    });
+                });
+            });
+
+            if (drivingMatches.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+                        <p style="font-weight:700; font-size:15px; margin-bottom:4px;">No Passenger Match Activities</p>
+                        <p style="font-size:12px;">You haven't received requests or matched with passengers yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = '';
+            drivingMatches.forEach(match => {
+                const card = document.createElement('div');
+                card.className = 'ride-card';
+                card.style.background = 'white';
+
+                let actionBtn = '';
+                if (match.status === 'pending') {
+                    actionBtn = `
+                        <div style="display:flex; gap:10px; margin-top:14px;">
+                            <button onclick="handleDecline('${match.id}')" style="flex:1; padding:10px; background:#fee2e2; color:#ef4444; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Decline</button>
+                            <button onclick="handleAccept('${match.id}')" style="flex:1; padding:10px; background:#dcfce7; color:#10b981; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Accept</button>
+                        </div>
+                    `;
+                } else if (match.status === 'accepted') {
+                    actionBtn = `
+                        <button onclick="openChatModal('${match.id}', true)" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
+                            Message Passenger
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="ride-card-header">
+                        <div class="ride-card-driver">
+                            <img src="${match.riderAvatar}" alt="Passenger" class="ride-card-avatar">
+                            <div>
+                                <div class="ride-card-name">${match.riderName}</div>
+                                <div style="font-size:11px; color:#64748b;">To: ${match.rideDetails.destination}</div>
+                            </div>
+                        </div>
+                        <div class="request-badge-status ${match.status}">${match.status}</div>
+                    </div>
+                    <div class="ride-card-route" style="margin-top:10px;">
+                        <div class="route-node">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                            <span><strong>Pickup:</strong> ${match.pickupLocation}</span>
+                        </div>
+                    </div>
+                    <div style="font-size:11px; font-style:italic; background:#f1f5f9; padding:8px 12px; border-radius:8px; margin-top:10px; color:#475569;">
+                        " ${match.message || 'No message left.'} "
+                    </div>
+                    <div class="ride-card-details" style="margin-top:14px;">
+                        <span>Date: ${match.rideDetails.date}</span>
+                        <span>Departs: ${match.rideDetails.time}</span>
+                    </div>
+                    ${actionBtn}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Action Handlers
+        function handleAccept(id) {
+            const res = CoDrive.acceptRequest(id);
+            if (res.success) {
+                CoDriveFx.showToast('Passenger match request approved!', 'success');
+                setTimeout(() => { window.location.reload(); }, 1000);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        }
+
+        function handleDecline(id) {
+            const res = CoDrive.declineRequest(id);
+            if (res.success) {
+                CoDriveFx.showToast('Match request declined.', 'info');
+                setTimeout(() => { window.location.reload(); }, 1000);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        }
+
+        // === WHATSAPP simulated chat engine ===
+        let currentChatRequestId = null;
+        let isDrivingSideChat = false;
+        
+        const chatScript = {
+            riding: [
+                { sender: 'driver', text: "Hey! Thanks for booking. Yes, I can absolutely pick up from Bothell Park & Ride.", delay: 800 },
+                { sender: 'driver', text: "I'll be driving a Toyota Highlander. See you around 5:15 PM tomorrow!", delay: 2400 }
+            ],
+            driving: [
+                { sender: 'rider', text: "Hey! Thanks for accepting my ride match request. Looking forward to traveling together tomorrow!", delay: 800 },
+                { sender: 'rider', text: "I'll wait at Bothell Park & Ride near the main bus shelter. See you at 5:15!", delay: 2200 }
+            ]
+        };
+
+        function openChatModal(reqId, drivingSide = false) {
+            currentChatRequestId = reqId;
+            isDrivingSideChat = drivingSide;
+            
+            const requests = CoDrive.getData(CoDrive.KEYS.REQUESTS);
+            const req = requests.find(r => r.id === reqId);
+            if (!req) return;
+            
+            const rides = CoDrive.getData(CoDrive.KEYS.RIDES);
+            const ride = rides.find(r => r.id === req.rideId);
+            
+            // Set Header names
+            const chatName = document.getElementById('chat-name');
+            const chatAvatar = document.getElementById('chat-avatar');
+            
+            if (drivingSide) {
+                chatName.textContent = req.riderName;
+                chatAvatar.src = req.riderAvatar;
+            } else {
+                chatName.textContent = ride ? ride.driverName : 'Driver';
+                chatAvatar.src = ride ? ride.driverAvatar : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+            }
+            
+            // Setup Initial Conversation messages
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = `
+                <div style="align-self:center; background:#d1f4cc; color:#1e3a8a; font-size:11px; padding:6px 12px; border-radius:10px; margin-bottom:8px; font-weight:700;">
+                    🔒 End-to-end encrypted carpool coordination thread
+                </div>
+                <div class="msg received">
+                    ${req.message}
+                    <span class="msg-time">${new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+            `;
+            
+            document.getElementById('chat-modal').classList.add('active');
+            
+            // Simulate incoming responsive WhatsApp bubbles
+            const script = drivingSide ? chatScript.driving : chatScript.riding;
+            script.forEach(s => {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = `msg ${s.sender === 'driver' && !drivingSide ? 'received' : 'sent'}`;
+                    
+                    // If driving side, passenger (rider) is sender, so rider messages are received
+                    if (drivingSide) {
+                        bubble.className = `msg ${s.sender === 'rider' ? 'received' : 'sent'}`;
+                    }
+
+                    bubble.innerHTML = `
+                        ${s.text}
+                        <span class="msg-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    `;
+                    container.appendChild(bubble);
+                    container.scrollTop = container.scrollHeight;
+                }, s.delay);
+            });
+        }
+
+        function closeChat() {
+            document.getElementById('chat-modal').classList.remove('active');
+        }
+
+        function sendMockChatMessage() {
+            const input = document.getElementById('chat-text-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const container = document.getElementById('chat-messages-container');
+            const bubble = document.createElement('div');
+            bubble.className = 'msg sent';
+            bubble.innerHTML = `
+                ${text}
+                <span class="msg-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            `;
+            container.appendChild(bubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Simple responsive mock feedback
+            setTimeout(() => {
+                const responsiveBubble = document.createElement('div');
+                responsiveBubble.className = 'msg received';
+                responsiveBubble.innerHTML = `
+                    Sounds perfect! 👍 See you tomorrow.
+                    <span class="msg-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                `;
+                container.appendChild(responsiveBubble);
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+        }
+
+        function handleChatEnter(e) {
+            if (e.key === 'Enter') {
+                sendMockChatMessage();
+            }
+        }
+
+        // Init renders
+        renderRidingMatches();
+        renderDrivingMatches();
+    </script>
+</body>
+</html>

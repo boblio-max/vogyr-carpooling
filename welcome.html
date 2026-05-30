@@ -24,6 +24,7 @@
         /* Stop the main body from scrolling while splash is active */
         body.no-scroll {
             overflow: hidden;
+            height: 100vh;
         }
     </style>
 </head>
@@ -31,6 +32,8 @@
 
     <!-- Splash Screen Overlay -->
     <div id="splash-overlay">
+        <!-- Canvas connection nodes in background of splash -->
+        <canvas id="particle-canvas"></canvas>
         <div class="bubble-container" id="bubble">
             <span id="greeting" class="greeting-text">Hello</span>
         </div>
@@ -40,7 +43,7 @@
     <div class="auth-container" id="main-content" style="opacity: 0; transition: opacity 0.5s ease; min-height: 100vh;">
         <div class="auth-card">
             <div class="logo-wrapper">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
                     <circle cx="7" cy="17" r="2"/>
                     <path d="M9 17h6"/>
@@ -52,10 +55,18 @@
             
             <a href="signup.html" class="btn btn-primary">Sign Up</a>
             <a href="login.html" class="btn btn-secondary">Log In</a>
+            <a href="index.html" class="auth-link" style="margin-top: 15px;">Back to Home</a>
         </div>
     </div>
 
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
     <script>
+        // Check if user already logged in - if so, skip splash and go straight to dashboard!
+        if (CoDrive.getCurrentUser()) {
+            window.location.href = 'dashboard.html';
+        }
+
         // Splash Screen Logic
         const greetings = [
             "Hello", "Hola", "Bonjour", "Ciao", "Guten Tag", 
