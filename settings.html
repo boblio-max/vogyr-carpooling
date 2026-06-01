@@ -188,18 +188,19 @@
                             <div class="form-group">
                                 <label for="set-club">Academy Club</label>
                                 <select id="set-club" onchange="toggleCustomClub()" required>
-                                    <option value="Pacific Batting Lanes">🏏 Pacific Batting Lanes</option>
-                                    <option value="Redmond Youth Soccer Club">⚽ Redmond Youth Soccer Club</option>
-                                    <option value="Woodinville Baseball League">⚾ Woodinville Baseball League</option>
-                                    <option value="Bothell Hoops Academy">🏀 Bothell Hoops Academy</option>
-                                    <option value="Seattle Cricket Academy">🏏 Seattle Cricket Academy</option>
-                                    <option value="other">✍️ Other Club (Type below...)</option>
+                                    <option value="Pacific Batting Lanes"> Pacific Batting Lanes</option>
+                                    <option value="Redmond Cow Corner"> Redmond Cow Corner</option>
+                                    <option value="MLC Academy">MLC Academy</option>
+                                    <option value="North Creek Sports Field 1"> North Creek Sports Field 1</option>
+                                    <option value="North Creek Sports Field 2"> North Creek Sports Field 2</option>
+                                    <option value="Woodinville Sports Field"> Woodinville Sports Field</option>
+                                    <option value="other"> Other Club/Academy (Type below...)</option>
                                 </select>
                             </div>
 
                             <div class="form-group" id="set-club-custom-group" style="display: none;">
                                 <label>Specify Academy Name</label>
-                                <input type="text" id="set-club-custom" placeholder="e.g., Woodinville Cricket Association">
+                                <input type="text" id="set-club-custom" placeholder="e.g., Thunderbolts Cricket Academy">
                             </div>
 
                             <div class="form-group">
@@ -277,7 +278,7 @@
                         <p style="font-size:13px; color:var(--text-muted); margin-bottom:24px; text-transform:capitalize;" id="summary-role">Parent</p>
                         
                         <div style="background:#f1f5f9; padding:12px; border-radius:12px; font-size:12px; font-weight:600; color:#475569; margin-bottom:8px;" id="summary-club">
-                            🏏 Pacific Batting Lanes
+                            Pacific Batting Lanes
                         </div>
                         <div style="background:#f1f5f9; padding:12px; border-radius:12px; font-size:12px; font-weight:600; color:#475569;" id="summary-team">
                             U15 Thunderbolts
@@ -325,10 +326,11 @@
 
         const knownClubs = [
             "Pacific Batting Lanes",
-            "Redmond Youth Soccer Club",
-            "Woodinville Baseball League",
-            "Bothell Hoops Academy",
-            "Seattle Cricket Academy"
+            "Redmond Cow Corner",
+            "MLC Academy",
+            "North Creek Sports Field 1",
+            "North Creek Sports Field 2",
+            "Woodinville Sports Field",
         ];
 
         if (currentUser.club) {
