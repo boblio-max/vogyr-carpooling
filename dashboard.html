@@ -242,166 +242,169 @@
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        // Check Session Authentication
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            window.location.href = 'welcome.html';
-        }
+        (async function init() {
+            const currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
 
-        // Render User Navigation Info
-        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('sidebar-name').textContent = currentUser.fullName;
-        document.getElementById('sidebar-role').textContent = currentUser.role;
+            // Render User Navigation Info
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
 
-        // Render Header Badges
-        const clubText = document.getElementById('user-club-badge');
-        clubText.textContent = currentUser.club || 'No Club Affiliation';
-        const clubIcon = document.getElementById('club-badge-icon');
-        if (currentUser.club && currentUser.club.toLowerCase().includes('batting')) {
-            clubIcon.textContent = '🏏';
-        } else if (currentUser.club && currentUser.club.toLowerCase().includes('soccer')) {
-            clubIcon.textContent = '⚽';
-        } else if (currentUser.club && currentUser.club.toLowerCase().includes('baseball')) {
-            clubIcon.textContent = '⚾';
-        } else if (currentUser.club && currentUser.club.toLowerCase().includes('hoops')) {
-            clubIcon.textContent = '🏀';
-        } else {
-            clubIcon.textContent = '🏆';
-        }
+            // Render Header Badges
+            const clubText = document.getElementById('user-club-badge');
+            clubText.textContent = currentUser.club || 'No Club Affiliation';
+            const clubIcon = document.getElementById('club-badge-icon');
+            if (currentUser.club && currentUser.club.toLowerCase().includes('batting')) {
+                clubIcon.textContent = '🏏';
+            } else if (currentUser.club && currentUser.club.toLowerCase().includes('soccer')) {
+                clubIcon.textContent = '⚽';
+            } else if (currentUser.club && currentUser.club.toLowerCase().includes('baseball')) {
+                clubIcon.textContent = '⚾';
+            } else if (currentUser.club && currentUser.club.toLowerCase().includes('hoops')) {
+                clubIcon.textContent = '🏀';
+            } else {
+                clubIcon.textContent = '🏆';
+            }
 
-        // Personalize Welcome Jumbotron
-        document.getElementById('welcome-message').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
+            document.getElementById('welcome-message').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
 
-        // Render Stats
-        const rides = CoDrive.getMyOffers();
-        const reqs = CoDrive.getMyRequests();
-        const incoming = CoDrive.getIncomingRequests();
+            // Render Stats
+            const rides = await CoDrive.getMyOffers();
+            const reqs = await CoDrive.getMyRequests();
+            const incoming = await CoDrive.getIncomingRequests();
 
-        document.getElementById('stat-trips').textContent = rides.length;
-        document.getElementById('stat-matches').textContent = reqs.filter(r => r.status === 'accepted').length + rides.filter(r => r.seatsAvailable < r.seats).length;
+            document.getElementById('stat-trips').textContent = rides.length;
+            document.getElementById('stat-matches').textContent = reqs.filter(r => r.status === 'accepted').length + rides.filter(r => r.seats_available < r.seats).length;
 
-        // Update notification count
-        const notifs = CoDrive.getNotifications();
-        const unreadCount = notifs.filter(n => !n.read).length;
-        const badge = document.getElementById('notif-badge');
-        if (unreadCount > 0) {
-            badge.textContent = unreadCount;
-            badge.style.display = 'flex';
-        }
+            // Update notification count
+            const notifs = await CoDrive.getNotifications();
+            const unreadCount = notifs.filter(n => !n.read).length;
+            const badge = document.getElementById('notif-badge');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+            }
 
-        // Render Smart Recommendations
-        const recs = CoDrive.findSmartMatches();
-        const recsContainer = document.getElementById('recommendations-container');
-        
-        if (recs.length > 0) {
-            recsContainer.innerHTML = '';
-            recs.forEach(ride => {
-                const card = document.createElement('div');
-                card.className = 'ride-card';
-                card.innerHTML = `
-                    <div class="ride-card-header">
-                        <div class="ride-card-driver">
-                            <img src="${ride.driverAvatar}" alt="Driver" class="ride-card-avatar">
-                            <div>
-                                <div class="ride-card-name">${ride.driverName}</div>
-                                <div style="font-size:11px; color:#64748b;">${ride.club}</div>
+            // Render Smart Recommendations
+            const recs = await CoDrive.findSmartMatches();
+            const recsContainer = document.getElementById('recommendations-container');
+            
+            if (recs.length > 0) {
+                recsContainer.innerHTML = '';
+                recs.forEach(ride => {
+                    const card = document.createElement('div');
+                    card.className = 'ride-card';
+                    card.innerHTML = `
+                        <div class="ride-card-header">
+                            <div class="ride-card-driver">
+                                <img src="${ride.driver_avatar}" alt="Driver" class="ride-card-avatar">
+                                <div>
+                                    <div class="ride-card-name">${ride.driver_name}</div>
+                                    <div style="font-size:11px; color:#64748b;">${ride.club}</div>
+                                </div>
+                            </div>
+                            <div class="ride-card-seats">${ride.seats_available} seats left</div>
+                        </div>
+                        <div class="ride-card-route">
+                            <div class="route-node">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                                <span>${ride.start_location}</span>
+                            </div>
+                            <div class="route-node destination">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/></svg>
+                                <span>${ride.destination}</span>
                             </div>
                         </div>
-                        <div class="ride-card-seats">${ride.seatsAvailable} seats left</div>
-                    </div>
-                    <div class="ride-card-route">
-                        <div class="route-node">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82"/></svg>
-                            <span>${ride.startLocation}</span>
+                        <div class="ride-card-details">
+                            <span>Date: ${ride.date}</span>
+                            <span>Departs: ${ride.time}</span>
+                            <a href="find-ride.html?rideId=${ride.id}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
                         </div>
-                        <div class="route-node destination">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
-                            <span>${ride.destination}</span>
-                        </div>
-                    </div>
-                    <div class="ride-card-details">
-                        <span>Date: ${ride.date}</span>
-                        <span>Departs: ${ride.time}</span>
-                        <a href="find-ride.html?rideId=${ride.id}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
-                    </div>
-                `;
-                recsContainer.appendChild(card);
-            });
-        }
-
-        // Render Incoming Requests
-        const reqsContainer = document.getElementById('requests-container');
-        if (incoming.length > 0) {
-            reqsContainer.innerHTML = '';
-            incoming.forEach(req => {
-                const card = document.createElement('div');
-                card.className = 'request-item';
-                card.innerHTML = `
-                    <div class="request-user-info">
-                        <img src="${req.riderAvatar}" alt="Rider" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
-                        <div>
-                            <div style="font-size:13px; font-weight:700;">${req.riderName}</div>
-                            <div style="font-size:11px; color:#64748b;">To: ${req.rideDetails.destination}</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <button onclick="handleDecline('${req.id}')" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
-                        <button onclick="handleAccept('${req.id}')" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
-                    </div>
-                `;
-                reqsContainer.appendChild(card);
-            });
-        }
-
-        // Render Timeline
-        const timelineContainer = document.getElementById('timeline-container');
-        if (notifs.length > 0) {
-            timelineContainer.innerHTML = '';
-            notifs.slice(0, 4).forEach(notif => {
-                const item = document.createElement('div');
-                item.className = 'timeline-item';
-                const timeParsed = new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                item.innerHTML = `
-                    <div class="timeline-dot ${notif.read ? '' : 'unread'}"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-text">${notif.message}</div>
-                        <div class="timeline-time">${timeParsed}</div>
-                    </div>
-                `;
-                timelineContainer.appendChild(item);
-            });
-        }
-
-        // Actions
-        function handleAccept(id) {
-            const res = CoDrive.acceptRequest(id);
-            if (res.success) {
-                CoDriveFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
-                setTimeout(() => { window.location.reload(); }, 1200);
-            } else {
-                CoDriveFx.showToast(res.message, 'error');
+                    `;
+                    recsContainer.appendChild(card);
+                });
             }
-        }
 
-        function handleDecline(id) {
-            const res = CoDrive.declineRequest(id);
-            if (res.success) {
-                CoDriveFx.showToast('Match request declined.', 'info');
-                setTimeout(() => { window.location.reload(); }, 1200);
-            } else {
-                CoDriveFx.showToast(res.message, 'error');
+            // Render Incoming Requests
+            const reqsContainer = document.getElementById('requests-container');
+            if (incoming.length > 0) {
+                reqsContainer.innerHTML = '';
+                incoming.forEach(req => {
+                    const card = document.createElement('div');
+                    card.className = 'request-item';
+                    card.innerHTML = `
+                        <div class="request-user-info">
+                            <img src="${req.rider_avatar}" alt="Rider" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
+                            <div>
+                                <div style="font-size:13px; font-weight:700;">${req.rider_name}</div>
+                                <div style="font-size:11px; color:#64748b;">To: ${req.rideDetails.destination}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button onclick="handleDecline('${req.id}')" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
+                            <button onclick="handleAccept('${req.id}')" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
+                        </div>
+                    `;
+                    reqsContainer.appendChild(card);
+                });
             }
-        }
 
-        function markAllNotificationsRead() {
-            CoDrive.markNotificationsRead();
-            badge.style.display = 'none';
-            CoDriveFx.showToast('Notifications marked as read.', 'info');
-            setTimeout(() => { window.location.reload(); }, 1200);
-        }
+            // Render Timeline
+            const timelineContainer = document.getElementById('timeline-container');
+            if (notifs.length > 0) {
+                timelineContainer.innerHTML = '';
+                notifs.slice(0, 4).forEach(notif => {
+                    const item = document.createElement('div');
+                    item.className = 'timeline-item';
+                    const timeParsed = new Date(notif.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    item.innerHTML = `
+                        <div class="timeline-dot ${notif.read ? '' : 'unread'}"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-text">${notif.message}</div>
+                            <div class="timeline-time">${timeParsed}</div>
+                        </div>
+                    `;
+                    timelineContainer.appendChild(item);
+                });
+            }
+
+            // Actions
+            window.handleAccept = async function(id) {
+                const res = await CoDrive.acceptRequest(id);
+                if (res.success) {
+                    CoDriveFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
+                    setTimeout(() => { window.location.reload(); }, 1200);
+                } else {
+                    CoDriveFx.showToast(res.message, 'error');
+                }
+            };
+
+            window.handleDecline = async function(id) {
+                const res = await CoDrive.declineRequest(id);
+                if (res.success) {
+                    CoDriveFx.showToast('Match request declined.', 'info');
+                    setTimeout(() => { window.location.reload(); }, 1200);
+                } else {
+                    CoDriveFx.showToast(res.message, 'error');
+                }
+            };
+
+            window.markAllNotificationsRead = async function() {
+                await CoDrive.markNotificationsRead();
+                badge.style.display = 'none';
+                CoDriveFx.showToast('Notifications marked as read.', 'info');
+                setTimeout(() => { window.location.reload(); }, 1200);
+            };
+        })();
     </script>
 </body>
 </html>

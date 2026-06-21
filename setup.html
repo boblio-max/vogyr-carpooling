@@ -177,15 +177,21 @@
     </div>
 
     <!-- Script to handle avatar image preview -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
+        let currentUser = null;
+
         // Security check
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            CoDriveFx.showToast('Please register or sign in to complete your profile!', 'error');
-            setTimeout(() => { window.location.href = 'signup.html'; }, 1000);
-        }
+        (async function init() {
+            currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                CoDriveFx.showToast('Please register or sign in to complete your profile!', 'error');
+                setTimeout(() => { window.location.href = 'signup.html'; }, 1000);
+            }
+        })();
 
         // Avatar Logic
         const input = document.getElementById('avatar-input');
@@ -272,7 +278,7 @@
         }
 
         // Form Submit
-        document.getElementById('setup-form').addEventListener('submit', function(e) {
+        document.getElementById('setup-form').addEventListener('submit', async function(e) {
             e.preventDefault();
 
             // Resolve club
@@ -315,7 +321,7 @@
                 preferences: { maxDistance, timeFlexibility }
             };
 
-            const res = CoDrive.updateProfile(profileData);
+            const res = await CoDrive.updateProfile(profileData);
 
             if (res.success) {
                 CoDriveFx.showToast('Profile completed successfully! Welcome to the squad.', 'success');

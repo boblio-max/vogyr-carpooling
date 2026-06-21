@@ -249,35 +249,39 @@
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        // Route protection
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            window.location.href = 'welcome.html';
-        }
+        let currentUser = null;
 
-        // Render sidebar user
-        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('sidebar-name').textContent = currentUser.fullName;
-        document.getElementById('sidebar-role').textContent = currentUser.role;
+        (async function init() {
+            currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
 
-        // Populate vehicle warning
-        if (!currentUser.vehicle) {
-            document.getElementById('vehicle-alert-bar').style.display = 'flex';
-        }
+            // Render sidebar user
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
 
-        // Prefill forms if they have values set
-        if (currentUser.club) {
-            document.getElementById('offer-club').value = currentUser.club;
-        }
+            // Populate vehicle warning
+            if (!currentUser.vehicle) {
+                document.getElementById('vehicle-alert-bar').style.display = 'flex';
+            }
 
-        const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
-        document.getElementById('offer-vehicle').value = prefillVehicle;
+            // Prefill forms
+            if (currentUser.club) {
+                document.getElementById('offer-club').value = currentUser.club;
+            }
 
-        // Auto-retrieve landing page values
-        window.addEventListener('DOMContentLoaded', () => {
+            const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
+            document.getElementById('offer-vehicle').value = prefillVehicle;
+
+            // Auto-retrieve landing page values
             const pendingOffer = sessionStorage.getItem('codrive_offer_pending');
             if (pendingOffer) {
                 const offer = JSON.parse(pendingOffer);
@@ -286,21 +290,49 @@
                 document.getElementById('offer-seats').value = offer.seats;
                 document.getElementById('offer-time').value = offer.time;
                 document.getElementById('offer-date').value = offer.date;
-                
                 sessionStorage.removeItem('codrive_offer_pending');
                 updatePreviewCard();
             }
-        });
 
-        // Setup Card Preview Dynamic updates
-        const avatar = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('prev-avatar').src = avatar;
-        document.getElementById('prev-name').textContent = currentUser.fullName;
+            // Setup Card Preview
+            const avatar = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('prev-avatar').src = avatar;
+            document.getElementById('prev-name').textContent = currentUser.fullName;
+
+            // Listeners for live preview updates
+            ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePreviewCard);
+                document.getElementById(id).addEventListener('change', updatePreviewCard);
+            });
+
+            updatePreviewCard();
+
+            // Form Submit
+            document.getElementById('offer-ride-details-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const startLocation = document.getElementById('offer-start').value;
+                const destination = document.getElementById('offer-dest').value;
+                const club = document.getElementById('offer-club').value;
+                const date = document.getElementById('offer-date').value;
+                const time = document.getElementById('offer-time').value;
+                const seats = document.getElementById('offer-seats').value;
+                const vehicleInfo = document.getElementById('offer-vehicle').value;
+
+                const res = await CoDrive.offerRide({ startLocation, destination, date, time, seats, club, vehicleInfo });
+
+                if (res.success) {
+                    CoDriveFx.showToast('Your trip has been published successfully! Watch for match requests on the dashboard.', 'success');
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+                } else {
+                    CoDriveFx.showToast(res.message, 'error');
+                }
+            });
+        })();
 
         function updatePreviewCard() {
             const start = document.getElementById('offer-start').value || 'Starting Neighborhood';
             const dest = document.getElementById('offer-dest').value || 'Destination Sports Complex';
-            const club = document.getElementById('offer-club').value || currentUser.club || 'Academy Affiliated';
+            const club = document.getElementById('offer-club').value || (currentUser && currentUser.club) || 'Academy Affiliated';
             const date = document.getElementById('offer-date').value || 'YYYY-MM-DD';
             const time = document.getElementById('offer-time').value || '00:00';
             const seats = document.getElementById('offer-seats').value || '3';
@@ -314,38 +346,6 @@
             document.getElementById('prev-seats').textContent = `${seats} seats left`;
             document.getElementById('prev-vehicle').textContent = vehicle;
         }
-
-        // Listeners for live updates
-        ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
-            document.getElementById(id).addEventListener('input', updatePreviewCard);
-            document.getElementById(id).addEventListener('change', updatePreviewCard);
-        });
-
-        // Initialize preview
-        updatePreviewCard();
-
-        // Form Submit
-        document.getElementById('offer-ride-details-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const startLocation = document.getElementById('offer-start').value;
-            const destination = document.getElementById('offer-dest').value;
-            const club = document.getElementById('offer-club').value;
-            const date = document.getElementById('offer-date').value;
-            const time = document.getElementById('offer-time').value;
-            const seats = document.getElementById('offer-seats').value;
-            const vehicleInfo = document.getElementById('offer-vehicle').value;
-
-            const res = CoDrive.offerRide({ startLocation, destination, date, time, seats, club, vehicleInfo });
-
-            if (res.success) {
-                CoDriveFx.showToast('Your trip has been published successfully! Watch for match requests on the dashboard.', 'success');
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 1200);
-            } else {
-                CoDriveFx.showToast(res.message, 'error');
-            }
-        });
     </script>
 </body>
 </html>

@@ -335,14 +335,47 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        // Route protection
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            window.location.href = 'welcome.html';
+        let currentUser = null;
+        let allRidesCache = [];
+        let allRequestsCache = [];
+
+        (async function init() {
+            currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
+
+            // Render user menu
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
+
+            // Cache data for chat modal use
+            allRidesCache = await CoDrive.getAllRides();
+            allRequestsCache = await CoDrive.getAllRequests();
+
+            await renderRidingMatches();
+            await renderDrivingMatches();
+        })();
+
+        // Tab switcher
+        function switchTab(paneId, btnEl) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(paneId).classList.add('active');
+            btnEl.classList.add('active');
         }
+
+        // Render Riding matches
+        async function renderRidingMatches() {
+            const requests = await CoDrive.getMyRequests();
+            const grid = document.getElementById('riding-matches-grid');
 
         // Render user menu
         document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
@@ -428,19 +461,19 @@
         }
 
         // Render Passenger matches
-        function renderDrivingMatches() {
-            const incoming = CoDrive.getIncomingRequests();
+        async function renderDrivingMatches() {
+            const incoming = await CoDrive.getIncomingRequests();
             const grid = document.getElementById('driving-matches-grid');
             
             // Fetch accepted offers as well to show matched passengers
-            const rides = CoDrive.getMyOffers();
-            const allRequests = CoDrive.getData(CoDrive.KEYS.REQUESTS);
+            const rides = await CoDrive.getMyOffers();
+            const allRequests = allRequestsCache;
             
             const drivingMatches = [];
             
             // Gather all passenger records for my rides
             rides.forEach(ride => {
-                const matchedReqs = allRequests.filter(r => r.rideId === ride.id);
+                const matchedReqs = allRequests.filter(r => r.ride_id === ride.id);
                 matchedReqs.forEach(req => {
                     drivingMatches.push({
                         ...req,
@@ -513,8 +546,8 @@
         }
 
         // Action Handlers
-        function handleAccept(id) {
-            const res = CoDrive.acceptRequest(id);
+        async function handleAccept(id) {
+            const res = await CoDrive.acceptRequest(id);
             if (res.success) {
                 CoDriveFx.showToast('Passenger match request approved!', 'success');
                 setTimeout(() => { window.location.reload(); }, 1000);
@@ -523,8 +556,8 @@
             }
         }
 
-        function handleDecline(id) {
-            const res = CoDrive.declineRequest(id);
+        async function handleDecline(id) {
+            const res = await CoDrive.declineRequest(id);
             if (res.success) {
                 CoDriveFx.showToast('Match request declined.', 'info');
                 setTimeout(() => { window.location.reload(); }, 1000);
@@ -552,12 +585,10 @@
             currentChatRequestId = reqId;
             isDrivingSideChat = drivingSide;
             
-            const requests = CoDrive.getData(CoDrive.KEYS.REQUESTS);
-            const req = requests.find(r => r.id === reqId);
+            const req = allRequestsCache.find(r => r.id === reqId);
             if (!req) return;
             
-            const rides = CoDrive.getData(CoDrive.KEYS.RIDES);
-            const ride = rides.find(r => r.id === req.rideId);
+            const ride = allRidesCache.find(r => r.id === req.ride_id);
             
             // Set Header names
             const chatName = document.getElementById('chat-name');
@@ -579,7 +610,7 @@
                 </div>
                 <div class="msg received">
                     ${req.message}
-                    <span class="msg-time">${new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span class="msg-time">${new Date(req.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
             `;
             
@@ -646,9 +677,7 @@
             }
         }
 
-        // Init renders
-        renderRidingMatches();
-        renderDrivingMatches();
+        // Init is handled by the async IIFE above
     </script>
 </body>
 </html>

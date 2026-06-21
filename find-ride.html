@@ -251,22 +251,30 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        // Route protection
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            window.location.href = 'welcome.html';
-        }
+        let currentUser = null;
+        let allRidesCache = [];
 
-        // Render user menu
-        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('sidebar-name').textContent = currentUser.fullName;
-        document.getElementById('sidebar-role').textContent = currentUser.role;
+        (async function init() {
+            currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
 
-        // Auto-retrieve pending landing page searches
-        window.addEventListener('DOMContentLoaded', () => {
+            // Render user menu
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
+
+            // Cache rides for modal use
+            allRidesCache = await CoDrive.getAllRides();
+
+            // Auto-retrieve pending landing page searches
             const pendingSearch = sessionStorage.getItem('codrive_search_pending');
             if (pendingSearch) {
                 const search = JSON.parse(pendingSearch);
@@ -274,31 +282,44 @@
                 document.getElementById('search-pickup').value = search.pickup;
                 document.getElementById('search-date').value = search.date;
                 document.getElementById('search-time').value = search.time;
-                
-                // Clear pending search session
                 sessionStorage.removeItem('codrive_search_pending');
-                
-                // Trigger submit
-                executeSearch(search);
+                await executeSearch(search);
             }
-        });
 
-        // Form Submit
-        document.getElementById('search-rides-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const destination = document.getElementById('search-dest').value;
-            const club = document.getElementById('search-club').value;
-            const pickup = document.getElementById('search-pickup').value;
-            const date = document.getElementById('search-date').value;
-            const time = document.getElementById('search-time').value;
+            // Form Submit
+            document.getElementById('search-rides-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const destination = document.getElementById('search-dest').value;
+                const club = document.getElementById('search-club').value;
+                const pickup = document.getElementById('search-pickup').value;
+                const date = document.getElementById('search-date').value;
+                const time = document.getElementById('search-time').value;
+                await executeSearch({ destination, club, pickup, date, time });
+            });
 
-            executeSearch({ destination, club, pickup, date, time });
-        });
+            // Match Request submit
+            document.getElementById('match-request-details-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const id = document.getElementById('modal-ride-id').value;
+                const pickup = document.getElementById('modal-pickup').value;
+                const message = document.getElementById('modal-message').value;
 
-        function executeSearch(params) {
-            const results = CoDrive.findRides(params);
+                const res = await CoDrive.requestRide(id, pickup, message);
+
+                if (res.success) {
+                    CoDriveFx.showToast('Ride request sent to driver! You will be notified once accepted.', 'success');
+                    closeRequestModal();
+                    setTimeout(() => { window.location.href = 'matches.html'; }, 1000);
+                } else {
+                    CoDriveFx.showToast(res.message, 'error');
+                }
+            });
+        })();
+
+        async function executeSearch(params) {
+            const results = await CoDrive.findRides(params);
             const container = document.getElementById('search-results-container');
-            
+
             if (results.length === 0) {
                 container.innerHTML = `
                     <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
@@ -306,7 +327,7 @@
                             <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
                         </svg>
                         <p style="font-weight:700; font-size:16px; margin-bottom:4px; color:var(--text-dark);">No Rides Available</p>
-                        <p style="font-size:13px;">No active rides matches this commute. Try offering a ride or searching other dates.</p>
+                        <p style="font-size:13px;">No active rides match this commute. Try offering a ride or searching other dates.</p>
                     </div>
                 `;
                 return;
@@ -319,18 +340,18 @@
                 card.innerHTML = `
                     <div class="ride-card-header">
                         <div class="ride-card-driver">
-                            <img src="${ride.driverAvatar}" alt="Driver" class="ride-card-avatar">
+                            <img src="${ride.driver_avatar}" alt="Driver" class="ride-card-avatar">
                             <div>
-                                <div class="ride-card-name">${ride.driverName}</div>
+                                <div class="ride-card-name">${ride.driver_name}</div>
                                 <div style="font-size:11px; color:#64748b;">${ride.club}</div>
                             </div>
                         </div>
-                        <div class="ride-card-seats">${ride.seatsAvailable} seats available</div>
+                        <div class="ride-card-seats">${ride.seats_available} seats available</div>
                     </div>
                     <div class="ride-card-route">
                         <div class="route-node">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
-                            <span>${ride.startLocation}</span>
+                            <span>${ride.start_location}</span>
                         </div>
                         <div class="route-node destination">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
@@ -338,28 +359,25 @@
                         </div>
                     </div>
                     <div style="font-size:13px; margin-bottom:12px; color:#475569;">
-                        🚙 <strong>Vehicle:</strong> ${ride.vehicleInfo}
+                        🚙 <strong>Vehicle:</strong> ${ride.vehicle_info}
                     </div>
                     <div class="ride-card-details">
                         <span>Date: ${ride.date}</span>
                         <span>Departs: ${ride.time}</span>
-                        <button onclick="openRequestModal('${ride.id}', '${params.pickup}')" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
+                        <button onclick="openRequestModal('${ride.id}', '${params.pickup || ''}')" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
                     </div>
                 `;
                 container.appendChild(card);
             });
         }
 
-        // Modal triggers
         function openRequestModal(rideId, defaultPickup) {
             document.getElementById('modal-ride-id').value = rideId;
             document.getElementById('modal-pickup').value = defaultPickup || '';
-            
-            // Generate friendly placeholder custom message
-            const rides = CoDrive.getData(CoDrive.KEYS.RIDES);
-            const ride = rides.find(r => r.id === rideId);
-            if (ride) {
-                document.getElementById('modal-message').value = `Hi ${ride.driverName.split(' ')[0]}! This is ${currentUser.fullName}. My squad is on the same ${currentUser.club || 'Academy'} squad as yours. I'd love to request a carpool seat for my child tomorrow!`;
+
+            const ride = allRidesCache.find(r => r.id === rideId);
+            if (ride && currentUser) {
+                document.getElementById('modal-message').value = `Hi ${ride.driver_name.split(' ')[0]}! This is ${currentUser.fullName}. My squad is on the same ${currentUser.club || 'Academy'} squad as yours. I'd love to request a carpool seat for my child tomorrow!`;
             }
 
             document.getElementById('request-modal').classList.add('active');
@@ -368,24 +386,6 @@
         function closeRequestModal() {
             document.getElementById('request-modal').classList.remove('active');
         }
-
-        // Match Request submit
-        document.getElementById('match-request-details-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const id = document.getElementById('modal-ride-id').value;
-            const pickup = document.getElementById('modal-pickup').value;
-            const message = document.getElementById('modal-message').value;
-
-            const res = CoDrive.requestRide(id, pickup, message);
-
-            if (res.success) {
-                CoDriveFx.showToast('Ride request sent to driver! You will be notified once accepted.', 'success');
-                closeRequestModal();
-                setTimeout(() => { window.location.href = 'matches.html'; }, 1000);
-            } else {
-                CoDriveFx.showToast(res.message, 'error');
-            }
-        });
     </script>
 </body>
 </html>

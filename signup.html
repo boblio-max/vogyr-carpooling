@@ -71,10 +71,12 @@
         </div>
     </div>
     
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        document.getElementById('signup-form').addEventListener('submit', function(e) {
+        document.getElementById('signup-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const name = document.getElementById('signup-name').value;
             const email = document.getElementById('signup-email').value;
@@ -82,13 +84,12 @@
             const pass = document.getElementById('signup-pass').value;
             const confirm = document.getElementById('signup-confirm').value;
 
-            // Password confirmation check
             if (pass !== confirm) {
                 CoDriveFx.showToast('Passwords do not match.', 'error');
                 return;
             }
 
-            const res = CoDrive.register(name, email, pass, role);
+            const res = await CoDrive.register(name, email, pass, role);
 
             if (res.success) {
                 CoDriveFx.showToast('Account created successfully!', 'success');
@@ -100,7 +101,6 @@
             }
         });
 
-        // Google Authentication Toast Placeholder
         document.getElementById('google-auth-btn').addEventListener('click', () => {
             CoDriveFx.showToast('Google Sign-In integration is coming soon in the production release!', 'info');
         });

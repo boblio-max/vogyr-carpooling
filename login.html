@@ -57,21 +57,22 @@
         </div>
     </div>
     
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
         // Form Submit Handler
-        document.getElementById('login-form').addEventListener('submit', function(e) {
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value;
             const pass = document.getElementById('login-pass').value;
 
-            const res = CoDrive.login(email, password = pass);
+            const res = await CoDrive.login(email, pass);
 
             if (res.success) {
                 CoDriveFx.showToast('Login successful! Welcome back.', 'success');
                 
-                // Parse redirect target if any
                 const urlParams = new URLSearchParams(window.location.search);
                 const redirect = urlParams.get('redirect');
                 

@@ -291,35 +291,14 @@
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        // Route protection
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            window.location.href = 'welcome.html';
-        }
+        let currentUser = null;
+        let avatarBase64 = '';
 
-        // Render sidebar user
-        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('sidebar-name').textContent = currentUser.fullName;
-        document.getElementById('sidebar-role').textContent = currentUser.role;
-
-        // Render Summary Sidebox
-        document.getElementById('set-avatar-preview').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('summary-name').textContent = currentUser.fullName;
-        document.getElementById('summary-role').textContent = currentUser.role;
-        document.getElementById('summary-club').textContent = currentUser.club || 'No Club Affiliation';
-        document.getElementById('summary-team').textContent = currentUser.team || 'No Squad squad';
-
-        // Prepopulate Settings inputs
-        document.getElementById('set-name').value = currentUser.fullName;
-        document.getElementById('set-email').value = currentUser.email;
-        document.getElementById('set-phone').value = currentUser.phone || '';
-        document.getElementById('set-address').value = currentUser.address || '';
-        document.getElementById('set-team').value = currentUser.team || '';
-
-        // Prefill Club dropdown
         const clubInput = document.getElementById('set-club');
         const customGroup = document.getElementById('set-club-custom-group');
         const customInput = document.getElementById('set-club-custom');
@@ -333,31 +312,125 @@
             "Woodinville Sports Field",
         ];
 
-        if (currentUser.club) {
-            if (knownClubs.includes(currentUser.club)) {
-                clubInput.value = currentUser.club;
-            } else {
-                clubInput.value = "other";
-                customGroup.style.display = 'block';
-                customInput.value = currentUser.club;
-                customInput.required = true;
+        (async function init() {
+            currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
             }
-        }
 
-        // Prefill Vehicle
-        if (currentUser.vehicle) {
-            document.getElementById('set-car-model').value = currentUser.vehicle.make || '';
-            document.getElementById('set-car-color').value = currentUser.vehicle.color || '';
-            document.getElementById('set-car-plate').value = currentUser.vehicle.plate || '';
-        }
+            // Render sidebar user
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
 
-        // Prefill Preferences
-        if (currentUser.preferences) {
-            document.getElementById('set-distance').value = currentUser.preferences.maxDistance || 10;
-            document.getElementById('set-flex').value = currentUser.preferences.timeFlexibility || 15;
-        }
+            // Render Summary Sidebox
+            document.getElementById('set-avatar-preview').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('summary-name').textContent = currentUser.fullName;
+            document.getElementById('summary-role').textContent = currentUser.role;
+            document.getElementById('summary-club').textContent = currentUser.club || 'No Club Affiliation';
+            document.getElementById('summary-team').textContent = currentUser.team || 'No Squad';
 
-        // Dropdown toggle
+            // Prepopulate Settings inputs
+            document.getElementById('set-name').value = currentUser.fullName;
+            document.getElementById('set-email').value = currentUser.email;
+            document.getElementById('set-phone').value = currentUser.phone || '';
+            document.getElementById('set-address').value = currentUser.address || '';
+            document.getElementById('set-team').value = currentUser.team || '';
+
+            // Prefill Club dropdown
+            if (currentUser.club) {
+                if (knownClubs.includes(currentUser.club)) {
+                    clubInput.value = currentUser.club;
+                } else {
+                    clubInput.value = "other";
+                    customGroup.style.display = 'block';
+                    customInput.value = currentUser.club;
+                    customInput.required = true;
+                }
+            }
+
+            // Prefill Vehicle
+            if (currentUser.vehicle) {
+                document.getElementById('set-car-model').value = currentUser.vehicle.make || '';
+                document.getElementById('set-car-color').value = currentUser.vehicle.color || '';
+                document.getElementById('set-car-plate').value = currentUser.vehicle.plate || '';
+            }
+
+            // Prefill Preferences
+            if (currentUser.preferences) {
+                document.getElementById('set-distance').value = currentUser.preferences.maxDistance || 10;
+                document.getElementById('set-flex').value = currentUser.preferences.timeFlexibility || 15;
+            }
+
+            avatarBase64 = currentUser.avatar || '';
+
+            // Avatar file reader
+            document.getElementById('set-avatar-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        avatarBase64 = event.target.result;
+                        document.getElementById('set-avatar-preview').src = avatarBase64;
+                        CoDriveFx.showToast('Profile photo updated! Save changes to persist.', 'info');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Submit form
+            document.getElementById('settings-details-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                let club = clubInput.value;
+                if (club === "other") {
+                    club = customInput.value;
+                }
+
+                const fullName = document.getElementById('set-name').value;
+                const phone = document.getElementById('set-phone').value;
+                const address = document.getElementById('set-address').value;
+                const team = document.getElementById('set-team').value;
+
+                const carModel = document.getElementById('set-car-model').value;
+                const carColor = document.getElementById('set-car-color').value;
+                const carPlate = document.getElementById('set-car-plate').value;
+
+                let vehicle = null;
+                let role = currentUser.role;
+
+                if (carModel) {
+                    vehicle = { make: carModel, model: '', color: carColor, plate: carPlate };
+                    role = 'driver';
+                }
+
+                const maxDistance = parseInt(document.getElementById('set-distance').value);
+                const timeFlexibility = parseInt(document.getElementById('set-flex').value);
+
+                const profileData = {
+                    fullName,
+                    phone,
+                    address,
+                    club,
+                    team,
+                    avatar: avatarBase64,
+                    role,
+                    vehicle,
+                    preferences: { maxDistance, timeFlexibility }
+                };
+
+                const res = await CoDrive.updateProfile(profileData);
+
+                if (res.success) {
+                    CoDriveFx.showToast('Profile details updated successfully!', 'success');
+                    setTimeout(() => { window.location.reload(); }, 1200);
+                } else {
+                    CoDriveFx.showToast(res.message, 'error');
+                }
+            });
+        })();
+
         function toggleCustomClub() {
             if (clubInput.value === "other") {
                 customGroup.style.display = 'block';
@@ -367,74 +440,6 @@
                 customInput.required = false;
             }
         }
-
-        // Avatar file reader
-        let avatarBase64 = currentUser.avatar || '';
-        document.getElementById('set-avatar-input').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    avatarBase64 = event.target.result;
-                    document.getElementById('set-avatar-preview').src = avatarBase64;
-                    CoDriveFx.showToast('Profile photo updated! Save changes to persist.', 'info');
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-
-        // Submit form
-        document.getElementById('settings-details-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            let club = clubInput.value;
-            if (club === "other") {
-                club = customInput.value;
-            }
-
-            const fullName = document.getElementById('set-name').value;
-            const phone = document.getElementById('set-phone').value;
-            const address = document.getElementById('set-address').value;
-            const team = document.getElementById('set-team').value;
-
-            // Vehicle
-            const carModel = document.getElementById('set-car-model').value;
-            const carColor = document.getElementById('set-car-color').value;
-            const carPlate = document.getElementById('set-car-plate').value;
-
-            let vehicle = null;
-            let role = currentUser.role;
-
-            if (carModel) {
-                vehicle = { make: carModel, model: '', color: carColor, plate: carPlate };
-                role = 'driver'; // Upgrade to driver if vehicle supplied
-            }
-
-            // Preferences
-            const maxDistance = parseInt(document.getElementById('set-distance').value);
-            const timeFlexibility = parseInt(document.getElementById('set-flex').value);
-
-            const profileData = {
-                fullName,
-                phone,
-                address,
-                club,
-                team,
-                avatar: avatarBase64,
-                role,
-                vehicle,
-                preferences: { maxDistance, timeFlexibility }
-            };
-
-            const res = CoDrive.updateProfile(profileData);
-
-            if (res.success) {
-                CoDriveFx.showToast('Profile details updated successfully!', 'success');
-                setTimeout(() => { window.location.reload(); }, 1200);
-            } else {
-                CoDriveFx.showToast(res.message, 'error');
-            }
-        });
     </script>
 </body>
 </html>
