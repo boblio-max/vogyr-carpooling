@@ -52,15 +52,13 @@
 </head>
 <body class="dashboard-body">
 
+    <!-- === SIDEBAR OVERLAY (mobile) === -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
     <!-- === LEFT SIDEBAR NAVIGATION === -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
-                <circle cx="7" cy="17" r="2"/>
-                <path d="M9 17h6"/>
-                <circle cx="17" cy="17" r="2"/>
-            </svg>
+            <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
             <span>CoDrive</span>
         </a>
 
@@ -121,7 +119,7 @@
                 <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
                 <div class="sidebar-user-role" id="sidebar-role">Parent</div>
             </div>
-            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                     <polyline points="16 17 21 12 16 7"/>
@@ -135,9 +133,18 @@
     <main class="main-panel">
         
         <header class="dashboard-header">
-            <div class="dashboard-title">
-                <h1>Offer a Ride</h1>
-                <p>Register driving coordinates and coordinate rides with local sports players</p>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Offer a Ride</h1>
+                    <p>Register driving coordinates and coordinate rides with local sports players</p>
+                </div>
             </div>
         </header>
 
@@ -249,35 +256,39 @@
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        // Route protection
-        const currentUser = CoDrive.getCurrentUser();
-        if (!currentUser) {
-            window.location.href = 'welcome.html';
-        }
+        let currentUser = null;
 
-        // Render sidebar user
-        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('sidebar-name').textContent = currentUser.fullName;
-        document.getElementById('sidebar-role').textContent = currentUser.role;
+        (async function init() {
+            currentUser = await CoDrive.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
 
-        // Populate vehicle warning
-        if (!currentUser.vehicle) {
-            document.getElementById('vehicle-alert-bar').style.display = 'flex';
-        }
+            // Render sidebar user
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
 
-        // Prefill forms if they have values set
-        if (currentUser.club) {
-            document.getElementById('offer-club').value = currentUser.club;
-        }
+            // Populate vehicle warning
+            if (!currentUser.vehicle) {
+                document.getElementById('vehicle-alert-bar').style.display = 'flex';
+            }
 
-        const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
-        document.getElementById('offer-vehicle').value = prefillVehicle;
+            // Prefill forms
+            if (currentUser.club) {
+                document.getElementById('offer-club').value = currentUser.club;
+            }
 
-        // Auto-retrieve landing page values
-        window.addEventListener('DOMContentLoaded', () => {
+            const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
+            document.getElementById('offer-vehicle').value = prefillVehicle;
+
+            // Auto-retrieve landing page values
             const pendingOffer = sessionStorage.getItem('codrive_offer_pending');
             if (pendingOffer) {
                 const offer = JSON.parse(pendingOffer);
@@ -286,21 +297,66 @@
                 document.getElementById('offer-seats').value = offer.seats;
                 document.getElementById('offer-time').value = offer.time;
                 document.getElementById('offer-date').value = offer.date;
-                
                 sessionStorage.removeItem('codrive_offer_pending');
                 updatePreviewCard();
             }
-        });
 
-        // Setup Card Preview Dynamic updates
-        const avatar = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('prev-avatar').src = avatar;
-        document.getElementById('prev-name').textContent = currentUser.fullName;
+            // Setup Card Preview
+            const avatar = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            document.getElementById('prev-avatar').src = avatar;
+            document.getElementById('prev-name').textContent = currentUser.fullName;
+
+            // Listeners for live preview updates
+            ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePreviewCard);
+                document.getElementById(id).addEventListener('change', updatePreviewCard);
+            });
+
+            updatePreviewCard();
+
+            // Sidebar toggle for mobile
+            window.toggleSidebar = function() {
+                document.getElementById('sidebar').classList.toggle('open');
+                document.getElementById('sidebar-overlay').classList.toggle('active');
+            };
+
+            // Logout with confirmation
+            window.handleLogout = function() {
+                if (CoDriveFx.confirm('Are you sure you want to log out?')) {
+                    CoDriveFx.showLoading(true);
+                    CoDrive.logout();
+                }
+            };
+
+            // Form Submit
+            document.getElementById('offer-ride-details-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button[type="submit"]');
+                const startLocation = document.getElementById('offer-start').value;
+                const destination = document.getElementById('offer-dest').value;
+                const club = document.getElementById('offer-club').value;
+                const date = document.getElementById('offer-date').value;
+                const time = document.getElementById('offer-time').value;
+                const seats = document.getElementById('offer-seats').value;
+                const vehicleInfo = document.getElementById('offer-vehicle').value;
+
+                btn.classList.add('is-loading');
+                const res = await CoDrive.offerRide({ startLocation, destination, date, time, seats, club, vehicleInfo });
+                btn.classList.remove('is-loading');
+
+                if (res.success) {
+                    CoDriveFx.showToast('Your trip has been published successfully! Watch for match requests on the dashboard.', 'success');
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+                } else {
+                    CoDriveFx.showToast(res.message, 'error');
+                }
+            });
+        })();
 
         function updatePreviewCard() {
             const start = document.getElementById('offer-start').value || 'Starting Neighborhood';
             const dest = document.getElementById('offer-dest').value || 'Destination Sports Complex';
-            const club = document.getElementById('offer-club').value || currentUser.club || 'Academy Affiliated';
+            const club = document.getElementById('offer-club').value || (currentUser && currentUser.club) || 'Academy Affiliated';
             const date = document.getElementById('offer-date').value || 'YYYY-MM-DD';
             const time = document.getElementById('offer-time').value || '00:00';
             const seats = document.getElementById('offer-seats').value || '3';
@@ -314,38 +370,6 @@
             document.getElementById('prev-seats').textContent = `${seats} seats left`;
             document.getElementById('prev-vehicle').textContent = vehicle;
         }
-
-        // Listeners for live updates
-        ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
-            document.getElementById(id).addEventListener('input', updatePreviewCard);
-            document.getElementById(id).addEventListener('change', updatePreviewCard);
-        });
-
-        // Initialize preview
-        updatePreviewCard();
-
-        // Form Submit
-        document.getElementById('offer-ride-details-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const startLocation = document.getElementById('offer-start').value;
-            const destination = document.getElementById('offer-dest').value;
-            const club = document.getElementById('offer-club').value;
-            const date = document.getElementById('offer-date').value;
-            const time = document.getElementById('offer-time').value;
-            const seats = document.getElementById('offer-seats').value;
-            const vehicleInfo = document.getElementById('offer-vehicle').value;
-
-            const res = CoDrive.offerRide({ startLocation, destination, date, time, seats, club, vehicleInfo });
-
-            if (res.success) {
-                CoDriveFx.showToast('Your trip has been published successfully! Watch for match requests on the dashboard.', 'success');
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 1200);
-            } else {
-                CoDriveFx.showToast(res.message, 'error');
-            }
-        });
     </script>
 </body>
 </html>

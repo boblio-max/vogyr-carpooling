@@ -377,9 +377,29 @@ const CoDriveFx = (function() {
         const autoTimer = setTimeout(closeToast, duration);
     }
 
+    // === 7. LOADING OVERLAY ===
+    function showLoading(show = true) {
+        let overlay = document.getElementById('codrive-loading-overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'codrive-loading-overlay';
+            overlay.className = 'loading-overlay';
+            overlay.innerHTML = '<div class="loading-spinner"></div>';
+            document.body.appendChild(overlay);
+        }
+        overlay.classList.toggle('active', show);
+    }
+
+    // === 8. CONFIRM DIALOG ===
+    function confirm(message) {
+        return window.confirm(message);
+    }
+
     return {
         init,
-        showToast
+        showToast,
+        showLoading,
+        confirm
     };
 })();
 

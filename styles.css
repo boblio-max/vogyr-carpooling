@@ -17,6 +17,10 @@
     --glow-red: rgba(239, 68, 68, 0.15);
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -284,6 +288,92 @@ body {
     box-shadow: 0 6px 16px rgba(23, 48, 158, 0.3);
 }
 
+.btn.is-loading, .btn-submit.is-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.btn.is-loading .btn-text, .btn-submit.is-loading .btn-text {
+    visibility: hidden;
+}
+
+.btn.is-loading::after, .btn-submit.is-loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.loading-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--primary-light);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state svg {
+    margin-bottom: 16px;
+    opacity: 0.4;
+}
+
+.empty-state h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+}
+
+.empty-state p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+body.is-idle .navbar {
+    opacity: 0.5;
+    transition: opacity 1.5s ease;
+}
+
+body.is-idle .hero-container {
+    opacity: 0.5;
+    transition: opacity 1.5s ease;
+}
+
 .form-group {
     width: 100%;
     margin-bottom: 16px;
@@ -461,8 +551,8 @@ body {
 }
 
 /* -------------------------------------
-   LANDING HERO SECTION
-   -------------------------------------- */
+    LANDING HERO SECTION
+    -------------------------------------- */
 .hero-container {
     padding: 160px 8% 100px;
     display: flex;
@@ -472,6 +562,36 @@ body {
     position: relative;
     z-index: 1;
     overflow: hidden;
+}
+
+.hero-container::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 600px;
+    height: 600px;
+    background: var(--primary);
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.06;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.hero-container::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -5%;
+    width: 400px;
+    height: 400px;
+    background: var(--accent);
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.04;
+    z-index: 0;
+    pointer-events: none;
 }
 
 .hero-text {
@@ -998,16 +1118,43 @@ footer {
         padding: 12px 5%;
     }
     .navbar nav {
-        display: none; /* In a real build we'd do a burger menu, but keeping it clean for presentation */
+        display: none; /* Mobile nav toggle handled via hamburger */
     }
     .hero-container {
         padding: 100px 5% 60px;
+    }
+    .hero-text h1 {
+        font-size: 36px;
+    }
+    .hero-subtitle {
+        font-size: 16px;
+    }
+    .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    .hero-buttons .btn {
+        width: 100%;
+        max-width: 300px;
     }
     .how-section, .safety-section, .map-section, .testimonials-section {
         padding: 60px 5%;
     }
     .section-header h2 {
         font-size: 30px;
+    }
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+    .auth-card {
+        padding: 28px 24px;
+    }
+    .back-btn {
+        top: 20px;
+        left: 20px;
+        width: 40px;
+        height: 40px;
     }
     footer {
         padding: 40px 5% 30px;
@@ -1017,5 +1164,29 @@ footer {
     }
     .footer-content {
         flex-direction: column;
+    }
+}
+
+/* Mobile-friendly toasts */
+#codrive-toast-container {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+}
+
+.codrive-toast {
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+@media (min-width: 480px) {
+    #codrive-toast-container {
+        right: 30px;
+        bottom: 30px;
+        left: auto;
+    }
+    .codrive-toast {
+        min-width: 280px !important;
+        max-width: 420px !important;
     }
 }

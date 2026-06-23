@@ -23,7 +23,7 @@
             <form id="signup-form" style="width: 100%;">
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" id="signup-name" placeholder="e.g., John Doe" required>
+                    <input type="text" id="signup-name" placeholder="e.g., John Doe" autofocus required>
                 </div>
                 <div class="form-group">
                     <label>Email Address</label>
@@ -71,24 +71,28 @@
         </div>
     </div>
     
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
-        document.getElementById('signup-form').addEventListener('submit', function(e) {
+        document.getElementById('signup-form').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
             const name = document.getElementById('signup-name').value;
             const email = document.getElementById('signup-email').value;
             const role = document.getElementById('signup-role').value;
             const pass = document.getElementById('signup-pass').value;
             const confirm = document.getElementById('signup-confirm').value;
 
-            // Password confirmation check
             if (pass !== confirm) {
                 CoDriveFx.showToast('Passwords do not match.', 'error');
                 return;
             }
 
-            const res = CoDrive.register(name, email, pass, role);
+            btn.classList.add('is-loading');
+            const res = await CoDrive.register(name, email, pass, role);
+            btn.classList.remove('is-loading');
 
             if (res.success) {
                 CoDriveFx.showToast('Account created successfully!', 'success');
@@ -100,7 +104,6 @@
             }
         });
 
-        // Google Authentication Toast Placeholder
         document.getElementById('google-auth-btn').addEventListener('click', () => {
             CoDriveFx.showToast('Google Sign-In integration is coming soon in the production release!', 'info');
         });
