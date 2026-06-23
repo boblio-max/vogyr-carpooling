@@ -364,6 +364,16 @@ body {
     line-height: 1.5;
 }
 
+body.is-idle .navbar {
+    opacity: 0.5;
+    transition: opacity 1.5s ease;
+}
+
+body.is-idle .hero-container {
+    opacity: 0.5;
+    transition: opacity 1.5s ease;
+}
+
 .form-group {
     width: 100%;
     margin-bottom: 16px;

@@ -600,6 +600,11 @@ body.dashboard-body {
     color: var(--text-muted);
 }
 
+/* Column layout helpers */
+.left-col, .right-col {
+    min-width: 0;
+}
+
 /* Forms in Main Panels */
 .dashboard-form-container {
     max-width: 600px;
