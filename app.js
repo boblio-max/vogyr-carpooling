@@ -5,6 +5,16 @@ const CoDrive = (function () {
 
     // === AUTHENTICATION ===
 
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     async function getCurrentUser() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return null;
@@ -172,6 +182,7 @@ const CoDrive = (function () {
             .single();
 
         if (!req) return { success: false, message: 'Request not found.' };
+        if (!req.rides) return { success: false, message: 'Associated ride not found.' };
         if (req.rides.seats_available <= 0) return { success: false, message: 'No seats remaining.' };
 
         const { error: rideError } = await supabaseClient
@@ -210,6 +221,24 @@ const CoDrive = (function () {
         return data || [];
     }
 
+    function _normalizeRideDetails(ride) {
+        if (!ride) return { destination: 'Unknown', date: 'N/A', time: 'N/A', driverName: 'N/A', driverAvatar: '', vehicleInfo: 'Private Car', club: '' };
+        return {
+            ...ride,
+            driverName: ride.driver_name || 'N/A',
+            driverAvatar: ride.driver_avatar || '',
+            vehicleInfo: ride.vehicle_info || 'Private Car',
+            club: ride.club || '',
+            startLocation: ride.start_location || '',
+            pickupLocation: ride.pickup_location || '',
+            destination: ride.destination || 'Unknown',
+            date: ride.date || 'N/A',
+            time: ride.time || 'N/A',
+            riderName: ride.rider_name || '',
+            riderAvatar: ride.rider_avatar || ''
+        };
+    }
+
     async function getMyRequests() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return [];
@@ -220,7 +249,7 @@ const CoDrive = (function () {
 
         return (data || []).map(req => ({
             ...req,
-            rideDetails: req.rides || { destination: 'Unknown', date: 'N/A', time: 'N/A', driver_name: 'N/A' }
+            rideDetails: _normalizeRideDetails(req.rides)
         }));
     }
 
@@ -235,7 +264,7 @@ const CoDrive = (function () {
 
         return (data || []).map(req => ({
             ...req,
-            rideDetails: req.rides || { destination: 'Unknown', date: 'N/A', time: 'N/A' }
+            rideDetails: _normalizeRideDetails(req.rides)
         }));
     }
 
@@ -301,11 +330,14 @@ const CoDrive = (function () {
         if (currentUser.role === 'driver' || currentUser.role === 'coach') {
             const { data: requests } = await supabaseClient
                 .from('requests')
-                .select('*, users(*)')
+                .select('*, rides(*)')
                 .eq('status', 'pending')
-                .neq('driver_id', currentUser.id)
+                .eq('driver_id', currentUser.id)
                 .limit(3);
-            return requests || [];
+            return (requests || []).map(req => ({
+                ...req,
+                rideDetails: req.rides || { destination: 'Unknown', date: 'N/A', time: 'N/A' }
+            }));
         }
 
         return [];
@@ -331,7 +363,8 @@ const CoDrive = (function () {
         getNotifications,
         markNotificationsRead,
         addNotification,
-        findSmartMatches
+        findSmartMatches,
+        escapeHtml
     };
 })();
 

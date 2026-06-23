@@ -9,8 +9,11 @@
 </head>
 <body class="dashboard-body">
 
+    <!-- === SIDEBAR OVERLAY (mobile) === -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
     <!-- === LEFT SIDEBAR NAVIGATION === -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
             <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
             <span>CoDrive</span>
@@ -73,7 +76,7 @@
                 <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
                 <div class="sidebar-user-role" id="sidebar-role">Parent</div>
             </div>
-            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                     <polyline points="16 17 21 12 16 7"/>
@@ -88,9 +91,18 @@
         
         <!-- Header -->
         <header class="dashboard-header">
-            <div class="dashboard-title">
-                <h1>Member Dashboard</h1>
-                <p>Track your carpools, matches, and coordination timeline</p>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Member Dashboard</h1>
+                    <p>Track your carpools, matches, and coordination timeline</p>
+                </div>
             </div>
 
             <div class="dashboard-header-actions">
@@ -249,6 +261,8 @@
                 return;
             }
 
+            const esc = (s) => CoDrive.escapeHtml(s);
+
             // Render User Navigation Info
             document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
@@ -287,44 +301,73 @@
             if (unreadCount > 0) {
                 badge.textContent = unreadCount;
                 badge.style.display = 'flex';
+                document.querySelector('.notification-bell-btn').classList.add('has-unread');
             }
 
             // Render Smart Recommendations
             const recs = await CoDrive.findSmartMatches();
             const recsContainer = document.getElementById('recommendations-container');
-            
+
+            const isRiderView = currentUser.role === 'rider' || currentUser.role === 'parent';
+
             if (recs.length > 0) {
                 recsContainer.innerHTML = '';
-                recs.forEach(ride => {
+                recs.forEach(item => {
                     const card = document.createElement('div');
                     card.className = 'ride-card';
-                    card.innerHTML = `
-                        <div class="ride-card-header">
-                            <div class="ride-card-driver">
-                                <img src="${ride.driver_avatar}" alt="Driver" class="ride-card-avatar">
-                                <div>
-                                    <div class="ride-card-name">${ride.driver_name}</div>
-                                    <div style="font-size:11px; color:#64748b;">${ride.club}</div>
+                    if (isRiderView) {
+                        // Rides recommendation
+                        const avatar = item.driver_avatar || item.driverAvatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                        card.innerHTML = `
+                            <div class="ride-card-header">
+                                <div class="ride-card-driver">
+                                    <img src="${esc(avatar)}" alt="Driver" class="ride-card-avatar">
+                                    <div>
+                                        <div class="ride-card-name">${esc(item.driver_name || item.driverName || 'Driver')}</div>
+                                        <div style="font-size:11px; color:#64748b;">${esc(item.club || '')}</div>
+                                    </div>
+                                </div>
+                                <div class="ride-card-seats">${esc(item.seats_available != null ? item.seats_available : '?')} seats left</div>
+                            </div>
+                            <div class="ride-card-route">
+                                <div class="route-node">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                                    <span>${esc(item.start_location || item.startLocation || '')}</span>
+                                </div>
+                                <div class="route-node destination">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/></svg>
+                                    <span>${esc(item.destination || '')}</span>
                                 </div>
                             </div>
-                            <div class="ride-card-seats">${ride.seats_available} seats left</div>
-                        </div>
-                        <div class="ride-card-route">
-                            <div class="route-node">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
-                                <span>${ride.start_location}</span>
+                            <div class="ride-card-details">
+                                <span>Date: ${esc(item.date || '')}</span>
+                                <span>Departs: ${esc(item.time || '')}</span>
+                                <a href="find-ride.html?rideId=${esc(item.id)}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
                             </div>
-                            <div class="route-node destination">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/></svg>
-                                <span>${ride.destination}</span>
+                        `;
+                    } else {
+                        // Driver/Coach view: requests for their rides
+                        const riderName = item.rider_name || item.riderName || 'Passenger';
+                        const riderAvatar = item.rider_avatar || item.riderAvatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                        const dest = (item.rideDetails && item.rideDetails.destination) || '';
+                        card.innerHTML = `
+                            <div class="ride-card-header">
+                                <div class="ride-card-driver">
+                                    <img src="${esc(riderAvatar)}" alt="Rider" class="ride-card-avatar">
+                                    <div>
+                                        <div class="ride-card-name">${esc(riderName)}</div>
+                                        <div style="font-size:11px; color:#64748b;">Wants a seat to: ${esc(dest)}</div>
+                                    </div>
+                                </div>
+                                <div class="ride-card-seats">${esc(item.status || 'pending')}</div>
                             </div>
-                        </div>
-                        <div class="ride-card-details">
-                            <span>Date: ${ride.date}</span>
-                            <span>Departs: ${ride.time}</span>
-                            <a href="find-ride.html?rideId=${ride.id}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
-                        </div>
-                    `;
+                            <div class="ride-card-details">
+                                <span>Date: ${esc((item.rideDetails && item.rideDetails.date) || '')}</span>
+                                <span>Departs: ${esc((item.rideDetails && item.rideDetails.time) || '')}</span>
+                                <a href="matches.html" style="color:var(--accent); font-weight:800; text-decoration:none;">Review →</a>
+                            </div>
+                        `;
+                    }
                     recsContainer.appendChild(card);
                 });
             }
@@ -336,17 +379,19 @@
                 incoming.forEach(req => {
                     const card = document.createElement('div');
                     card.className = 'request-item';
+                    const riderAvatar = req.rider_avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                    const dest = (req.rideDetails && req.rideDetails.destination) || '';
                     card.innerHTML = `
                         <div class="request-user-info">
-                            <img src="${req.rider_avatar}" alt="Rider" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
+                            <img src="${esc(riderAvatar)}" alt="Rider" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
                             <div>
-                                <div style="font-size:13px; font-weight:700;">${req.rider_name}</div>
-                                <div style="font-size:11px; color:#64748b;">To: ${req.rideDetails.destination}</div>
+                                <div style="font-size:13px; font-weight:700;">${esc(req.rider_name || 'Passenger')}</div>
+                                <div style="font-size:11px; color:#64748b;">To: ${esc(dest)}</div>
                             </div>
                         </div>
                         <div style="display:flex; gap:8px;">
-                            <button onclick="handleDecline('${req.id}')" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
-                            <button onclick="handleAccept('${req.id}')" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
+                            <button onclick="handleDecline('${esc(req.id)}')" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
+                            <button onclick="handleAccept('${esc(req.id)}')" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
                         </div>
                     `;
                     reqsContainer.appendChild(card);
@@ -360,17 +405,31 @@
                 notifs.slice(0, 4).forEach(notif => {
                     const item = document.createElement('div');
                     item.className = 'timeline-item';
-                    const timeParsed = new Date(notif.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    const timeParsed = notif.created_at ? new Date(notif.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
                     item.innerHTML = `
                         <div class="timeline-dot ${notif.read ? '' : 'unread'}"></div>
                         <div class="timeline-content">
-                            <div class="timeline-text">${notif.message}</div>
-                            <div class="timeline-time">${timeParsed}</div>
+                            <div class="timeline-text">${esc(notif.message || '')}</div>
+                            <div class="timeline-time">${esc(timeParsed)}</div>
                         </div>
                     `;
                     timelineContainer.appendChild(item);
                 });
             }
+
+            // Sidebar toggle for mobile
+            window.toggleSidebar = function() {
+                document.getElementById('sidebar').classList.toggle('open');
+                document.getElementById('sidebar-overlay').classList.toggle('active');
+            };
+
+            // Logout with confirmation
+            window.handleLogout = function() {
+                if (CoDriveFx.confirm('Are you sure you want to log out?')) {
+                    CoDriveFx.showLoading(true);
+                    CoDrive.logout();
+                }
+            };
 
             // Actions
             window.handleAccept = async function(id) {
@@ -395,7 +454,8 @@
 
             window.markAllNotificationsRead = async function() {
                 await CoDrive.markNotificationsRead();
-                badge.style.display = 'none';
+                const b = document.getElementById('notif-badge');
+                if (b) b.style.display = 'none';
                 CoDriveFx.showToast('Notifications marked as read.', 'info');
                 setTimeout(() => { window.location.reload(); }, 1200);
             };

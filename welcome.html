@@ -54,62 +54,62 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
         // Check if user already logged in - if so, skip splash and go straight to dashboard!
-        if (CoDrive.getCurrentUser()) {
-            window.location.href = 'dashboard.html';
-        }
-
-        // Splash Screen Logic
-        const greetings = [
-            "Hello", "Hola", "Bonjour", "Ciao", "Guten Tag", 
-            "Namaste", "Konnichiwa", "Merhaba", "Salut", 
-            "Olá", "Ahlan", "Privet", "Nǐ hǎo", "Welcome"
-        ];
-        
-        const greetingEl = document.getElementById('greeting');
-        const bubble = document.getElementById('bubble');
-        const overlay = document.getElementById('splash-overlay');
-        const mainContent = document.getElementById('main-content');
-        
-        let index = 0;
-        let delay = 400; // Starts slow
-
-        function changeGreeting() {
-            index++;
-            if (index < greetings.length) {
-                // Update text
-                greetingEl.textContent = greetings[index];
-                
-                // Restart the pop animation for text
-                greetingEl.style.animation = 'none';
-                void greetingEl.offsetWidth; // trigger reflow
-                greetingEl.style.animation = 'popText 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
-                
-                // Progressively speed up
-                delay = Math.max(80, delay * 0.82); 
-                setTimeout(changeGreeting, delay);
-            } else {
-                // Trigger burst animation on the bubble
-                bubble.classList.add('burst');
-                
-                // Hide overlay and reveal main content
-                setTimeout(() => {
-                    overlay.style.opacity = '0';
-                    mainContent.style.opacity = '1';
-                    document.body.classList.remove('no-scroll');
-                    
-                    setTimeout(() => {
-                        overlay.style.display = 'none';
-                    }, 500); // Wait for fade out to finish
-                }, 750); // Wait for burst animation
+        (async () => {
+            const currentUser = await CoDrive.getCurrentUser();
+            if (currentUser) {
+                window.location.href = 'dashboard.html';
+                return;
             }
-        }
 
-        // Start the sequence
-        setTimeout(changeGreeting, delay);
+            // Splash Screen Logic
+            const greetings = [
+                "Hello", "Hola", "Bonjour", "Ciao", "Guten Tag",
+                "Namaste", "Konnichiwa", "Merhaba", "Salut",
+                "Olá", "Ahlan", "Privet", "Nǐ hǎo", "Welcome"
+            ];
+
+            const greetingEl = document.getElementById('greeting');
+            const bubble = document.getElementById('bubble');
+            const overlay = document.getElementById('splash-overlay');
+            const mainContent = document.getElementById('main-content');
+
+            let index = 0;
+            let delay = 400;
+
+            function changeGreeting() {
+                index++;
+                if (index < greetings.length) {
+                    greetingEl.textContent = greetings[index];
+
+                    greetingEl.style.animation = 'none';
+                    void greetingEl.offsetWidth;
+                    greetingEl.style.animation = 'popText 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+
+                    delay = Math.max(80, delay * 0.82);
+                    setTimeout(changeGreeting, delay);
+                } else {
+                    bubble.classList.add('burst');
+
+                    setTimeout(() => {
+                        overlay.style.opacity = '0';
+                        mainContent.style.opacity = '1';
+                        document.body.classList.remove('no-scroll');
+
+                        setTimeout(() => {
+                            overlay.style.display = 'none';
+                        }, 500);
+                    }, 750);
+                }
+            }
+
+            setTimeout(changeGreeting, delay);
+        })();
     </script>
     <script src="idle-animations.js"></script>
 </body>

@@ -185,8 +185,11 @@
 </head>
 <body class="dashboard-body">
 
+    <!-- === SIDEBAR OVERLAY (mobile) === -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
     <!-- === LEFT SIDEBAR NAVIGATION === -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
             <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
             <span>CoDrive</span>
@@ -249,7 +252,7 @@
                 <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
                 <div class="sidebar-user-role" id="sidebar-role">Parent</div>
             </div>
-            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                     <polyline points="16 17 21 12 16 7"/>
@@ -263,9 +266,18 @@
     <main class="main-panel">
         
         <header class="dashboard-header">
-            <div class="dashboard-title">
-                <h1>My Carpool Matches</h1>
-                <p>Manage pending booking approvals and chat with matched commute drivers</p>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>My Carpool Matches</h1>
+                    <p>Manage pending booking approvals and chat with matched commute drivers</p>
+                </div>
             </div>
         </header>
 
@@ -339,6 +351,20 @@
         let allRidesCache = [];
         let allRequestsCache = [];
 
+        // Sidebar toggle for mobile
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+
+        // Logout with confirmation
+        window.handleLogout = function() {
+            if (CoDriveFx.confirm('Are you sure you want to log out?')) {
+                CoDriveFx.showLoading(true);
+                CoDrive.logout();
+            }
+        };
+
         (async function init() {
             currentUser = await CoDrive.getCurrentUser();
             if (!currentUser) {
@@ -364,34 +390,16 @@
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(paneId).classList.add('active');
-            btnEl.classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
         }
 
         // Render Riding matches
         async function renderRidingMatches() {
             const requests = await CoDrive.getMyRequests();
             const grid = document.getElementById('riding-matches-grid');
+            const esc = (s) => CoDrive.escapeHtml(s);
 
-        // Render user menu
-        document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
-        document.getElementById('sidebar-name').textContent = currentUser.fullName;
-        document.getElementById('sidebar-role').textContent = currentUser.role;
-
-        // Tab switcher
-        function switchTab(paneId, btnEl) {
-            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            
-            document.getElementById(paneId).classList.add('active');
-            btnEl.classList.add('active');
-        }
-
-        // Render Riding matches
-        function renderRidingMatches() {
-            const requests = CoDrive.getMyRequests();
-            const grid = document.getElementById('riding-matches-grid');
-
-            if (requests.length === 0) {
+            if (!requests || requests.length === 0) {
                 grid.innerHTML = `
                     <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
                         <p style="font-weight:700; font-size:15px; margin-bottom:4px;">No Riding Matches</p>
@@ -406,48 +414,50 @@
                 const card = document.createElement('div');
                 card.className = 'ride-card';
                 card.style.background = 'white';
-                
+
                 let contactBtn = '';
                 if (req.status === 'accepted') {
-                    // Shared contact with WhatsApp trigger
                     contactBtn = `
-                        <button onclick="openChatModal('${req.id}')" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                        <button onclick="openChatModal('${esc(req.id)}')" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Coordinate on WhatsApp
                         </button>
                     `;
                 }
 
+                const driverAvatar = req.rideDetails.driverAvatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                const statusClass = ['pending', 'accepted', 'declined'].includes(req.status) ? req.status : 'pending';
+
                 card.innerHTML = `
                     <div class="ride-card-header">
                         <div class="ride-card-driver">
-                            <img src="${req.rideDetails.driverAvatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80'}" alt="Driver" class="ride-card-avatar">
+                            <img src="${esc(driverAvatar)}" alt="Driver" class="ride-card-avatar">
                             <div>
-                                <div class="ride-card-name">${req.rideDetails.driverName}</div>
-                                <div style="font-size:11px; color:#64748b;">${req.rideDetails.club}</div>
+                                <div class="ride-card-name">${esc(req.rideDetails.driverName)}</div>
+                                <div style="font-size:11px; color:#64748b;">${esc(req.rideDetails.club)}</div>
                             </div>
                         </div>
-                        <div class="request-badge-status ${req.status}">${req.status}</div>
+                        <div class="request-badge-status ${statusClass}">${esc(req.status)}</div>
                     </div>
                     <div class="ride-card-route">
                         <div class="route-node">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
-                            <span><strong>Pickup:</strong> ${req.pickupLocation}</span>
+                            <span><strong>Pickup:</strong> ${esc(req.pickup_location || req.pickupLocation || '')}</span>
                         </div>
                         <div class="route-node destination">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
-                            <span><strong>To:</strong> ${req.rideDetails.destination}</span>
+                            <span><strong>To:</strong> ${esc(req.rideDetails.destination)}</span>
                         </div>
                     </div>
                     <div style="font-size:12px; color:#64748b; margin-top:8px;">
-                        🚙 <strong>Vehicle:</strong> ${req.rideDetails.vehicleInfo}
+                        🚙 <strong>Vehicle:</strong> ${esc(req.rideDetails.vehicleInfo)}
                     </div>
                     <div style="font-size:11px; font-style:italic; background:#f1f5f9; padding:8px 12px; border-radius:8px; margin-top:10px; color:#475569;">
-                        " ${req.message || 'No message left.'} "
+                        " ${esc(req.message || 'No message left.')} "
                     </div>
                     <div class="ride-card-details" style="margin-top:14px;">
-                        <span>Date: ${req.rideDetails.date}</span>
-                        <span>Departs: ${req.rideDetails.time}</span>
+                        <span>Date: ${esc(req.rideDetails.date)}</span>
+                        <span>Departs: ${esc(req.rideDetails.time)}</span>
                     </div>
                     ${contactBtn}
                 `;
@@ -457,16 +467,13 @@
 
         // Render Passenger matches
         async function renderDrivingMatches() {
-            const incoming = await CoDrive.getIncomingRequests();
             const grid = document.getElementById('driving-matches-grid');
-            
-            // Fetch accepted offers as well to show matched passengers
+            const esc = (s) => CoDrive.escapeHtml(s);
+
             const rides = await CoDrive.getMyOffers();
             const allRequests = allRequestsCache;
-            
+
             const drivingMatches = [];
-            
-            // Gather all passenger records for my rides
             rides.forEach(ride => {
                 const matchedReqs = allRequests.filter(r => r.ride_id === ride.id);
                 matchedReqs.forEach(req => {
@@ -493,17 +500,21 @@
                 card.className = 'ride-card';
                 card.style.background = 'white';
 
+                const statusClass = ['pending', 'accepted', 'declined'].includes(match.status) ? match.status : 'pending';
+                const riderName = match.rider_name || 'Passenger';
+                const riderAvatar = match.rider_avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+
                 let actionBtn = '';
                 if (match.status === 'pending') {
                     actionBtn = `
                         <div style="display:flex; gap:10px; margin-top:14px;">
-                            <button onclick="handleDecline('${match.id}')" style="flex:1; padding:10px; background:#fee2e2; color:#ef4444; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Decline</button>
-                            <button onclick="handleAccept('${match.id}')" style="flex:1; padding:10px; background:#dcfce7; color:#10b981; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Accept</button>
+                            <button onclick="handleDecline('${esc(match.id)}')" style="flex:1; padding:10px; background:#fee2e2; color:#ef4444; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Decline</button>
+                            <button onclick="handleAccept('${esc(match.id)}')" style="flex:1; padding:10px; background:#dcfce7; color:#10b981; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Accept</button>
                         </div>
                     `;
                 } else if (match.status === 'accepted') {
                     actionBtn = `
-                        <button onclick="openChatModal('${match.id}', true)" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                        <button onclick="openChatModal('${esc(match.id)}', true)" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Message Passenger
                         </button>
@@ -513,26 +524,26 @@
                 card.innerHTML = `
                     <div class="ride-card-header">
                         <div class="ride-card-driver">
-                            <img src="${match.riderAvatar}" alt="Passenger" class="ride-card-avatar">
+                            <img src="${esc(riderAvatar)}" alt="Passenger" class="ride-card-avatar">
                             <div>
-                                <div class="ride-card-name">${match.riderName}</div>
-                                <div style="font-size:11px; color:#64748b;">To: ${match.rideDetails.destination}</div>
+                                <div class="ride-card-name">${esc(riderName)}</div>
+                                <div style="font-size:11px; color:#64748b;">To: ${esc(match.rideDetails.destination || '')}</div>
                             </div>
                         </div>
-                        <div class="request-badge-status ${match.status}">${match.status}</div>
+                        <div class="request-badge-status ${statusClass}">${esc(match.status)}</div>
                     </div>
                     <div class="ride-card-route" style="margin-top:10px;">
                         <div class="route-node">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
-                            <span><strong>Pickup:</strong> ${match.pickupLocation}</span>
+                            <span><strong>Pickup:</strong> ${esc(match.pickup_location || match.pickupLocation || '')}</span>
                         </div>
                     </div>
                     <div style="font-size:11px; font-style:italic; background:#f1f5f9; padding:8px 12px; border-radius:8px; margin-top:10px; color:#475569;">
-                        " ${match.message || 'No message left.'} "
+                        " ${esc(match.message || 'No message left.')} "
                     </div>
                     <div class="ride-card-details" style="margin-top:14px;">
-                        <span>Date: ${match.rideDetails.date}</span>
-                        <span>Departs: ${match.rideDetails.time}</span>
+                        <span>Date: ${esc(match.rideDetails.date || 'N/A')}</span>
+                        <span>Departs: ${esc(match.rideDetails.time || 'N/A')}</span>
                     </div>
                     ${actionBtn}
                 `;
@@ -564,7 +575,7 @@
         // === WHATSAPP simulated chat engine ===
         let currentChatRequestId = null;
         let isDrivingSideChat = false;
-        
+
         const chatScript = {
             riding: [
                 { sender: 'driver', text: "Hey! Thanks for booking. Yes, I can absolutely pick up from Bothell Park & Ride.", delay: 800 },
@@ -579,53 +590,55 @@
         function openChatModal(reqId, drivingSide = false) {
             currentChatRequestId = reqId;
             isDrivingSideChat = drivingSide;
-            
+
             const req = allRequestsCache.find(r => r.id === reqId);
             if (!req) return;
-            
+
             const ride = allRidesCache.find(r => r.id === req.ride_id);
-            
-            // Set Header names
+            const esc = (s) => CoDrive.escapeHtml(s);
+
             const chatName = document.getElementById('chat-name');
             const chatAvatar = document.getElementById('chat-avatar');
-            
+
             if (drivingSide) {
-                chatName.textContent = req.riderName;
-                chatAvatar.src = req.riderAvatar;
+                chatName.textContent = req.rider_name || 'Passenger';
+                chatAvatar.src = req.rider_avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
             } else {
-                chatName.textContent = ride ? ride.driverName : 'Driver';
-                chatAvatar.src = ride ? ride.driverAvatar : 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                chatName.textContent = (ride && (ride.driver_name || ride.driverName)) || 'Driver';
+                chatAvatar.src = (ride && (ride.driver_avatar || ride.driverAvatar)) || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
             }
-            
-            // Setup Initial Conversation messages
+
             const container = document.getElementById('chat-messages-container');
+            const createdAt = req.created_at ? new Date(req.created_at) : new Date();
+            const timeStr = isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             container.innerHTML = `
                 <div style="align-self:center; background:#d1f4cc; color:#1e3a8a; font-size:11px; padding:6px 12px; border-radius:10px; margin-bottom:8px; font-weight:700;">
                     🔒 End-to-end encrypted carpool coordination thread
                 </div>
                 <div class="msg received">
-                    ${req.message}
-                    <span class="msg-time">${new Date(req.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    ${esc(req.message || '')}
+                    <span class="msg-time">${esc(timeStr)}</span>
                 </div>
             `;
-            
+
             document.getElementById('chat-modal').classList.add('active');
-            
-            // Simulate incoming responsive WhatsApp bubbles
+
             const script = drivingSide ? chatScript.driving : chatScript.riding;
             script.forEach(s => {
                 setTimeout(() => {
                     const bubble = document.createElement('div');
-                    bubble.className = `msg ${s.sender === 'driver' && !drivingSide ? 'received' : 'sent'}`;
-                    
-                    // If driving side, passenger (rider) is sender, so rider messages are received
+                    let bubbleClass;
                     if (drivingSide) {
-                        bubble.className = `msg ${s.sender === 'rider' ? 'received' : 'sent'}`;
+                        bubbleClass = s.sender === 'rider' ? 'received' : 'sent';
+                    } else {
+                        bubbleClass = s.sender === 'driver' ? 'received' : 'sent';
                     }
+                    bubble.className = `msg ${bubbleClass}`;
 
+                    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     bubble.innerHTML = `
-                        ${s.text}
-                        <span class="msg-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        ${esc(s.text)}
+                        <span class="msg-time">${esc(now)}</span>
                     `;
                     container.appendChild(bubble);
                     container.scrollTop = container.scrollHeight;
@@ -642,24 +655,25 @@
             const text = input.value.trim();
             if (!text) return;
 
+            const esc = (s) => CoDrive.escapeHtml(s);
             const container = document.getElementById('chat-messages-container');
             const bubble = document.createElement('div');
             bubble.className = 'msg sent';
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             bubble.innerHTML = `
-                ${text}
-                <span class="msg-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                ${esc(text)}
+                <span class="msg-time">${esc(now)}</span>
             `;
             container.appendChild(bubble);
             input.value = '';
             container.scrollTop = container.scrollHeight;
 
-            // Simple responsive mock feedback
             setTimeout(() => {
                 const responsiveBubble = document.createElement('div');
                 responsiveBubble.className = 'msg received';
                 responsiveBubble.innerHTML = `
                     Sounds perfect! 👍 See you tomorrow.
-                    <span class="msg-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span class="msg-time">${esc(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</span>
                 `;
                 container.appendChild(responsiveBubble);
                 container.scrollTop = container.scrollHeight;
@@ -671,8 +685,6 @@
                 sendMockChatMessage();
             }
         }
-
-        // Init is handled by the async IIFE above
     </script>
 </body>
 </html>

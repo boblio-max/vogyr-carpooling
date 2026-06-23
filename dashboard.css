@@ -647,6 +647,57 @@ body.dashboard-body {
 }
 
 @media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        width: 280px;
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        z-index: 200;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 150;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    .sidebar-toggle {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border: 1px solid #e2e8f0;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        cursor: pointer;
+        color: #475569;
+        transition: all 0.2s;
+    }
+
+    .sidebar-toggle:hover {
+        background: #f8fafc;
+        color: var(--primary);
+    }
+
+    .sidebar-toggle:not(:has(~ .dashboard-title)) {
+        margin-right: 12px;
+    }
+
+    .main-panel {
+        margin-left: 0;
+    }
+
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
@@ -657,6 +708,55 @@ body.dashboard-body {
         padding: 20px;
     }
     .dashboard-header {
-        padding: 0 20px;
+        padding: 0 16px;
+        gap: 12px;
     }
+    .dashboard-title h1 {
+        font-size: 20px;
+    }
+    .welcome-banner {
+        padding: 28px 24px;
+    }
+    .welcome-banner h2 {
+        font-size: 24px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .dashboard-panel-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-header-actions {
+        gap: 10px;
+    }
+    .academy-badge {
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+}
+
+/* Sidebar toggle hidden on larger screens */
+.sidebar-toggle {
+    display: none;
+}
+
+/* Pulse animation for notification bell */
+@keyframes ringPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.notification-bell-btn.has-unread {
+    animation: ringPulse 2s infinite;
+}
+
+.notification-bell-btn.has-unread svg {
+    color: var(--accent);
 }

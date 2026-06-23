@@ -52,8 +52,11 @@
 </head>
 <body class="dashboard-body">
 
+    <!-- === SIDEBAR OVERLAY (mobile) === -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
     <!-- === LEFT SIDEBAR NAVIGATION === -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
             <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
             <span>CoDrive</span>
@@ -116,7 +119,7 @@
                 <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
                 <div class="sidebar-user-role" id="sidebar-role">Parent</div>
             </div>
-            <button class="sidebar-logout-btn" onclick="CoDrive.logout()" aria-label="Log Out">
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                     <polyline points="16 17 21 12 16 7"/>
@@ -130,9 +133,18 @@
     <main class="main-panel">
         
         <header class="dashboard-header">
-            <div class="dashboard-title">
-                <h1>Account Settings</h1>
-                <p>Modify sports academy details, vehicle configurations, and profile indicators</p>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Account Settings</h1>
+                    <p>Modify sports academy details, vehicle configurations, and profile indicators</p>
+                </div>
             </div>
         </header>
 
@@ -307,6 +319,18 @@
             "Woodinville Sports Field",
         ];
 
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+
+        window.handleLogout = function() {
+            if (CoDriveFx.confirm('Are you sure you want to log out?')) {
+                CoDriveFx.showLoading(true);
+                CoDrive.logout();
+            }
+        };
+
         (async function init() {
             currentUser = await CoDrive.getCurrentUser();
             if (!currentUser) {
@@ -415,7 +439,10 @@
                     preferences: { maxDistance, timeFlexibility }
                 };
 
+                const btn = this.querySelector('button[type="submit"]');
+                btn.classList.add('is-loading');
                 const res = await CoDrive.updateProfile(profileData);
+                btn.classList.remove('is-loading');
 
                 if (res.success) {
                     CoDriveFx.showToast('Profile details updated successfully!', 'success');

@@ -23,7 +23,7 @@
             <form id="login-form" style="width: 100%;">
                 <div class="form-group">
                     <label>Email Address</label>
-                    <input type="email" id="login-email" placeholder="e.g., parents@example.com" required>
+                    <input type="email" id="login-email" placeholder="e.g., parents@example.com" autofocus required>
                 </div>
                 <div class="form-group">
                     <label>Password</label>
@@ -65,10 +65,13 @@
         // Form Submit Handler
         document.getElementById('login-form').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
             const email = document.getElementById('login-email').value;
             const pass = document.getElementById('login-pass').value;
 
+            btn.classList.add('is-loading');
             const res = await CoDrive.login(email, pass);
+            btn.classList.remove('is-loading');
 
             if (res.success) {
                 CoDriveFx.showToast('Login successful! Welcome back.', 'success');
@@ -78,7 +81,7 @@
                 
                 setTimeout(() => {
                     if (redirect) {
-                        window.location.href = redirect + '.html';
+                        window.location.href = redirect.endsWith('.html') ? redirect : redirect + '.html';
                     } else {
                         window.location.href = 'dashboard.html';
                     }

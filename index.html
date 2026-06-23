@@ -293,19 +293,19 @@
                     <span>Pacific Batting Lanes</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>Redmond Cow Corner</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>MLC Academy</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>Thunderbolts Cricket Academy</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>North Creek Sports Field</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>Woodinville Sports Field</span>
                 </div>
                 
                 <!-- Set 2 (Duplicate for seamless loop) -->
@@ -313,19 +313,19 @@
                     <span>Pacific Batting Lanes</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>Redmond Cow Corner</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>MLC Academy</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>Thunderbolts Cricket Academy</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>North Creek Sports Field</span>
                 </div>
                 <div class="carousel-item">
-                    <span>Club</span>
+                    <span>Woodinville Sports Field</span>
                 </div>
             </div>
         </div>
@@ -365,6 +365,8 @@
     </footer>
 
     <!-- Core Logic & FX Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
@@ -379,18 +381,22 @@
         });
 
         // Toggle Navbar auth buttons depending on login state
-        const currentUser = CoDrive.getCurrentUser();
-        const authContainer = document.getElementById('nav-auth-buttons');
-        if (currentUser && authContainer) {
-            authContainer.innerHTML = `
-                <a href="dashboard.html" class="btn btn-secondary" style="font-weight:700;">Dashboard</a>
-                <button onclick="CoDrive.logout()" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
-            `;
-        }
+        (async () => {
+            const currentUser = await CoDrive.getCurrentUser();
+            const authContainer = document.getElementById('nav-auth-buttons');
+            if (currentUser && authContainer) {
+                authContainer.innerHTML = `
+                    <a href="dashboard.html" class="btn btn-secondary" style="font-weight:700;">Dashboard</a>
+                    <button onclick="if(CoDriveFx.confirm('Are you sure you want to log out?')){CoDriveFx.showLoading(true);CoDrive.logout();}" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
+                `;
+            }
+        })();
 
         // Handle forms on landing page
-        document.getElementById('landing-find-form').addEventListener('submit', function(e) {
+        document.getElementById('landing-find-form').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.classList.add('is-loading');
             const pickup = document.getElementById('rider-pickup').value;
             const dest = document.getElementById('rider-dest').value;
             const date = document.getElementById('rider-date').value;
@@ -399,9 +405,11 @@
             const searchParams = { pickup, destination: dest, date, time };
             sessionStorage.setItem('codrive_search_pending', JSON.stringify(searchParams));
 
-            if (CoDrive.getCurrentUser()) {
+            const currentUser = await CoDrive.getCurrentUser();
+            if (currentUser) {
                 window.location.href = 'find-ride.html';
             } else {
+                btn.classList.remove('is-loading');
                 CoDriveFx.showToast('Please log in or sign up to search real-time matches!', 'info');
                 setTimeout(() => {
                     window.location.href = 'login.html?redirect=find-ride';
@@ -409,8 +417,10 @@
             }
         });
 
-        document.getElementById('landing-offer-form').addEventListener('submit', function(e) {
+        document.getElementById('landing-offer-form').addEventListener('submit', async function(e) {
             e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.classList.add('is-loading');
             const start = document.getElementById('driver-start').value;
             const dest = document.getElementById('driver-dest').value;
             const seats = document.getElementById('driver-seats').value;
@@ -424,9 +434,11 @@
             const offerParams = { startLocation: start, destination: dest, seats, time, date };
             sessionStorage.setItem('codrive_offer_pending', JSON.stringify(offerParams));
 
-            if (CoDrive.getCurrentUser()) {
+            const currentUser = await CoDrive.getCurrentUser();
+            if (currentUser) {
                 window.location.href = 'offer-ride.html';
             } else {
+                btn.classList.remove('is-loading');
                 CoDriveFx.showToast('Please log in to register and list your ride!', 'info');
                 setTimeout(() => {
                     window.location.href = 'login.html?redirect=offer-ride';
