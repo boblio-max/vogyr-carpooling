@@ -27,7 +27,17 @@ const CoDrive = (function () {
     }
 
     async function register(fullName, email, password, role) {
-        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        let data, error;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            ({ data, error } = await supabaseClient.auth.signUp({ email, password }));
+            if (!error) break;
+            const msg = (error.message || '').toLowerCase();
+            const isRateLimit = msg.includes('rate limit') || msg.includes('rate_limit') || error.status === 429;
+            if (!isRateLimit || attempt === 2) {
+                return { success: false, message: error.message };
+            }
+            await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+        }
         if (error) return { success: false, message: error.message };
 
         const { error: insertError } = await supabaseClient.from('users').insert({
