@@ -185,6 +185,9 @@
                                 <option value="Pacific Batting Lanes"> Pacific Batting Lanes</option>
                                 <option value="Redmond Cow Corner"> Redmond Cow Corner</option>
                                 <option value="MLC Academy"> MLC Academy</option>
+                                <option value="North Creek Sports Field 1"> North Creek Sports Field 1</option>
+                                <option value="North Creek Sports Field 2"> North Creek Sports Field 2</option>
+                                <option value="Woodinville Sports Field"> Woodinville Sports Field</option>
                                 <option value="Thunderbolts Cricket Academy"> Thunderbolts Cricket Academy</option>
                             </select>
                         </div>
@@ -257,6 +260,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
@@ -281,8 +285,10 @@
             }
 
             // Prefill forms
-            if (currentUser.club) {
-                document.getElementById('offer-club').value = currentUser.club;
+            const offerClubSelect = document.getElementById('offer-club');
+            const knownOfferClubs = Array.from(offerClubSelect.options).map(o => o.value).filter(Boolean);
+            if (currentUser.club && knownOfferClubs.includes(currentUser.club)) {
+                offerClubSelect.value = currentUser.club;
             }
 
             const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
@@ -308,8 +314,11 @@
 
             // Listeners for live preview updates
             ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
-                document.getElementById(id).addEventListener('input', updatePreviewCard);
-                document.getElementById(id).addEventListener('change', updatePreviewCard);
+                const el = document.getElementById(id);
+                const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+                el.addEventListener(evt, updatePreviewCard);
+                // Also listen to 'input' for text fields so it updates as the user types
+                if (el.tagName !== 'SELECT') el.addEventListener('input', updatePreviewCard);
             });
 
             updatePreviewCard();

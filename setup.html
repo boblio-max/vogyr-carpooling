@@ -178,6 +178,7 @@
 
     <!-- Script to handle avatar image preview -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
@@ -192,6 +193,16 @@
                 setTimeout(() => { window.location.href = 'signup.html'; }, 1000);
             }
         })();
+
+        // Block form interaction until currentUser resolves
+        const setupForm = document.getElementById('setup-form');
+        setupForm.addEventListener('submit', (e) => {
+            if (!currentUser) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                CoDriveFx.showToast('Verifying your session, please wait...', 'info');
+            }
+        }, true);
 
         // Avatar Logic
         const input = document.getElementById('avatar-input');
@@ -280,6 +291,12 @@
         // Form Submit
         document.getElementById('setup-form').addEventListener('submit', async function(e) {
             e.preventDefault();
+
+            if (!currentUser) {
+                CoDriveFx.showToast('Please log in to complete your profile.', 'error');
+                window.location.href = 'login.html';
+                return;
+            }
 
             // Resolve club
             let club = document.getElementById('setup-club').value;

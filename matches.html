@@ -330,8 +330,8 @@
             </div>
 
             <footer class="chat-footer">
-                <input type="text" class="chat-input" id="chat-text-input" placeholder="Type a message..." onkeypress="handleChatEnter(event)">
-                <button class="chat-send-btn" onclick="sendMockChatMessage()" aria-label="Send">
+                <input type="text" class="chat-input" id="chat-text-input" placeholder="Type a message..." onkeydown="handleChatEnter(event)">
+                <button class="chat-send-btn" onclick="sendChatMessage()" aria-label="Send">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <line x1="22" y1="2" x2="11" y2="13"/>
                         <polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -343,11 +343,13 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
         let currentUser = null;
+        let myUserId = null;
         let allRidesCache = [];
         let allRequestsCache = [];
 
@@ -371,6 +373,7 @@
                 window.location.href = 'welcome.html';
                 return;
             }
+            myUserId = currentUser.id;
 
             // Render user menu
             document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
@@ -418,7 +421,7 @@
                 let contactBtn = '';
                 if (req.status === 'accepted') {
                     contactBtn = `
-                        <button onclick="openChatModal('${esc(req.id)}')" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                        <button class="chat-open-btn" data-request-id="${esc(req.id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Coordinate on WhatsApp
                         </button>
@@ -463,6 +466,12 @@
                 `;
                 grid.appendChild(card);
             });
+            grid.querySelectorAll('.chat-open-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.chat-open-btn');
+                    openChatModal(b.dataset.requestId, b.dataset.drivingSide === 'true');
+                });
+            });
         }
 
         // Render Passenger matches
@@ -471,11 +480,14 @@
             const esc = (s) => CoDrive.escapeHtml(s);
 
             const rides = await CoDrive.getMyOffers();
-            const allRequests = allRequestsCache;
+            const allRequests = await CoDrive.getAllRequests();
 
             const drivingMatches = [];
             rides.forEach(ride => {
-                const matchedReqs = allRequests.filter(r => r.ride_id === ride.id);
+                const matchedReqs = allRequests.filter(r =>
+                    r.ride_id === ride.id &&
+                    (r.status === 'pending' || r.status === 'accepted')
+                );
                 matchedReqs.forEach(req => {
                     drivingMatches.push({
                         ...req,
@@ -508,13 +520,13 @@
                 if (match.status === 'pending') {
                     actionBtn = `
                         <div style="display:flex; gap:10px; margin-top:14px;">
-                            <button onclick="handleDecline('${esc(match.id)}')" style="flex:1; padding:10px; background:#fee2e2; color:#ef4444; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Decline</button>
-                            <button onclick="handleAccept('${esc(match.id)}')" style="flex:1; padding:10px; background:#dcfce7; color:#10b981; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Accept</button>
+                            <button class="decline-btn" data-request-id="${esc(match.id)}" style="flex:1; padding:10px; background:#fee2e2; color:#ef4444; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Decline</button>
+                            <button class="accept-btn" data-request-id="${esc(match.id)}" style="flex:1; padding:10px; background:#dcfce7; color:#10b981; border:none; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">Accept</button>
                         </div>
                     `;
                 } else if (match.status === 'accepted') {
                     actionBtn = `
-                        <button onclick="openChatModal('${esc(match.id)}', true)" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                        <button class="chat-open-btn" data-request-id="${esc(match.id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Message Passenger
                         </button>
@@ -549,6 +561,18 @@
                 `;
                 grid.appendChild(card);
             });
+            grid.querySelectorAll('.accept-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => handleAccept(e.target.dataset.requestId));
+            });
+            grid.querySelectorAll('.decline-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => handleDecline(e.target.dataset.requestId));
+            });
+            grid.querySelectorAll('.chat-open-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.chat-open-btn');
+                    openChatModal(b.dataset.requestId, b.dataset.drivingSide === 'true');
+                });
+            });
         }
 
         // Action Handlers
@@ -572,22 +596,18 @@
             }
         }
 
-        // === WHATSAPP simulated chat engine ===
+        // === REAL-TIME MESSAGING ENGINE ===
         let currentChatRequestId = null;
         let isDrivingSideChat = false;
-
-        const chatScript = {
-            riding: [
-                { sender: 'driver', text: "Hey! Thanks for booking. Yes, I can absolutely pick up from Bothell Park & Ride.", delay: 800 },
-                { sender: 'driver', text: "I'll be driving a Toyota Highlander. See you around 5:15 PM tomorrow!", delay: 2400 }
-            ],
-            driving: [
-                { sender: 'rider', text: "Hey! Thanks for accepting my ride match request. Looking forward to traveling together tomorrow!", delay: 800 },
-                { sender: 'rider', text: "I'll wait at Bothell Park & Ride near the main bus shelter. See you at 5:15!", delay: 2200 }
-            ]
-        };
+        let chatChannel = null;
 
         function openChatModal(reqId, drivingSide = false) {
+            // Tear down any previous subscription before opening a new chat
+            if (chatChannel) {
+                CoDrive.unsubscribeFromMessages(chatChannel);
+                chatChannel = null;
+            }
+
             currentChatRequestId = reqId;
             isDrivingSideChat = drivingSide;
 
@@ -595,11 +615,10 @@
             if (!req) return;
 
             const ride = allRidesCache.find(r => r.id === req.ride_id);
-            const esc = (s) => CoDrive.escapeHtml(s);
 
+            // Header: show the OTHER participant's name/avatar
             const chatName = document.getElementById('chat-name');
             const chatAvatar = document.getElementById('chat-avatar');
-
             if (drivingSide) {
                 chatName.textContent = req.rider_name || 'Passenger';
                 chatAvatar.src = req.rider_avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
@@ -609,80 +628,78 @@
             }
 
             const container = document.getElementById('chat-messages-container');
-            const createdAt = req.created_at ? new Date(req.created_at) : new Date();
-            const timeStr = isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             container.innerHTML = `
                 <div style="align-self:center; background:#d1f4cc; color:#1e3a8a; font-size:11px; padding:6px 12px; border-radius:10px; margin-bottom:8px; font-weight:700;">
-                    🔒 End-to-end encrypted carpool coordination thread
-                </div>
-                <div class="msg received">
-                    ${esc(req.message || '')}
-                    <span class="msg-time">${esc(timeStr)}</span>
+                    🔒 Direct coordination thread
                 </div>
             `;
 
             document.getElementById('chat-modal').classList.add('active');
+            document.getElementById('chat-text-input').value = '';
 
-            const script = drivingSide ? chatScript.driving : chatScript.riding;
-            script.forEach(s => {
-                setTimeout(() => {
-                    const bubble = document.createElement('div');
-                    let bubbleClass;
-                    if (drivingSide) {
-                        bubbleClass = s.sender === 'rider' ? 'received' : 'sent';
-                    } else {
-                        bubbleClass = s.sender === 'driver' ? 'received' : 'sent';
-                    }
-                    bubble.className = `msg ${bubbleClass}`;
-
-                    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    bubble.innerHTML = `
-                        ${esc(s.text)}
-                        <span class="msg-time">${esc(now)}</span>
-                    `;
-                    container.appendChild(bubble);
-                    container.scrollTop = container.scrollHeight;
-                }, s.delay);
+            // Subscribe to new messages BEFORE loading history so we don't race
+            chatChannel = CoDrive.subscribeToMessages(reqId, (msg) => {
+                appendMessageBubble(msg);
             });
+
+            // Load message history
+            CoDrive.getMessages(reqId).then(messages => {
+                if (!currentChatRequestId || currentChatRequestId !== reqId) return;
+                messages.forEach(appendMessageBubble);
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function appendMessageBubble(msg) {
+            const container = document.getElementById('chat-messages-container');
+            // Avoid duplicating if our own optimistic bubble is already there
+            if (msg.id && container.querySelector(`[data-msg-id="${msg.id}"]`)) return;
+
+            const esc = (s) => CoDrive.escapeHtml(s);
+            const sentByMe = msg.sender_id === myUserId;
+            const bubble = document.createElement('div');
+            bubble.className = `msg ${sentByMe ? 'sent' : 'received'}`;
+            if (msg.id) bubble.dataset.msgId = msg.id;
+
+            const timeStr = msg.created_at
+                ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            bubble.innerHTML = `
+                ${esc(msg.body)}
+                <span class="msg-time">${esc(timeStr)}${sentByMe ? ' · Sent' : ''}</span>
+            `;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
         }
 
         function closeChat() {
             document.getElementById('chat-modal').classList.remove('active');
+            if (chatChannel) {
+                CoDrive.unsubscribeFromMessages(chatChannel);
+                chatChannel = null;
+            }
+            currentChatRequestId = null;
         }
 
-        function sendMockChatMessage() {
+        async function sendChatMessage() {
             const input = document.getElementById('chat-text-input');
             const text = input.value.trim();
-            if (!text) return;
-
-            const esc = (s) => CoDrive.escapeHtml(s);
-            const container = document.getElementById('chat-messages-container');
-            const bubble = document.createElement('div');
-            bubble.className = 'msg sent';
-            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            bubble.innerHTML = `
-                ${esc(text)}
-                <span class="msg-time">${esc(now)}</span>
-            `;
-            container.appendChild(bubble);
+            if (!text || !currentChatRequestId) return;
             input.value = '';
-            container.scrollTop = container.scrollHeight;
-
-            setTimeout(() => {
-                const responsiveBubble = document.createElement('div');
-                responsiveBubble.className = 'msg received';
-                responsiveBubble.innerHTML = `
-                    Sounds perfect! 👍 See you tomorrow.
-                    <span class="msg-time">${esc(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</span>
-                `;
-                container.appendChild(responsiveBubble);
-                container.scrollTop = container.scrollHeight;
-            }, 1000);
+            const res = await CoDrive.sendMessage(currentChatRequestId, text);
+            if (!res.success) {
+                CoDriveFx.showToast(res.message || 'Could not send message.', 'error');
+                // Restore the text so the user doesn't lose what they typed
+                input.value = text;
+            }
+            // On success, the realtime subscription will append the bubble.
         }
 
         function handleChatEnter(e) {
-            if (e.key === 'Enter') {
-                sendMockChatMessage();
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
             }
         }
     </script>

@@ -1,9 +1,20 @@
 // supabase.js - Initialize Supabase client
-// Replace the values below with your actual Supabase project URL and anon key
-// Found at: supabase.com → your project → Settings → API
+// Configuration is loaded from window.__CODRIVE_CONFIG__, which should be set
+// before this script runs (e.g. via a small inline <script> injected at deploy
+// time from your backend / CI). Do NOT commit real keys to source control.
 
-const SUPABASE_URL = 'https://dppbzkrtucubipjxkale.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRwcGJ6a3J0dWN1YmlwanhrYWxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwNTYxMTYsImV4cCI6MjA5NzYzMjExNn0.iVu0CcWFR64aAMJ7qm0iIiv-KugGYwCB8ywmFG0e5Hs';
+(function () {
+    const config = window.__CODRIVE_CONFIG__ || {};
+    const SUPABASE_URL = config.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = config.SUPABASE_ANON_KEY;
 
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-window.supabaseClient = supabaseClient;
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        console.error('[CoDrive] Missing Supabase configuration. ' +
+            'Define window.__CODRIVE_CONFIG__ = { SUPABASE_URL, SUPABASE_ANON_KEY } ' +
+            'before loading supabase.js.');
+        return;
+    }
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.supabaseClient = supabaseClient;
+})();

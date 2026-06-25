@@ -40,6 +40,10 @@ const CoDrive = (function () {
         }
         if (error) return { success: false, message: error.message };
 
+        if (!data.user) {
+            return { success: false, message: 'Sign-up failed: no user returned.' };
+        }
+
         const { error: insertError } = await supabaseClient.from('users').insert({
             id: data.user.id,
             fullName: fullName,
@@ -55,7 +59,15 @@ const CoDrive = (function () {
         });
 
         if (insertError) return { success: false, message: insertError.message };
-        return { success: true, user: data.user };
+
+        // If email confirmation is disabled, Supabase returns an active session.
+        // Otherwise the user must confirm via email before logging in.
+        return {
+            success: true,
+            user: data.user,
+            requiresEmailConfirmation: !data.session,
+            session: data.session || null
+        };
     }
 
     async function login(email, password) {
@@ -157,6 +169,10 @@ const CoDrive = (function () {
 
         if (!ride) return { success: false, message: 'Ride not found.' };
 
+        if (ride.driver_id === currentUser.id) {
+            return { success: false, message: 'You cannot request a seat on your own ride.' };
+        }
+
         // Check for duplicate pending request
         const { data: existing } = await supabaseClient
             .from('requests')
@@ -194,20 +210,34 @@ const CoDrive = (function () {
         if (!req) return { success: false, message: 'Request not found.' };
         if (!req.rides) return { success: false, message: 'Associated ride not found.' };
         if (req.rides.seats_available <= 0) return { success: false, message: 'No seats remaining.' };
+        if (req.rides.driver_id !== (await getCurrentUser())?.id) {
+            return { success: false, message: 'Only the driver can accept this request.' };
+        }
 
-        const { error: rideError } = await supabaseClient
+        const { data: decremented, error: rideError } = await supabaseClient
             .from('rides')
             .update({ seats_available: req.rides.seats_available - 1 })
-            .eq('id', req.ride_id);
+            .eq('id', req.ride_id)
+            .eq('seats_available', req.rides.seats_available)
+            .select()
+            .single();
 
         if (rideError) return { success: false, message: rideError.message };
+        if (!decremented) return { success: false, message: 'Seat was just taken by another request. Please refresh.' };
 
         const { error } = await supabaseClient
             .from('requests')
             .update({ status: 'accepted' })
-            .eq('id', requestId);
+            .eq('id', requestId)
+            .eq('status', 'pending');
 
-        if (error) return { success: false, message: error.message };
+        if (error) {
+            await supabaseClient
+                .from('rides')
+                .update({ seats_available: req.rides.seats_available })
+                .eq('id', req.ride_id);
+            return { success: false, message: error.message };
+        }
         return { success: true };
     }
 
@@ -278,6 +308,67 @@ const CoDrive = (function () {
         }));
     }
 
+    // === MESSAGING ===
+
+    async function getMessages(requestId) {
+        const { data, error } = await supabaseClient
+            .from('messages')
+            .select('*')
+            .eq('request_id', requestId)
+            .order('created_at', { ascending: true });
+        if (error) {
+            console.error('[CoDrive] getMessages failed:', error);
+            return [];
+        }
+        return data || [];
+    }
+
+    async function sendMessage(requestId, body) {
+        const trimmed = (body || '').trim();
+        if (!trimmed) return { success: false, message: 'Message cannot be empty.' };
+
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return { success: false, message: 'Not authenticated.' };
+
+        // Verify the user is a participant on the request before inserting.
+        // RLS will also block this, but checking client-side gives a friendlier error.
+        const { data: req, error: reqErr } = await supabaseClient
+            .from('requests')
+            .select('rider_id, driver_id')
+            .eq('id', requestId)
+            .single();
+
+        if (reqErr || !req) return { success: false, message: 'Request not found.' };
+        if (req.rider_id !== user.id && req.driver_id !== user.id) {
+            return { success: false, message: 'You are not a participant in this conversation.' };
+        }
+
+        const { error } = await supabaseClient.from('messages').insert({
+            request_id: requestId,
+            sender_id: user.id,
+            body: trimmed
+        });
+
+        if (error) return { success: false, message: error.message };
+        return { success: true };
+    }
+
+    function subscribeToMessages(requestId, onMessage) {
+        return supabaseClient
+            .channel(`chat-${requestId}`)
+            .on('postgres_changes',
+                { event: 'INSERT', schema: 'public', table: 'messages', filter: `request_id=eq.${requestId}` },
+                (payload) => {
+                    if (typeof onMessage === 'function') onMessage(payload.new);
+                }
+            )
+            .subscribe();
+    }
+
+    function unsubscribeFromMessages(channel) {
+        if (channel) supabaseClient.removeChannel(channel);
+    }
+
     // === NOTIFICATIONS ===
 
     async function getNotifications() {
@@ -318,23 +409,28 @@ const CoDrive = (function () {
         if (!currentUser) return [];
 
         if (currentUser.role === 'rider' || currentUser.role === 'parent') {
-            const { data: rides } = await supabaseClient
+            let ridesQuery = supabaseClient
                 .from('rides')
                 .select('*')
                 .gt('seats_available', 0)
-                .neq('driver_id', currentUser.id)
-                .ilike('club', `%${currentUser.club || 'batting lanes'}%`)
-                .limit(3);
+                .neq('driver_id', currentUser.id);
+
+            if (currentUser.club) {
+                ridesQuery = ridesQuery.ilike('club', `%${currentUser.club}%`);
+            }
+
+            const { data: rides } = await ridesQuery.limit(3);
 
             if (!rides) return [];
 
-            const { data: myRequests } = await supabaseClient
+            const { data: pendingRequests } = await supabaseClient
                 .from('requests')
                 .select('ride_id')
-                .eq('rider_id', currentUser.id);
+                .eq('rider_id', currentUser.id)
+                .eq('status', 'pending');
 
-            const requestedIds = new Set((myRequests || []).map(r => r.ride_id));
-            return rides.filter(r => !requestedIds.has(r.id));
+            const pendingIds = new Set((pendingRequests || []).map(r => r.ride_id));
+            return rides.filter(r => !pendingIds.has(r.id));
         }
 
         if (currentUser.role === 'driver' || currentUser.role === 'coach') {
@@ -374,6 +470,10 @@ const CoDrive = (function () {
         markNotificationsRead,
         addNotification,
         findSmartMatches,
+        getMessages,
+        sendMessage,
+        subscribeToMessages,
+        unsubscribeFromMessages,
         escapeHtml
     };
 })();

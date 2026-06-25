@@ -129,7 +129,7 @@
             <!-- Welcome Jumbotron -->
             <div class="welcome-banner">
                 <h2 id="welcome-message">Welcome back, User!</h2>
-                <p>You have 3 active carpool requests pending review. Ready to coordinate your ride?</p>
+                <p id="welcome-subtitle">Loading your activity...</p>
             </div>
 
             <!-- Stats Grid -->
@@ -157,7 +157,7 @@
                     </div>
                     <div>
                         <div class="stat-value" id="stat-matches">0</div>
-                        <div class="stat-label">Total Matches</div>
+                        <div class="stat-label">Confirmed Matches</div>
                     </div>
                 </div>
 
@@ -250,6 +250,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
@@ -286,13 +287,30 @@
 
             document.getElementById('welcome-message').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
 
+            // Render dynamic welcome subtitle
+            const subtitleEl = document.getElementById('welcome-subtitle');
+            const incomingCount = incoming.length;
+            if (incomingCount === 0 && reqs.filter(r => r.status === 'pending').length === 0) {
+                subtitleEl.textContent = 'No pending activity right now. Ready to coordinate your next ride?';
+            } else if (incomingCount > 0) {
+                subtitleEl.textContent = `You have ${incomingCount} pending request${incomingCount === 1 ? '' : 's'} awaiting your review.`;
+            } else {
+                subtitleEl.textContent = `You have ${reqs.filter(r => r.status === 'pending').length} ride request${reqs.filter(r => r.status === 'pending').length === 1 ? '' : 's'} pending.`;
+            }
+
             // Render Stats
             const rides = await CoDrive.getMyOffers();
             const reqs = await CoDrive.getMyRequests();
             const incoming = await CoDrive.getIncomingRequests();
 
             document.getElementById('stat-trips').textContent = rides.length;
-            document.getElementById('stat-matches').textContent = reqs.filter(r => r.status === 'accepted').length + rides.filter(r => r.seats_available < r.seats).length;
+            const acceptedAsRider = reqs.filter(r => r.status === 'accepted').length;
+            const myOfferIds = new Set(rides.map(r => r.id));
+            const allRequestsForStats = await CoDrive.getAllRequests();
+            const acceptedAsDriver = allRequestsForStats.filter(r =>
+                r.status === 'accepted' && myOfferIds.has(r.ride_id)
+            ).length;
+            document.getElementById('stat-matches').textContent = acceptedAsRider + acceptedAsDriver;
 
             // Update notification count
             const notifs = await CoDrive.getNotifications();
@@ -390,11 +408,17 @@
                             </div>
                         </div>
                         <div style="display:flex; gap:8px;">
-                            <button onclick="handleDecline('${esc(req.id)}')" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
-                            <button onclick="handleAccept('${esc(req.id)}')" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
+                            <button class="action-decline" data-request-id="${esc(req.id)}" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
+                            <button class="action-accept" data-request-id="${esc(req.id)}" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
                         </div>
                     `;
                     reqsContainer.appendChild(card);
+                });
+                reqsContainer.querySelectorAll('.action-accept').forEach(btn => {
+                    btn.addEventListener('click', (e) => handleAccept(e.target.dataset.requestId));
+                });
+                reqsContainer.querySelectorAll('.action-decline').forEach(btn => {
+                    btn.addEventListener('click', (e) => handleDecline(e.target.dataset.requestId));
                 });
             }
 

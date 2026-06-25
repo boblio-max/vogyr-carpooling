@@ -259,6 +259,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
@@ -362,6 +363,8 @@
             results.forEach(ride => {
                 const card = document.createElement('div');
                 card.className = 'ride-card';
+                card.dataset.rideId = ride.id;
+                card.dataset.defaultPickup = params.pickup || '';
                 card.innerHTML = `
                     <div class="ride-card-header">
                         <div class="ride-card-driver">
@@ -389,10 +392,17 @@
                     <div class="ride-card-details">
                         <span>Date: ${esc(ride.date || '')}</span>
                         <span>Departs: ${esc(ride.time || '')}</span>
-                        <button onclick="openRequestModal('${esc(ride.id)}', '${esc(params.pickup || '')}')" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
+                        <button class="request-match-btn" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
                     </div>
                 `;
                 container.appendChild(card);
+            });
+
+            container.querySelectorAll('.request-match-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const card = e.target.closest('.ride-card');
+                    openRequestModal(card.dataset.rideId, card.dataset.defaultPickup);
+                });
             });
         }
 
@@ -402,7 +412,8 @@
 
             const ride = allRidesCache.find(r => r.id === rideId);
             if (ride && currentUser) {
-                document.getElementById('modal-message').value = `Hi ${ride.driver_name.split(' ')[0]}! This is ${currentUser.fullName}. My squad is on the same ${currentUser.club || 'Academy'} squad as yours. I'd love to request a carpool seat for my child tomorrow!`;
+                const driverFirst = (ride.driver_name || 'Driver').split(' ')[0];
+                document.getElementById('modal-message').value = `Hi ${driverFirst}! This is ${currentUser.fullName}. My squad is on the same ${currentUser.club || 'Academy'} squad as yours. I'd love to request a carpool seat for my child tomorrow!`;
             }
 
             document.getElementById('request-modal').classList.add('active');
