@@ -52,10 +52,8 @@
 </head>
 <body class="dashboard-body">
 
-    <!-- === SIDEBAR OVERLAY (mobile) === -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
-    <!-- === LEFT SIDEBAR NAVIGATION === -->
     <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
             <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
@@ -129,7 +127,6 @@
         </div>
     </aside>
 
-    <!-- === MAIN PANEL === -->
     <main class="main-panel">
         
         <header class="dashboard-header">
@@ -143,7 +140,7 @@
                 </button>
                 <div class="dashboard-title">
                     <h1>Offer a Ride</h1>
-                    <p>Register driving coordinates and coordinate rides with local sports players</p>
+                    <p>Post your route and offer seats to teammates heading the same way</p>
                 </div>
             </div>
         </header>
@@ -275,7 +272,9 @@
             }
 
             // Render sidebar user
-            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            const sidebarAvatar = document.getElementById('sidebar-avatar');
+sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
@@ -308,8 +307,9 @@
             }
 
             // Setup Card Preview
-            const avatar = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            const avatar = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
             document.getElementById('prev-avatar').src = avatar;
+            document.getElementById('prev-avatar').alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('prev-name').textContent = currentUser.fullName;
 
             // Listeners for live preview updates

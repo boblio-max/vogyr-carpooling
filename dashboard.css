@@ -1,5 +1,3 @@
-/* dashboard.css - Stylings for CoDrive Logged-In User Experience */
-
 :root {
     --sidebar-width: 280px;
     --header-height: 80px;
@@ -749,6 +747,28 @@ body.dashboard-body {
 /* Sidebar toggle hidden on larger screens */
 .sidebar-toggle {
     display: none;
+}
+
+/* Skeleton loading animation */
+@keyframes skeleton-pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+}
+
+.skeleton {
+    display: inline-block;
+    height: 1em;
+    width: 60px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+    vertical-align: middle;
+}
+
+.stat-value .skeleton {
+    height: 28px;
+    width: 40px;
 }
 
 /* Pulse animation for notification bell */
