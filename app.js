@@ -1,9 +1,6 @@
-// app.js - CoDrive Core Platform Logic
-// Handles authentication, ride matching, data persistence using Supabase
-
 const CoDrive = (function () {
 
-    // === AUTHENTICATION ===
+    const DEFAULT_AVATAR = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjUwIiBmaWxsPSIjZTRlNGU3Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI0MCIgcj0iMTYiIGZpbGw9IiNhMWExYWEiLz48cGF0aCBkPSJNMjIgODJjMC0xNiAxMi41LTI4IDI4LTI4czI4IDEyIDI4IDI4IiBmaWxsPSIjYTExYWFhIi8+PC9zdmc+';
 
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -60,8 +57,6 @@ const CoDrive = (function () {
 
         if (insertError) return { success: false, message: insertError.message };
 
-        // If email confirmation is disabled, Supabase returns an active session.
-        // Otherwise the user must confirm via email before logging in.
         return {
             success: true,
             user: data.user,
@@ -93,8 +88,6 @@ const CoDrive = (function () {
         if (error) return { success: false, message: error.message };
         return { success: true };
     }
-
-    // === RIDE SERVICE ===
 
     async function offerRide(rideData) {
         const currentUser = await getCurrentUser();
@@ -144,7 +137,6 @@ const CoDrive = (function () {
         return data || [];
     }
 
-    // Used by find-ride.html and matches.html where raw data is needed
     async function getAllRides() {
         const { data } = await supabaseClient.from('rides').select('*');
         return data || [];
@@ -154,8 +146,6 @@ const CoDrive = (function () {
         const { data } = await supabaseClient.from('requests').select('*');
         return data || [];
     }
-
-    // === MATCH REQUESTS ===
 
     async function requestRide(rideId, pickupLocation, message) {
         const currentUser = await getCurrentUser();
@@ -173,7 +163,6 @@ const CoDrive = (function () {
             return { success: false, message: 'You cannot request a seat on your own ride.' };
         }
 
-        // Check for duplicate pending request
         const { data: existing } = await supabaseClient
             .from('requests')
             .select('id')
@@ -197,6 +186,9 @@ const CoDrive = (function () {
         }).select().single();
 
         if (error) return { success: false, message: error.message };
+
+        addNotification(ride.driver_id, 'request', `${currentUser.fullName} requested a ride to ${ride.destination}`, data.id).catch(() => {});
+
         return { success: true, request: data };
     }
 
@@ -238,16 +230,37 @@ const CoDrive = (function () {
                 .eq('id', req.ride_id);
             return { success: false, message: error.message };
         }
+
+        addNotification(req.rider_id, 'accepted', `Your ride request to ${req.rides.destination} was accepted by ${req.rides.driver_name}!`, requestId).catch(() => {});
+
         return { success: true };
     }
 
     async function declineRequest(requestId) {
+        const { data: req } = await supabaseClient
+            .from('requests')
+            .select('rider_id, driver_id, ride_id')
+            .eq('id', requestId)
+            .single();
+
         const { error } = await supabaseClient
             .from('requests')
             .update({ status: 'declined' })
             .eq('id', requestId);
 
         if (error) return { success: false, message: error.message };
+
+        if (req) {
+            const { data: ride } = await supabaseClient
+                .from('rides')
+                .select('destination, driver_name')
+                .eq('id', req.ride_id)
+                .single();
+            if (ride) {
+                addNotification(req.rider_id, 'declined', `Your ride request to ${ride.destination} was declined by ${ride.driver_name}.`, requestId).catch(() => {});
+            }
+        }
+
         return { success: true };
     }
 
@@ -308,8 +321,6 @@ const CoDrive = (function () {
         }));
     }
 
-    // === MESSAGING ===
-
     async function getMessages(requestId) {
         const { data, error } = await supabaseClient
             .from('messages')
@@ -330,8 +341,6 @@ const CoDrive = (function () {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Not authenticated.' };
 
-        // Verify the user is a participant on the request before inserting.
-        // RLS will also block this, but checking client-side gives a friendlier error.
         const { data: req, error: reqErr } = await supabaseClient
             .from('requests')
             .select('rider_id, driver_id')
@@ -369,8 +378,6 @@ const CoDrive = (function () {
         if (channel) supabaseClient.removeChannel(channel);
     }
 
-    // === NOTIFICATIONS ===
-
     async function getNotifications() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return [];
@@ -401,8 +408,6 @@ const CoDrive = (function () {
             read: false
         });
     }
-
-    // === SMART MATCHING ===
 
     async function findSmartMatches() {
         const currentUser = await getCurrentUser();
@@ -449,8 +454,8 @@ const CoDrive = (function () {
         return [];
     }
 
-    // Export public API
     return {
+        DEFAULT_AVATAR,
         getCurrentUser,
         register,
         login,

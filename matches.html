@@ -185,10 +185,8 @@
 </head>
 <body class="dashboard-body">
 
-    <!-- === SIDEBAR OVERLAY (mobile) === -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
-    <!-- === LEFT SIDEBAR NAVIGATION === -->
     <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
             <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
@@ -262,7 +260,6 @@
         </div>
     </aside>
 
-    <!-- === MAIN PANEL === -->
     <main class="main-panel">
         
         <header class="dashboard-header">
@@ -312,7 +309,7 @@
         </div>
     </main>
 
-    <!-- === WHATSAPP MOCK COORDINATION CHAT MODAL === -->
+    <!-- Chat modal -->
     <div class="chat-overlay" id="chat-modal">
         <div class="chat-box">
             
@@ -376,7 +373,9 @@
             myUserId = currentUser.id;
 
             // Render user menu
-            document.getElementById('sidebar-avatar').src = currentUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=150';
+            const sidebarAvatar = document.getElementById('sidebar-avatar');
+sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
@@ -428,7 +427,7 @@
                     `;
                 }
 
-                const driverAvatar = req.rideDetails.driverAvatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                const driverAvatar = req.rideDetails.driverAvatar || CoDrive.DEFAULT_AVATAR;
                 const statusClass = ['pending', 'accepted', 'declined'].includes(req.status) ? req.status : 'pending';
 
                 card.innerHTML = `
@@ -514,7 +513,7 @@
 
                 const statusClass = ['pending', 'accepted', 'declined'].includes(match.status) ? match.status : 'pending';
                 const riderName = match.rider_name || 'Passenger';
-                const riderAvatar = match.rider_avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                const riderAvatar = match.rider_avatar || CoDrive.DEFAULT_AVATAR;
 
                 let actionBtn = '';
                 if (match.status === 'pending') {
@@ -596,13 +595,13 @@
             }
         }
 
-        // === REAL-TIME MESSAGING ENGINE ===
+        // Real-time chat
         let currentChatRequestId = null;
         let isDrivingSideChat = false;
         let chatChannel = null;
 
         function openChatModal(reqId, drivingSide = false) {
-            // Tear down any previous subscription before opening a new chat
+            // Tear down previous subscription before opening a new chat
             if (chatChannel) {
                 CoDrive.unsubscribeFromMessages(chatChannel);
                 chatChannel = null;
@@ -621,10 +620,10 @@
             const chatAvatar = document.getElementById('chat-avatar');
             if (drivingSide) {
                 chatName.textContent = req.rider_name || 'Passenger';
-                chatAvatar.src = req.rider_avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                chatAvatar.src = req.rider_avatar || CoDrive.DEFAULT_AVATAR;
             } else {
                 chatName.textContent = (ride && (ride.driver_name || ride.driverName)) || 'Driver';
-                chatAvatar.src = (ride && (ride.driver_avatar || ride.driverAvatar)) || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80';
+                chatAvatar.src = (ride && (ride.driver_avatar || ride.driverAvatar)) || CoDrive.DEFAULT_AVATAR;
             }
 
             const container = document.getElementById('chat-messages-container');

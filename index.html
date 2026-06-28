@@ -8,7 +8,6 @@
 </head>
 <body>
 
-    <!-- === NAVBAR === -->
     <header class="navbar" id="navbar">
         <a href="index.html" class="logo">
             <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
@@ -27,15 +26,13 @@
         </nav>
     </header>
 
-    <!-- === HERO SECTION === -->
     <main class="hero-container parallax-container">
-        <!-- Particle FX Background -->
         <canvas id="particle-canvas"></canvas>
 
         <section class="hero-text animate-on-scroll" data-animate="fade-up">
             <h1>Share the Ride.<br>Never Miss Practice.</h1>
             <p class="hero-subtitle">
-                CoDrive helps local sports groups, academies, and families safely coordinate trusted carpools for practice, matches, batting lanes, and all youth activities.
+                CoDrive helps local sports families coordinate carpools for practice, matches, and training — so nobody misses a session.
             </p>
             <div class="hero-buttons">
                 <a href="#find-ride-form" class="btn btn-primary">Find a Ride</a>
@@ -46,14 +43,13 @@
             </p>
         </section>
 
-        <!-- === FORM GRID === -->
         <section class="form-grid animate-on-scroll" data-animate="slide-right" data-delay="150">
             
             <!-- FIND A RIDE -->
             <section class="form-card tilt-card" id="find-ride-form">
                 <div class="card-glare"></div>
                 <h2>Find a Ride</h2>
-                <p class="subtitle">Request a trusted carpool for upcoming activity</p>
+                <p class="subtitle">Need a ride to your next practice or game?</p>
 
                 <form id="landing-find-form">
                     <div class="form-group">
@@ -88,11 +84,10 @@
                 </form>
             </section>
 
-            <!-- OFFER A RIDE -->
             <section class="form-card tilt-card" id="offer-ride-form">
                 <div class="card-glare"></div>
                 <h2>Offer a Ride</h2>
-                <p class="subtitle">Help local families coordinate and travel together</p>
+                <p class="subtitle">Driving to the complex? Offer empty seats to your squad.</p>
 
                 <form id="landing-offer-form">
                     <div class="form-group">
@@ -128,11 +123,10 @@
         </section>
     </main>
 
-    <!-- === HOW IT WORKS SECTION === -->
     <section class="how-section" id="how-it-works">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
             <h2>How CoDrive Works</h2>
-            <p>Seamless ride coordination designed specifically for busy sports parents and teen athletes.</p>
+            <p>Three simple steps to get your squad to practice on time.</p>
         </div>
 
         <div class="how-grid">
@@ -172,11 +166,11 @@
         </div>
     </section>
 
-    <!-- === SAFETY & TRUST SECTION === -->
+    <!-- Safety section -->
     <section class="safety-section" id="safety">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
             <h2>Safety & Trust First</h2>
-            <p>We build our community on local accountability and shared trusted spaces.</p>
+            <p>Every rider and driver is part of the same local sports community.</p>
         </div>
 
         <div class="safety-grid">
@@ -188,7 +182,7 @@
                     </svg>
                     Club Verification
                 </h3>
-                <p>All members specify their verified sports academy, batting lane, or school. Carpools are limited to members within your trusted circle.</p>
+                <p>Members match through their academy, batting lane, or school network. Carpools are limited to members within your trusted circle.</p>
             </div>
 
             <div class="safety-card tilt-card animate-on-scroll" data-animate="fade-up" data-delay="200">
@@ -217,12 +211,12 @@
         </div>
     </section>
 
-    <!-- === MAP SECTION === -->
+    <!-- Map section -->
     <section class="map-section" id="map">
         <div class="map-container animate-on-scroll" data-animate="fade-up">
             <h2>Live Activity Routes</h2>
             <p>Coordinate routes going to your academy facility near Woodinville, Bothell, and Redmond.</p>
-            <!-- Centered Woodinville, WA Embed Map -->
+            <!-- Woodinville map embed -->
             <iframe 
                 src="https://maps.google.com/maps?q=Woodinville,%20WA&t=&z=13&ie=UTF8&iwloc=&output=embed" 
                 width="100%" 
@@ -234,7 +228,7 @@
         </div>
     </section>
 
-    <!-- === TESTIMONIALS SECTION === -->
+    <!-- Testimonials -->
     <section class="testimonials-section">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
             <h2>Trusted by Parents & Coaches</h2>
@@ -283,7 +277,7 @@
         </div>
     </section>
 
-    <!-- === 🏏 PARTNER ACADEMY CAROUSEL === -->
+    <!-- Partner academies carousel -->
     <section class="academy-carousel-section">
         <h3 class="carousel-title">Trusted Academies & Sports Facilities</h3>
         <div class="academy-carousel">
@@ -308,7 +302,7 @@
                     <span>Woodinville Sports Field</span>
                 </div>
                 
-                <!-- Set 2 (Duplicate for seamless loop) -->
+                <!-- Duplicate for seamless loop -->
                 <div class="carousel-item">
                     <span>Pacific Batting Lanes</span>
                 </div>
@@ -331,12 +325,12 @@
         </div>
     </section>
 
-    <!-- === FOOTER === -->
+    <!-- Footer -->
     <footer>
         <div class="footer-content">
             <div class="footer-brand">
                 <h3>CoDrive</h3>
-                <p>Bringing communities together through trusted local carpooling networks for youth sports, schools, and activities.</p>
+                <p>Helping local sports families share the ride since 2024.</p>
             </div>
             <div class="footer-links">
                 <div class="footer-col">
@@ -364,7 +358,6 @@
         </div>
     </footer>
 
-    <!-- Core Logic & FX Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
