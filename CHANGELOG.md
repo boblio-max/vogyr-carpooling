@@ -87,6 +87,24 @@ create policy "participants can insert" on messages
 alter publication supabase_realtime add table messages;
 ```
 
+## [1.0.0] - 2026-06-29
+
+### Production-Ready Polish
+
+- **`animations.js`** — Fixed `ReferenceError: closeToast used before initialization` by hoisting the toast removal function. Replaced `window.confirm` with a custom modal confirm dialog (async, Promise-based) for consistent cross-browser UX. All callers updated to `await CoDriveFx.confirm(...)`.
+- **Mobile hamburger menu** — Landing pages (`index.html`, `about.html`) now have a hamburger toggle button on mobile. Opens a full-screen overlay nav. Body scroll is locked when menu is open.
+- **`supabase.js`** — Config validation now checks for placeholder values (`YOUR-PROJECT`, `YOUR-ANON`). Shows a styled full-screen error page with setup instructions instead of failing silently.
+- **`idle-animations.js`** — Replaced deprecated `keypress` event with `keydown`.
+- **Favicon** — Inline SVG favicon (blue rounded square with white house icon) added to all 10 HTML pages.
+- **SEO meta tags** — Every page now has `description`, `theme-color`, `og:title`, `og:description`, `og:type`, `og:url`, and `twitter:card` meta tags. Authenticated pages use `noindex,nofollow`.
+- **`404.html`** — Custom 404 page with branded styling, navigation links, and responsive layout.
+- **`_redirects`** — Netlify/Vercel-compatible redirects file (404 catch-all).
+- **WhatsApp chat background** — Replaced external GitHub user-content image URL with an inline base64 data-URI to eliminate a potential broken-image dependency.
+- **Lazy loading** — All testimonial and team profile images now use `loading="lazy"`.
+- **Code formatting** — Fixed inconsistent indentation across `dashboard.html`, `find-ride.html`, `offer-ride.html`, `matches.html`, `settings.html`.
+- **`config.js`** — Stripped verbose comments; kept as minimal placeholder.
+- **Server config** — Added `_redirects` file for static hosting.
+
 ### Notes / Known Follow-ups
 - The leaked anon key from before this release must be rotated. Old key is `dppbzkrtucubipjxkale`.
 - RLS policies on `users`, `rides`, `requests`, `notifications` have not been reviewed. If you hit permission errors during testing, those are the next place to look.

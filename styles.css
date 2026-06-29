@@ -541,6 +541,21 @@ body.is-idle .hero-container {
     margin: 0;
 }
 
+.hamburger-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-dark);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.hamburger-btn:hover {
+    background: rgba(0,0,0,0.05);
+}
+
 /* Landing hero section */
 .hero-container {
     padding: 160px 8% 100px;
@@ -1099,7 +1114,37 @@ footer {
         padding: 12px 5%;
     }
     .navbar nav {
-        display: none; /* Mobile nav toggle handled via hamburger */
+        display: none;
+    }
+    .navbar nav.nav-open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255,255,255,0.98);
+        backdrop-filter: blur(16px);
+        z-index: 999;
+        justify-content: center;
+        align-items: center;
+        gap: 28px;
+        animation: fadeIn 0.3s ease;
+    }
+    .navbar nav.nav-open a {
+        font-size: 20px;
+    }
+    .navbar nav.nav-open #nav-auth-buttons {
+        flex-direction: column;
+        width: 240px;
+    }
+    body.nav-active {
+        overflow: hidden;
+    }
+    .hamburger-btn {
+        display: flex !important;
+        z-index: 1000;
     }
     .hero-container {
         padding: 100px 5% 60px;

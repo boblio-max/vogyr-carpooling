@@ -9,7 +9,7 @@ function resetIdleTimer() {
     }, IDLE_TIME);
 }
 
-['mousemove', 'mousedown', 'keypress', 'touchmove', 'scroll', 'click'].forEach(evt => {
+['mousemove', 'mousedown', 'keydown', 'touchmove', 'scroll', 'click'].forEach(evt => {
     document.addEventListener(evt, resetIdleTimer, true);
 });
 

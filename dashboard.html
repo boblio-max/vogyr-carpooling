@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your CoDrive member dashboard — manage rides, matches, and activity.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>CoDrive - Member Dashboard</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
@@ -166,7 +174,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="stat-value">5.0</div>
+                        <div class="stat-value" id="stat-safety">5.0</div>
                         <div class="stat-label">Safety Rating</div>
                     </div>
                 </div>
@@ -263,8 +271,8 @@
 
             // Render User Navigation Info
             const sidebarAvatar = document.getElementById('sidebar-avatar');
-sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
-sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
+            sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+            sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
@@ -310,6 +318,19 @@ sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
                 r.status === 'accepted' && myOfferIds.has(r.ride_id)
             ).length;
             document.getElementById('stat-matches').textContent = acceptedAsRider + acceptedAsDriver;
+
+            // Compute safety rating (5.0 max, based on accepted/declined ratio as driver)
+            const totalDriverRequests = allRequestsForStats.filter(r => myOfferIds.has(r.ride_id));
+            const accepted = totalDriverRequests.filter(r => r.status === 'accepted').length;
+            const declined = totalDriverRequests.filter(r => r.status === 'declined').length;
+            const completed = totalDriverRequests.filter(r => r.status === 'completed').length;
+            const responded = accepted + declined + completed;
+            let safetyRating = 5.0;
+            if (responded > 0) {
+                const rate = (accepted + completed) / responded;
+                safetyRating = Math.min(5.0, Math.round((1 + rate * 4) * 10) / 10);
+            }
+            document.getElementById('stat-safety').textContent = safetyRating.toFixed(1);
 
             // Update notification count
             const notifs = await CoDrive.getNotifications();
@@ -447,8 +468,9 @@ sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             };
 
             // Logout with confirmation
-            window.handleLogout = function() {
-                if (CoDriveFx.confirm('Are you sure you want to log out?')) {
+            window.handleLogout = async function() {
+                const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+                if (confirmed) {
                     CoDriveFx.showLoading(true);
                     CoDrive.logout();
                 }

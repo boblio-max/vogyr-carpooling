@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your CoDrive profile, academy affiliation, vehicle info, and carpool preferences.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>CoDrive - Settings</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
@@ -322,8 +330,9 @@
             document.getElementById('sidebar-overlay').classList.toggle('active');
         };
 
-        window.handleLogout = function() {
-            if (CoDriveFx.confirm('Are you sure you want to log out?')) {
+        window.handleLogout = async function() {
+            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
                 CoDriveFx.showLoading(true);
                 CoDrive.logout();
             }
@@ -338,8 +347,8 @@
 
             // Render sidebar user
             const sidebarAvatar = document.getElementById('sidebar-avatar');
-sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
-sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
+            sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+            sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
@@ -389,6 +398,17 @@ sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('set-avatar-input').addEventListener('change', function(e) {
                 const file = e.target.files[0];
                 if (file) {
+                    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                    if (!allowed.includes(file.type)) {
+                        CoDriveFx.showToast('Please select a valid image (JPEG, PNG, WebP, or GIF).', 'error');
+                        e.target.value = '';
+                        return;
+                    }
+                    if (file.size > 5 * 1024 * 1024) {
+                        CoDriveFx.showToast('Image must be smaller than 5MB.', 'error');
+                        e.target.value = '';
+                        return;
+                    }
                     const reader = new FileReader();
                     reader.onload = function(event) {
                         avatarBase64 = event.target.result;
@@ -410,6 +430,10 @@ sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
 
                 const fullName = document.getElementById('set-name').value;
                 const phone = document.getElementById('set-phone').value;
+                if (!/^[\d\s\-\(\)\+\.]{7,20}$/.test(phone)) {
+                    CoDriveFx.showToast('Please enter a valid phone number.', 'error');
+                    return;
+                }
                 const address = document.getElementById('set-address').value;
                 const team = document.getElementById('set-team').value;
 

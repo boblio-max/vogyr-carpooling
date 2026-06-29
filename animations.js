@@ -332,18 +332,18 @@ const CoDriveFx = (function() {
             toast.style.opacity = '1';
         }, 50);
 
-        const autoTimer = setTimeout(() => closeToast(), duration);
+        const autoTimer = setTimeout(() => removeToast(), duration);
 
-        const closeToast = () => {
+        function removeToast() {
             clearTimeout(autoTimer);
             toast.style.transform = 'translateY(-20px) scale(0.9)';
             toast.style.opacity = '0';
             setTimeout(() => {
                 toast.remove();
             }, 400);
-        };
+        }
 
-        toast.querySelector('.toast-close').addEventListener('click', closeToast);
+        toast.querySelector('.toast-close').addEventListener('click', removeToast);
     }
 
     function showLoading(show = true) {
@@ -359,7 +359,73 @@ const CoDriveFx = (function() {
     }
 
     function confirm(message) {
-        return window.confirm(message);
+        return new Promise((resolve) => {
+            const existing = document.querySelector('.confirm-overlay');
+            if (existing) existing.remove();
+
+            const overlay = document.createElement('div');
+            overlay.className = 'confirm-overlay';
+            overlay.style.cssText = `
+                position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+                backdrop-filter: blur(4px); z-index: 10001;
+                display: flex; justify-content: center; align-items: center;
+                animation: fadeIn 0.2s ease;
+            `;
+
+            const box = document.createElement('div');
+            box.style.cssText = `
+                background: white; border-radius: 20px; padding: 32px;
+                max-width: 380px; width: 90%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+                text-align: center; animation: modalFadeIn 0.3s cubic-bezier(0.16,1,0.3,1);
+            `;
+
+            const modalFadeInStyle = document.createElement('style');
+            modalFadeInStyle.textContent = `
+                @keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+                @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+            `;
+            document.head.appendChild(modalFadeInStyle);
+
+            const icon = document.createElement('div');
+            icon.style.cssText = `width: 48px; height: 48px; border-radius: 50%; background: #fee2e2; display: flex; justify-content: center; align-items: center; margin: 0 auto 16px;`;
+            icon.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+
+            const msg = document.createElement('p');
+            msg.textContent = message;
+            msg.style.cssText = `font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 24px; font-weight: 500;`;
+
+            const btnRow = document.createElement('div');
+            btnRow.style.cssText = `display: flex; gap: 12px;`;
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.style.cssText = `flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #e2e8f0; background: white; font-weight: 600; font-size: 14px; color: #475569; cursor: pointer; transition: all 0.2s;`;
+            cancelBtn.onmouseover = () => { cancelBtn.style.background = '#f8fafc'; };
+            cancelBtn.onmouseout = () => { cancelBtn.style.background = 'white'; };
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.textContent = 'Log Out';
+            confirmBtn.style.cssText = `flex: 1; padding: 12px; border-radius: 10px; border: none; background: #ef4444; color: white; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(239,68,68,0.2);`;
+            confirmBtn.onmouseover = () => { confirmBtn.style.background = '#dc2626'; };
+            confirmBtn.onmouseout = () => { confirmBtn.style.background = '#ef4444'; };
+
+            btnRow.appendChild(cancelBtn);
+            btnRow.appendChild(confirmBtn);
+            box.appendChild(icon);
+            box.appendChild(msg);
+            box.appendChild(btnRow);
+            overlay.appendChild(box);
+            document.body.appendChild(overlay);
+
+            function close() {
+                overlay.style.opacity = '0';
+                setTimeout(() => overlay.remove(), 200);
+            }
+
+            cancelBtn.addEventListener('click', () => { close(); resolve(false); });
+            confirmBtn.addEventListener('click', () => { close(); resolve(true); });
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) { close(); resolve(false); } });
+        });
     }
 
     return {

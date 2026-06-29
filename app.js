@@ -187,7 +187,7 @@ const CoDrive = (function () {
 
         if (error) return { success: false, message: error.message };
 
-        addNotification(ride.driver_id, 'request', `${currentUser.fullName} requested a ride to ${ride.destination}`, data.id).catch(() => {});
+        addNotification(ride.driver_id, 'request', `${currentUser.fullName} requested a ride to ${ride.destination}`, data.id);
 
         return { success: true, request: data };
     }
@@ -231,7 +231,7 @@ const CoDrive = (function () {
             return { success: false, message: error.message };
         }
 
-        addNotification(req.rider_id, 'accepted', `Your ride request to ${req.rides.destination} was accepted by ${req.rides.driver_name}!`, requestId).catch(() => {});
+        addNotification(req.rider_id, 'accepted', `Your ride request to ${req.rides.destination} was accepted by ${req.rides.driver_name}!`, requestId);
 
         return { success: true };
     }
@@ -257,7 +257,7 @@ const CoDrive = (function () {
                 .eq('id', req.ride_id)
                 .single();
             if (ride) {
-                addNotification(req.rider_id, 'declined', `Your ride request to ${ride.destination} was declined by ${ride.driver_name}.`, requestId).catch(() => {});
+                addNotification(req.rider_id, 'declined', `Your ride request to ${ride.destination} was declined by ${ride.driver_name}.`, requestId);
             }
         }
 
@@ -400,13 +400,17 @@ const CoDrive = (function () {
     }
 
     async function addNotification(userId, type, message, referenceId = null) {
-        await supabaseClient.from('notifications').insert({
-            user_id: userId,
-            type: type,
-            message: message,
-            reference_id: referenceId,
-            read: false
-        });
+        try {
+            await supabaseClient.from('notifications').insert({
+                user_id: userId,
+                type: type,
+                message: message,
+                reference_id: referenceId,
+                read: false
+            });
+        } catch (err) {
+            console.warn('addNotification failed:', err);
+        }
     }
 
     async function findSmartMatches() {

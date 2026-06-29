@@ -3,6 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CoDrive helps local sports families coordinate trusted carpools for practice, matches, and training — so nobody misses a session.">
+    <meta name="theme-color" content="#17309e">
+    <meta property="og:title" content="CoDrive - Trusted Carpooling for Youth Sports">
+    <meta property="og:description" content="Coordinate safe carpools within your sports academy network. Built by parents, for parents.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://codrive.app">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>CoDrive - Trusted Carpooling for Youth Sports & Activities</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -23,6 +35,9 @@
                 <a href="login.html" class="btn btn-secondary" id="login-nav-btn">Log In</a>
                 <a href="signup.html" class="btn btn-primary" id="signup-nav-btn">Sign Up</a>
             </div>
+            <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
         </nav>
     </header>
 
@@ -216,21 +231,26 @@
         <div class="map-container animate-on-scroll" data-animate="fade-up">
             <h2>Live Activity Routes</h2>
             <p>Coordinate routes going to your academy facility near Woodinville, Bothell, and Redmond.</p>
-            <!-- Woodinville map embed -->
-            <iframe 
-                src="https://maps.google.com/maps?q=Woodinville,%20WA&t=&z=13&ie=UTF8&iwloc=&output=embed" 
-                width="100%" 
-                height="450" 
-                style="border:0;" 
-                allowfullscreen="" 
-                loading="lazy">
-            </iframe>
+            <div id="globe-container" style="width:100%; height:520px; border-radius:24px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.08); position:relative; background:#0a0e27;">
+                <div id="globe-loading" style="position:absolute; inset:0; display:flex; justify-content:center; align-items:center; color:rgba(255,255,255,0.4); font-weight:600; font-size:14px; font-family:'Inter',sans-serif; z-index:1;">Loading globe...</div>
+            </div>
+            <div class="globe-legend" style="display:flex; justify-content:center; gap:32px; margin-top:24px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); font-weight:600;">
+                    <span style="width:12px; height:12px; border-radius:50%; background:#10b981; box-shadow:0 0 8px rgba(16,185,129,0.5);"></span>
+                    Academies
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); font-weight:600;">
+                    <span style="width:12px; height:12px; border-radius:50%; background:#f59e0b; box-shadow:0 0 8px rgba(245,158,11,0.5);"></span>
+                    Your Area
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); font-weight:600;">
+                    <span style="width:24px; height:3px; border-radius:2px; background:linear-gradient(90deg,#ef4444,#f59e0b);"></span>
+                    Active Routes
+                </div>
+            </div>
         </div>
     </section>
 
-<<<<<<< HEAD
-    <!-- === FOOTER === -->
-=======
     <!-- Testimonials -->
     <section class="testimonials-section">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
@@ -244,7 +264,7 @@
                     "Between cricket practice and baseball sessions at Pacific Batting Lanes, I was driving 6 hours a week. CoDrive helped me find two other moms on the same squad. Now we rotate weeks. Life saver!"
                 </p>
                 <div class="testimonial-user">
-                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80" alt="Sarah Jenkins" class="testimonial-avatar">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80" alt="Sarah Jenkins" class="testimonial-avatar" loading="lazy">
                     <div class="testimonial-info">
                         <h4>Sarah Jenkins</h4>
                         <p>Parent, Seattle Youth Cricket</p>
@@ -257,7 +277,7 @@
                     "Our players are scattered across the Eastside. CoDrive makes sure everyone arrives on time for matches, and it builds amazing team camaraderie! Parents love it, and practice starts exactly on schedule."
                 </p>
                 <div class="testimonial-user">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80" alt="Coach David" class="testimonial-avatar">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80" alt="Coach David" class="testimonial-avatar" loading="lazy">
                     <div class="testimonial-info">
                         <h4>Coach David K.</h4>
                         <p>Head Coach, PBL Gladiators</p>
@@ -270,7 +290,7 @@
                     "Being 16, driving alone to games was stressful. Carpooling with younger kids from my academy makes it super fun, and my parents love knowing exactly when we arrive at the sports grounds."
                 </p>
                 <div class="testimonial-user">
-                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=80" alt="Ronit Agarwal" class="testimonial-avatar">
+                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=80" alt="Ronit Agarwal" class="testimonial-avatar" loading="lazy">
                     <div class="testimonial-info">
                         <h4>Ronit Agarwal</h4>
                         <p>Teen Driver (16), Academy Team</p>
@@ -329,7 +349,6 @@
     </section>
 
     <!-- Footer -->
->>>>>>> 2199a6692a0ac558cab78838e9352b95a05adf58
     <footer>
         <div class="footer-content">
             <div class="footer-brand">
@@ -362,12 +381,43 @@
         </div>
     </footer>
 
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.163.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.163.0/examples/jsm/",
+            "globe.gl": "https://unpkg.com/globe.gl@2.32.0/dist/globe.gl.mjs"
+        }
+    }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
+    <script type="module" src="globe.js"></script>
     <script>
+        async function handleLogout(e) {
+            e.preventDefault();
+            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                CoDriveFx.showLoading(true);
+                CoDrive.logout();
+            }
+        }
+
+        // Mobile hamburger menu
+        document.getElementById('hamburger-btn').addEventListener('click', () => {
+            document.querySelector('.navbar nav').classList.toggle('nav-open');
+            document.body.classList.toggle('nav-active');
+        });
+        document.querySelectorAll('.navbar nav a:not(.btn)').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelector('.navbar nav').classList.remove('nav-open');
+                document.body.classList.remove('nav-active');
+            });
+        });
+
         // Track Navbar Scrolled state
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
@@ -385,7 +435,7 @@
             if (currentUser && authContainer) {
                 authContainer.innerHTML = `
                     <a href="dashboard.html" class="btn btn-secondary" style="font-weight:700;">Dashboard</a>
-                    <button onclick="if(CoDriveFx.confirm('Are you sure you want to log out?')){CoDriveFx.showLoading(true);CoDrive.logout();}" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
+                    <button onclick="handleLogout(event)" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
                 `;
             }
         })();

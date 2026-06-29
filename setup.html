@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete your CoDrive profile — add your photo, academy affiliation, and vehicle info.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>CoDrive - Complete Profile</title>
     <link rel="stylesheet" href="styles.css">
     <style>
@@ -212,6 +220,17 @@
         input.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
+                const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+                if (!allowed.includes(file.type)) {
+                    CoDriveFx.showToast('Please select a valid image (JPEG, PNG, WebP, or GIF).', 'error');
+                    e.target.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    CoDriveFx.showToast('Image must be smaller than 5MB.', 'error');
+                    e.target.value = '';
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = function(event) {
                     avatarBase64 = event.target.result;
@@ -229,6 +248,10 @@
                 const address = document.getElementById('setup-address').value;
                 if (!phone || !address) {
                     CoDriveFx.showToast('Please fill out all contact details.', 'error');
+                    return;
+                }
+                if (!/^[\d\s\-\(\)\+\.]{7,20}$/.test(phone)) {
+                    CoDriveFx.showToast('Please enter a valid phone number.', 'error');
                     return;
                 }
             } else if (stepNum === 3) {

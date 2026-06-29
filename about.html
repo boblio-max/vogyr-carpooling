@@ -3,6 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn about CoDrive's mission to help local sports families coordinate trusted carpools for practice, matches, and training.">
+    <meta name="theme-color" content="#17309e">
+    <meta property="og:title" content="About CoDrive - Trusted Carpooling for Youth Sports">
+    <meta property="og:description" content="Built by parents, for parents. Connecting Eastside sports families through safe, coordinated carpools.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://codrive.app/about">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>CoDrive - About Us & Team Story</title>
     <link rel="stylesheet" href="styles.css">
     <style>
@@ -208,6 +220,9 @@
                 <a href="login.html" class="btn btn-secondary" id="login-nav-btn">Log In</a>
                 <a href="signup.html" class="btn btn-primary" id="signup-nav-btn">Sign Up</a>
             </div>
+            <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
         </nav>
     </header>
 
@@ -275,7 +290,7 @@
 
         <div class="team-grid">
             <div class="team-card animate-on-scroll" data-animate="fade-up" data-delay="100">
-                <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=150" alt="Shubh" class="team-photo">
+                <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=150" alt="Shubh" class="team-photo" loading="lazy">
                 <div class="team-name">Shubh</div>
                 <div class="team-role">Co-Founder & Product Design</div>
                 <p class="team-bio">
@@ -284,7 +299,7 @@
             </div>
 
             <div class="team-card animate-on-scroll" data-animate="fade-up" data-delay="200">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150" alt="Nikhil" class="team-photo">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150" alt="Nikhil" class="team-photo" loading="lazy">
                 <div class="team-name">Nikhil</div>
                 <div class="team-role">Co-Founder & Head of Tech</div>
                 <p class="team-bio">
@@ -338,6 +353,27 @@
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
+        async function handleLogout(e) {
+            e.preventDefault();
+            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                CoDriveFx.showLoading(true);
+                CoDrive.logout();
+            }
+        }
+
+        // Mobile hamburger menu
+        document.getElementById('hamburger-btn').addEventListener('click', () => {
+            document.querySelector('.navbar nav').classList.toggle('nav-open');
+            document.body.classList.toggle('nav-active');
+        });
+        document.querySelectorAll('.navbar nav a:not(.btn)').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelector('.navbar nav').classList.remove('nav-open');
+                document.body.classList.remove('nav-active');
+            });
+        });
+
         // Track Navbar Scrolled state
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
@@ -355,7 +391,7 @@
             if (currentUser && authContainer) {
                 authContainer.innerHTML = `
                     <a href="dashboard.html" class="btn btn-secondary" style="font-weight:700;">Dashboard</a>
-                    <button onclick="if(CoDriveFx.confirm('Are you sure you want to log out?')){CoDriveFx.showLoading(true);CoDrive.logout();}" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
+                    <button onclick="handleLogout(event)" class="btn btn-primary" style="background:#ef4444; border:none; box-shadow:none;">Log Out</button>
                 `;
             }
         })();
