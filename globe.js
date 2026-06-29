@@ -5,6 +5,13 @@ if (!container) throw new Error('Globe container not found');
 
 const loading = document.getElementById('globe-loading');
 
+function getSize() {
+  return {
+    w: container.clientWidth || container.parentElement?.clientWidth || window.innerWidth,
+    h: container.clientHeight || 500,
+  };
+}
+
 const EASTSIDE_WA = {
   woodinville: { lat: 47.7549, lng: -122.1633, label: 'Woodinville' },
   redmond: { lat: 47.6740, lng: -122.1215, label: 'Redmond' },
@@ -31,12 +38,13 @@ const routes = [
   { start: EASTSIDE_WA.redmond, end: EASTSIDE_WA.kirkland, color: '#ec4899' },
 ];
 
+const sz = getSize();
 const globe = Globe()
   .globeImageUrl('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
   .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
   .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
-  .width(container.clientWidth)
-  .height(container.clientHeight)
+  .width(sz.w)
+  .height(sz.h)
   .pointOfView({ lat: 47.7, lng: -122.2, altitude: 2.8 }, 0)
   .atmosphereColor('#3a86ff')
   .atmosphereAltitude(0.15)
@@ -45,8 +53,6 @@ const globe = Globe()
 globe.onGlobeReady(() => {
   if (loading) loading.style.display = 'none';
 });
-
-globe.pointOfView({ lat: 47.7, lng: -122.2, altitude: 2.8 });
 
 const labels = globe.labelsData(academies)
   .labelLat(d => d.lat)
@@ -88,7 +94,6 @@ function animatePulse() {
 }
 animatePulse();
 
-let globeRotation = globe.rotation;
 globe.controls().autoRotate = true;
 globe.controls().autoRotateSpeed = 0.6;
 
@@ -99,10 +104,12 @@ globe.onGlobeClick(({ lat, lng }) => {
   }, 3000);
 });
 
-window.addEventListener('resize', () => {
-  globe.width(container.clientWidth);
-  globe.height(container.clientHeight);
+const ro = new ResizeObserver(() => {
+  const s = getSize();
+  globe.width(s.w);
+  globe.height(s.h);
 });
+ro.observe(container);
 
 if (loading) {
   setTimeout(() => {
