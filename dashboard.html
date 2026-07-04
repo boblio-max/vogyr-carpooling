@@ -260,6 +260,43 @@
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+        window.handleLogout = async function() {
+            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                CoDriveFx.showLoading(true);
+                CoDrive.logout();
+            }
+        };
+        window.handleAccept = async function(id) {
+            const res = await CoDrive.acceptRequest(id);
+            if (res.success) {
+                CoDriveFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
+                setTimeout(() => { window.location.reload(); }, 1200);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        };
+        window.handleDecline = async function(id) {
+            const res = await CoDrive.declineRequest(id);
+            if (res.success) {
+                CoDriveFx.showToast('Match request declined.', 'info');
+                setTimeout(() => { window.location.reload(); }, 1200);
+            } else {
+                CoDriveFx.showToast(res.message, 'error');
+            }
+        };
+        window.markAllNotificationsRead = async function() {
+            await CoDrive.markNotificationsRead();
+            const b = document.getElementById('notif-badge');
+            if (b) b.style.display = 'none';
+            CoDriveFx.showToast('Notifications marked as read.', 'info');
+            setTimeout(() => { window.location.reload(); }, 1200);
+        };
+
         (async function init() {
             const currentUser = await CoDrive.getCurrentUser();
             if (!currentUser) {
@@ -461,49 +498,6 @@
                 });
             }
 
-            // Sidebar toggle for mobile
-            window.toggleSidebar = function() {
-                document.getElementById('sidebar').classList.toggle('open');
-                document.getElementById('sidebar-overlay').classList.toggle('active');
-            };
-
-            // Logout with confirmation
-            window.handleLogout = async function() {
-                const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
-                if (confirmed) {
-                    CoDriveFx.showLoading(true);
-                    CoDrive.logout();
-                }
-            };
-
-            // Actions
-            window.handleAccept = async function(id) {
-                const res = await CoDrive.acceptRequest(id);
-                if (res.success) {
-                    CoDriveFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
-                    setTimeout(() => { window.location.reload(); }, 1200);
-                } else {
-                    CoDriveFx.showToast(res.message, 'error');
-                }
-            };
-
-            window.handleDecline = async function(id) {
-                const res = await CoDrive.declineRequest(id);
-                if (res.success) {
-                    CoDriveFx.showToast('Match request declined.', 'info');
-                    setTimeout(() => { window.location.reload(); }, 1200);
-                } else {
-                    CoDriveFx.showToast(res.message, 'error');
-                }
-            };
-
-            window.markAllNotificationsRead = async function() {
-                await CoDrive.markNotificationsRead();
-                const b = document.getElementById('notif-badge');
-                if (b) b.style.display = 'none';
-                CoDriveFx.showToast('Notifications marked as read.', 'info');
-                setTimeout(() => { window.location.reload(); }, 1200);
-            };
         })();
     </script>
 </body>

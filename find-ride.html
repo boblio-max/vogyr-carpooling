@@ -271,6 +271,18 @@
         let currentUser = null;
         let allRidesCache = [];
 
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+        window.handleLogout = async function() {
+            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                CoDriveFx.showLoading(true);
+                CoDrive.logout();
+            }
+        };
+
         (async function init() {
             currentUser = await CoDrive.getCurrentUser();
             if (!currentUser) {
@@ -297,23 +309,8 @@
                 document.getElementById('search-date').value = search.date;
                 document.getElementById('search-time').value = search.time;
                 sessionStorage.removeItem('codrive_search_pending');
-                await executeSearch(search);
+                await executeSearch({ ...search, club: currentUser.club || 'Any' });
             }
-
-            // Sidebar toggle for mobile
-            window.toggleSidebar = function() {
-                document.getElementById('sidebar').classList.toggle('open');
-                document.getElementById('sidebar-overlay').classList.toggle('active');
-            };
-
-            // Logout with confirmation
-            window.handleLogout = async function() {
-                const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
-                if (confirmed) {
-                    CoDriveFx.showLoading(true);
-                    CoDrive.logout();
-                }
-            };
 
             // Form Submit
             document.getElementById('search-rides-form').addEventListener('submit', async function(e) {
