@@ -111,10 +111,28 @@ const ro = new ResizeObserver(() => {
 });
 ro.observe(container);
 
-if (loading) {
-  setTimeout(() => {
-    if (loading.style.display !== 'none') {
-      loading.style.display = 'none';
-    }
-  }, 5000);
+function hideLoading() {
+  if (loading && loading.style.display !== 'none') {
+    loading.style.display = 'none';
+  }
 }
+
+try {
+  const testCanvas = document.createElement('canvas');
+  const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+  if (!gl) {
+    if (loading) loading.textContent = '3D globe requires WebGL — try a modern browser.';
+    setTimeout(hideLoading, 2000);
+  }
+} catch (_) {}
+
+if (loading) {
+  setTimeout(hideLoading, 5000);
+}
+
+window.addEventListener('error', (e) => {
+  if (e.target && e.target.tagName === 'SCRIPT' && e.target.src && e.target.src.includes('unpkg')) {
+    console.warn('Globe/Three.js CDN load error — hiding loader');
+    hideLoading();
+  }
+}, { capture: true });
