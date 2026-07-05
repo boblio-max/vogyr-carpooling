@@ -50,7 +50,7 @@ const CoDrive = (function () {
             phone: '',
             address: '',
             club: '',
-            team: '',
+            // team: '', // uncomment after adding 'team' column to the 'users' table in Supabase
             vehicle: null,
             preferences: { maxDistance: 10, timeFlexibility: 15 }
         });

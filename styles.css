@@ -1126,10 +1126,11 @@ body.is-idle .hero-container {
     font-weight: 400;
     color: var(--text-muted);
     transition: transform 0.2s;
+    line-height: 1;
 }
 
 .faq-item[open] summary::after {
-    transform: rotate(45deg);
+    content: '−';
 }
 
 .faq-item p {
