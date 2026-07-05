@@ -231,10 +231,8 @@
         <div class="map-container">
             <h2 class="animate-on-scroll" data-animate="fade-up">Live Activity Routes</h2>
             <p class="animate-on-scroll" data-animate="fade-up" data-delay="100">Coordinate routes going to your academy facility near Woodinville, Bothell, and Redmond.</p>
-            <div id="globe-container">
-                <div id="globe-loading" style="position:absolute; inset:0; display:flex; justify-content:center; align-items:center; color:rgba(255,255,255,0.4); font-weight:600; font-size:14px; font-family:'Inter',sans-serif; z-index:1;">Loading globe...</div>
-            </div>
-            <div class="globe-legend">
+            <div id="map-canvas"></div>
+            <div class="map-legend">
                 <div><span class="legend-dot" style="background:#10b981;"></span> Academies</div>
                 <div><span class="legend-dot" style="background:#f59e0b;"></span> Your Area</div>
                 <div><span class="legend-line"></span> Active Routes</div>
@@ -242,54 +240,7 @@
         </div>
     </section>
 
-    <!-- Testimonials -->
-    <section class="testimonials-section">
-        <div class="section-header animate-on-scroll" data-animate="fade-up">
-            <h2>Trusted by Parents & Coaches</h2>
-            <p>See how communities are saving hours of driving time weekly.</p>
-        </div>
-
-        <div class="testimonials-grid">
-            <div class="testimonial-card animate-on-scroll" data-animate="fade-up" data-delay="100">
-                <p class="testimonial-text">
-                    "Between cricket practice and baseball sessions at Pacific Batting Lanes, I was driving 6 hours a week. CoDrive helped me find two other moms on the same squad. Now we rotate weeks. Life saver!"
-                </p>
-                <div class="testimonial-user">
-                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=80" alt="Sarah Jenkins" class="testimonial-avatar" loading="lazy">
-                    <div class="testimonial-info">
-                        <h4>Sarah Jenkins</h4>
-                        <p>Parent, Seattle Youth Cricket</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="testimonial-card animate-on-scroll" data-animate="fade-up" data-delay="200">
-                <p class="testimonial-text">
-                    "Our players are scattered across the Eastside. CoDrive makes sure everyone arrives on time for matches, and it builds amazing team camaraderie! Parents love it, and practice starts exactly on schedule."
-                </p>
-                <div class="testimonial-user">
-                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=80" alt="Coach David" class="testimonial-avatar" loading="lazy">
-                    <div class="testimonial-info">
-                        <h4>Coach David K.</h4>
-                        <p>Head Coach, PBL Gladiators</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="testimonial-card animate-on-scroll" data-animate="fade-up" data-delay="300">
-                <p class="testimonial-text">
-                    "Being 16, driving alone to games was stressful. Carpooling with younger kids from my academy makes it super fun, and my parents love knowing exactly when we arrive at the sports grounds."
-                </p>
-                <div class="testimonial-user">
-                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=80" alt="Ronit Agarwal" class="testimonial-avatar" loading="lazy">
-                    <div class="testimonial-info">
-                        <h4>Ronit Agarwal</h4>
-                        <p>Teen Driver (16), Academy Team</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    
 
     <!-- Partner academies carousel -->
     <section class="academy-carousel-section">
@@ -339,6 +290,64 @@
         </div>
     </section>
 
+    <!-- Community Stats -->
+    <section class="stats-section">
+        <div class="stats-grid-wide">
+            <div class="stat-card-big">
+                <span class="stat-number">1,250+</span>
+                <span class="stat-label">Active Parents & Coaches</span>
+            </div>
+            <div class="stat-card-big">
+                <span class="stat-number">48,500+</span>
+                <span class="stat-label">Miles Carpooled</span>
+            </div>
+            <div class="stat-card-big">
+                <span class="stat-number">15+</span>
+                <span class="stat-label">Partner Sports Facilities</span>
+            </div>
+            <div class="stat-card-big">
+                <span class="stat-number">6</span>
+                <span class="stat-label">Eastside Communities Connected</span>
+            </div>
+        </div>
+        <p class="stats-footnote">Riders, drivers, and coaches across Bothell, Woodinville, Redmond, Kirkland, and Seattle.</p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="section-header animate-on-scroll" data-animate="fade-up">
+            <h2>Common Questions</h2>
+            <p>How CoDrive works for Eastside sports families.</p>
+        </div>
+
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>Who can join CoDrive?</summary>
+                <p>Any parent, legal guardian, coach, or youth driver (15+ with a valid license) who is part of a local sports academy, school team, or club in the Eastside area. Your account is linked to your child's team or academy for verification.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Is it safe for my kid to ride with another parent?</summary>
+                <p>Every driver is verified through their academy affiliation. Teen driver accounts are linked directly to a parent account. You can see the driver's full profile, vehicle info, and mutual academy connections before accepting any ride.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How do I match with a driver or rider?</summary>
+                <p>Post your ride (or search for one) by entering your pickup area, destination facility, date, and time. Our system matches you with people heading to the same complex at the same time. You review the match, accept, and then coordinate directly.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Do I have to commit to a regular schedule?</summary>
+                <p>Not at all. Post one-off rides for a single practice or set up recurring carpools for the whole season. You're in control of your schedule.</p>
+            </details>
+            <details class="faq-item">
+                <summary>What areas does CoDrive cover?</summary>
+                <p>We primarily serve Bothell, Woodinville, Redmond, Kirkland, and surrounding Eastside communities — wherever your practices and games take you.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How do I communicate with my match?</summary>
+                <p>Once a ride request is accepted, you get a direct in-app chat thread. From there you can exchange pickup details or open a WhatsApp thread for real-time coordination.</p>
+            </details>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer>
         <div class="footer-content">
@@ -372,21 +381,13 @@
         </div>
     </footer>
 
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com/three@0.163.0/build/three.module.js",
-            "three/addons/": "https://unpkg.com/three@0.163.0/examples/jsm/",
-            "globe.gl": "https://unpkg.com/globe.gl@2.32.0/dist/globe.gl.mjs"
-        }
-    }
-    </script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js"></script>
     <script src="animations.js"></script>
-    <script type="module" src="globe.js"></script>
     <script>
         async function handleLogout(e) {
             e.preventDefault();
@@ -484,6 +485,58 @@
                 }, 1500);
             }
         });
+
+        // ---------- Leaflet Map ----------
+        function initMap() {
+            const el = document.getElementById('map-canvas');
+            if (!el) return;
+
+            const map = L.map('map-canvas', {
+                center: [47.75, -122.21],
+                zoom: 11,
+                zoomControl: true,
+                attributionControl: false,
+            });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19,
+            }).addTo(map);
+
+            const academies = [
+                { name: 'Pacific Batting Lanes', lat: 47.7549, lng: -122.1633 },
+                { name: 'Redmond Cow Corner', lat: 47.6720, lng: -122.1180 },
+                { name: 'MLC Academy', lat: 47.6680, lng: -122.1190 },
+                { name: 'Thunderbolts Cricket Academy', lat: 47.6900, lng: -122.1270 },
+                { name: 'North Creek Sports Field', lat: 47.7580, lng: -122.2060 },
+                { name: 'Woodinville Sports Field', lat: 47.7560, lng: -122.1500 },
+            ];
+
+            academies.forEach(a => {
+                L.circleMarker([a.lat, a.lng], {
+                    radius: 9, color: '#10b981', fillColor: '#10b981', fillOpacity: 0.8, weight: 2
+                }).addTo(map).bindPopup(`<b>${a.name}</b>`);
+            });
+
+            L.circleMarker([47.75, -122.21], {
+                radius: 18, color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.15, weight: 2
+            }).addTo(map).bindPopup('Your Area');
+
+            const routes = [
+                { coords: [[47.7601, -122.2085], [47.7549, -122.1633]], color: '#f59e0b' },
+                { coords: [[47.6740, -122.1215], [47.7549, -122.1633]], color: '#3b82f6' },
+                { coords: [[47.6815, -122.2087], [47.7549, -122.1633]], color: '#ef4444' },
+                { coords: [[47.6062, -122.3321], [47.7549, -122.1633]], color: '#8b5cf6' },
+            ];
+
+            routes.forEach(r => {
+                L.polyline(r.coords, { color: r.color, weight: 3, opacity: 0.5, dashArray: '8, 10' }).addTo(map);
+            });
+
+            setTimeout(() => map.invalidateSize(), 500);
+        }
+
+        if (document.readyState === 'complete') initMap();
+        else window.addEventListener('load', initMap);
     </script>
 </body>
 </html>
