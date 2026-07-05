@@ -26,7 +26,16 @@ const CoDrive = (function () {
     async function register(fullName, email, password, role) {
         let data, error;
         for (let attempt = 0; attempt < 3; attempt++) {
-            ({ data, error } = await supabaseClient.auth.signUp({ email, password }));
+            ({ data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                        role: role || 'parent'
+                    }
+                }
+            }));
             if (!error) break;
             const msg = (error.message || '').toLowerCase();
             const isRateLimit = msg.includes('rate limit') || msg.includes('rate_limit') || error.status === 429;
@@ -41,21 +50,8 @@ const CoDrive = (function () {
             return { success: false, message: 'Sign-up failed: no user returned.' };
         }
 
-        const { error: insertError } = await supabaseClient.from('users').insert({
-            id: data.user.id,
-            fullName: fullName,
-            email: email,
-            role: role || 'parent',
-            avatar: '',
-            phone: '',
-            address: '',
-            club: '',
-            // team: '', // uncomment after adding 'team' column to the 'users' table in Supabase
-            vehicle: null,
-            preferences: { maxDistance: 10, timeFlexibility: 15 }
-        });
-
-        if (insertError) return { success: false, message: insertError.message };
+        // Profile row is created automatically by a DB trigger on auth.users.
+        // No manual insert needed.
 
         return {
             success: true,
