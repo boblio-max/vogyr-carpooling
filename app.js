@@ -94,6 +94,12 @@ const CoDrive = (function () {
                 ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}`
                 : 'Private Car');
 
+        const { data: { user: authUser } } = await supabaseClient.auth.getUser();
+        console.log('current user:', authUser);
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        console.log('access token payload:', session ? JSON.parse(atob(session.access_token.split('.')[1])) : null);
+
         const { data, error } = await supabaseClient.from('rides').insert({
             driver_id: currentUser.id,
             driver_name: currentUser.fullName,
