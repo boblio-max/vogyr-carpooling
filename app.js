@@ -86,22 +86,23 @@ const CoDrive = (function () {
     }
 
     async function offerRide(rideData) {
-        const currentUser = await getCurrentUser();
-        if (!currentUser) return { success: false, message: 'Please log in to offer a ride.' };
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return { success: false, message: 'Please log in to offer a ride.' };
+
+        const { data: currentUser } = await supabaseClient
+            .from('users')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+        if (!currentUser) return { success: false, message: 'Profile not found. Please complete setup.' };
 
         const vehicleInfo = rideData.vehicleInfo ||
             (currentUser.vehicle
                 ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}`
                 : 'Private Car');
 
-        const { data: { user: authUser } } = await supabaseClient.auth.getUser();
-        console.log('current user:', authUser);
-
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        console.log('access token payload:', session ? JSON.parse(atob(session.access_token.split('.')[1])) : null);
-
         const { data, error } = await supabaseClient.from('rides').insert({
-            driver_id: currentUser.id,
+            driver_id: user.id,
             driver_name: currentUser.fullName,
             driver_avatar: currentUser.avatar || '',
             driver_phone: currentUser.phone || '',
