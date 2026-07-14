@@ -260,6 +260,13 @@
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
+        function formatDateUS(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+
         window.toggleSidebar = function() {
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebar-overlay').classList.toggle('active');
@@ -362,12 +369,12 @@
             const declined = totalDriverRequests.filter(r => r.status === 'declined').length;
             const completed = totalDriverRequests.filter(r => r.status === 'completed').length;
             const responded = accepted + declined + completed;
-            let safetyRating = 5.0;
+            let safetyRating = 'N/A';
             if (responded > 0) {
                 const rate = (accepted + completed) / responded;
-                safetyRating = Math.min(5.0, Math.round((1 + rate * 4) * 10) / 10);
+                safetyRating = Math.min(5.0, Math.round((1 + rate * 4) * 10) / 10).toFixed(1);
             }
-            document.getElementById('stat-safety').textContent = safetyRating.toFixed(1);
+            document.getElementById('stat-safety').textContent = safetyRating;
 
             // Update notification count
             const notifs = await CoDrive.getNotifications();
@@ -415,7 +422,7 @@
                                 </div>
                             </div>
                             <div class="ride-card-details">
-                                <span>Date: ${esc(item.date || '')}</span>
+                                <span>Date: ${formatDateUS(item.date || '')}</span>
                                 <span>Departs: ${esc(item.time || '')}</span>
                                 <a href="find-ride.html?rideId=${esc(item.id)}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
                             </div>
@@ -437,7 +444,7 @@
                                 <div class="ride-card-seats">${esc(item.status || 'pending')}</div>
                             </div>
                             <div class="ride-card-details">
-                                <span>Date: ${esc((item.rideDetails && item.rideDetails.date) || '')}</span>
+                                <span>Date: ${formatDateUS((item.rideDetails && item.rideDetails.date) || '')}</span>
                                 <span>Departs: ${esc((item.rideDetails && item.rideDetails.time) || '')}</span>
                                 <a href="matches.html" style="color:var(--accent); font-weight:800; text-decoration:none;">Review →</a>
                             </div>

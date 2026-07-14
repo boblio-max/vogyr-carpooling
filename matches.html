@@ -396,6 +396,13 @@
             await renderDrivingMatches();
         })();
 
+        function formatDateUS(dateStr) {
+            if (!dateStr || dateStr === 'N/A') return dateStr || 'N/A';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+
         // Tab switcher
         function switchTab(paneId, btnEl) {
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -467,7 +474,7 @@
                         " ${esc(req.message || 'No message left.')} "
                     </div>
                     <div class="ride-card-details" style="margin-top:14px;">
-                        <span>Date: ${esc(req.rideDetails.date)}</span>
+                        <span>Date: ${formatDateUS(req.rideDetails.date)}</span>
                         <span>Departs: ${esc(req.rideDetails.time)}</span>
                     </div>
                     ${contactBtn}
@@ -562,7 +569,7 @@
                         " ${esc(match.message || 'No message left.')} "
                     </div>
                     <div class="ride-card-details" style="margin-top:14px;">
-                        <span>Date: ${esc(match.rideDetails.date || 'N/A')}</span>
+                        <span>Date: ${formatDateUS(match.rideDetails.date || 'N/A')}</span>
                         <span>Departs: ${esc(match.rideDetails.time || 'N/A')}</span>
                     </div>
                     ${actionBtn}

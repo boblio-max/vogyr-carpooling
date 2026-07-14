@@ -368,11 +368,18 @@
             });
         })();
 
+        function formatDateUS(dateStr) {
+            if (!dateStr) return 'MM/DD/YYYY';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+
         function updatePreviewCard() {
             const start = document.getElementById('offer-start').value || 'Starting Neighborhood';
             const dest = document.getElementById('offer-dest').value || 'Destination Sports Complex';
             const club = document.getElementById('offer-club').value || (currentUser && currentUser.club) || 'Academy Affiliated';
-            const date = document.getElementById('offer-date').value || 'YYYY-MM-DD';
+            const date = formatDateUS(document.getElementById('offer-date').value);
             const time = document.getElementById('offer-time').value || '00:00';
             const seats = document.getElementById('offer-seats').value || '3';
             const vehicle = document.getElementById('offer-vehicle').value || 'Tesla Model Y';

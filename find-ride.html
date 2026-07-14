@@ -394,7 +394,7 @@
                         🚙 <strong>Vehicle:</strong> ${esc(ride.vehicle_info || '')}
                     </div>
                     <div class="ride-card-details">
-                        <span>Date: ${esc(ride.date || '')}</span>
+                        <span>Date: ${formatDateUS(ride.date || '')}</span>
                         <span>Departs: ${esc(ride.time || '')}</span>
                         <button class="request-match-btn" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
                     </div>
@@ -408,6 +408,13 @@
                     openRequestModal(card.dataset.rideId, card.dataset.defaultPickup);
                 });
             });
+        }
+
+        function formatDateUS(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
         }
 
         function openRequestModal(rideId, defaultPickup) {

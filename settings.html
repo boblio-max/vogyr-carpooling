@@ -148,7 +148,7 @@
                 </button>
                 <div class="dashboard-title">
                     <h1>Account Settings</h1>
-                    <p>Manage your profile, academy affiliation, and vehicle info</p>
+                    <p>Manage your profile and vehicle info</p>
                 </div>
             </div>
         </header>
@@ -190,34 +190,16 @@
                             </div>
                         </div>
 
-                        <!-- Academy Club -->
+                        <!-- Team Affiliation -->
                         <div class="settings-card">
                             <h3>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
-                                Academy Club & Team Affiliation
+                                Squad Information
                             </h3>
-                            
-                            <div class="form-group">
-                                <label for="set-club">Academy Club</label>
-                                <select id="set-club" onchange="toggleCustomClub()" required>
-                                    <option value="Pacific Batting Lanes"> Pacific Batting Lanes</option>
-                                    <option value="Redmond Cow Corner"> Redmond Cow Corner</option>
-                                    <option value="MLC Academy">MLC Academy</option>
-                                    <option value="North Creek Sports Field 1"> North Creek Sports Field 1</option>
-                                    <option value="North Creek Sports Field 2"> North Creek Sports Field 2</option>
-                                    <option value="Woodinville Sports Field"> Woodinville Sports Field</option>
-                                    <option value="other"> Other Club/Academy (Type below...)</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group" id="set-club-custom-group" style="display: none;">
-                                <label>Specify Academy Name</label>
-                                <input type="text" id="set-club-custom" placeholder="e.g., Thunderbolts Cricket Academy">
-                            </div>
 
                             <div class="form-group">
                                 <label>Squad Team Name</label>
-                                <input type="text" id="set-team" required>
+                                <input type="text" id="set-team" placeholder="e.g., U15 Thunderbolts">
                             </div>
                         </div>
 
@@ -289,9 +271,6 @@
                         <h4 style="font-size:18px; font-weight:800; color:var(--text-dark); margin-top:16px;" id="summary-name">Loading...</h4>
                         <p style="font-size:13px; color:var(--text-muted); margin-bottom:24px; text-transform:capitalize;" id="summary-role">Parent</p>
                         
-                        <div style="background:#f1f5f9; padding:12px; border-radius:12px; font-size:12px; font-weight:600; color:#475569; margin-bottom:8px;" id="summary-club">
-                            Pacific Batting Lanes
-                        </div>
                         <div style="background:#f1f5f9; padding:12px; border-radius:12px; font-size:12px; font-weight:600; color:#475569;" id="summary-team">
                             U15 Thunderbolts
                         </div>
@@ -311,19 +290,6 @@
     <script>
         let currentUser = null;
         let avatarBase64 = '';
-
-        const clubInput = document.getElementById('set-club');
-        const customGroup = document.getElementById('set-club-custom-group');
-        const customInput = document.getElementById('set-club-custom');
-
-        const knownClubs = [
-            "Pacific Batting Lanes",
-            "Redmond Cow Corner",
-            "MLC Academy",
-            "North Creek Sports Field 1",
-            "North Creek Sports Field 2",
-            "Woodinville Sports Field",
-        ];
 
         window.toggleSidebar = function() {
             document.getElementById('sidebar').classList.toggle('open');
@@ -357,7 +323,6 @@
             document.getElementById('set-avatar-preview').alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('summary-name').textContent = currentUser.fullName;
             document.getElementById('summary-role').textContent = currentUser.role;
-            document.getElementById('summary-club').textContent = currentUser.club || 'No Club Affiliation';
             document.getElementById('summary-team').textContent = currentUser.team || 'No Squad';
 
             // Prepopulate Settings inputs
@@ -366,18 +331,6 @@
             document.getElementById('set-phone').value = currentUser.phone || '';
             document.getElementById('set-address').value = currentUser.address || '';
             document.getElementById('set-team').value = currentUser.team || '';
-
-            // Prefill Club dropdown
-            if (currentUser.club) {
-                if (knownClubs.includes(currentUser.club)) {
-                    clubInput.value = currentUser.club;
-                } else {
-                    clubInput.value = "other";
-                    customGroup.style.display = 'block';
-                    customInput.value = currentUser.club;
-                    customInput.required = true;
-                }
-            }
 
             // Prefill Vehicle
             if (currentUser.vehicle) {
@@ -423,11 +376,6 @@
             document.getElementById('settings-details-form').addEventListener('submit', async function(e) {
                 e.preventDefault();
 
-                let club = clubInput.value;
-                if (club === "other") {
-                    club = customInput.value;
-                }
-
                 const fullName = document.getElementById('set-name').value;
                 const phone = document.getElementById('set-phone').value;
                 if (!/^[\d\s\-\(\)\+\.]{7,20}$/.test(phone)) {
@@ -456,8 +404,7 @@
                     fullName,
                     phone,
                     address,
-                    club,
-                    // team, // uncomment after adding 'team' column to the 'users' table in Supabase
+                    team,
                     avatar: avatarBase64,
                     role,
                     vehicle,
@@ -478,15 +425,6 @@
             });
         })();
 
-        function toggleCustomClub() {
-            if (clubInput.value === "other") {
-                customGroup.style.display = 'block';
-                customInput.required = true;
-            } else {
-                customGroup.style.display = 'none';
-                customInput.required = false;
-            }
-        }
     </script>
 </body>
 </html>
