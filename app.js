@@ -15,12 +15,72 @@ const CoDrive = (function () {
     async function getCurrentUser() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return null;
-        const { data } = await supabaseClient
+
+        const { data: session } = await supabaseClient.auth.getSession();
+        const isGoogleUser = user.app_metadata && user.app_metadata.provider === 'google';
+
+        const { data, error } = await supabaseClient
             .from('users')
             .select('*')
             .eq('id', user.id)
             .single();
-        return data || null;
+
+        if (error || !data) {
+            if (!isGoogleUser) return null;
+            const profile = await upsertGoogleUser(user);
+            return profile;
+        }
+
+        return data;
+    }
+
+    async function upsertGoogleUser(user) {
+        const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+        const avatar = user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
+
+        const { data, error } = await supabaseClient
+            .from('users')
+            .upsert({
+                id: user.id,
+                email: user.email,
+                fullName: fullName,
+                avatar: avatar,
+                phone: '',
+                address: '',
+                club: '',
+                role: 'parent',
+                vehicle: null,
+                preferences: { maxDistance: 10, timeFlexibility: 15 }
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error('[CoDrive] upsertGoogleUser failed:', error);
+            return null;
+        }
+        return data;
+    }
+
+    async function signInWithGoogle() {
+        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: window.location.origin + '/setup.html'
+            }
+        });
+        if (error) return { success: false, message: error.message };
+        return { success: true, url: data.url };
+    }
+
+    async function handleGoogleCallback() {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        if (error || !session) return null;
+
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return null;
+
+        return await upsertGoogleUser(user);
     }
 
     async function register(fullName, email, password, role) {
@@ -464,6 +524,8 @@ const CoDrive = (function () {
     return {
         DEFAULT_AVATAR,
         getCurrentUser,
+        signInWithGoogle,
+        handleGoogleCallback,
         register,
         login,
         logout,

@@ -195,6 +195,21 @@
 
         // Security check
         (async function init() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            // Handle Google OAuth callback (Supabase sets the session in the URL hash)
+            if (window.location.hash && window.location.hash.includes('access_token')) {
+                CoDriveFx.showLoading(true);
+                const user = await CoDrive.handleGoogleCallback();
+                CoDriveFx.showLoading(false);
+                if (user) {
+                    currentUser = user;
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    CoDriveFx.showToast('Signed in with Google! Complete your profile below.', 'success');
+                    return;
+                }
+            }
+
             currentUser = await CoDrive.getCurrentUser();
             if (!currentUser) {
                 CoDriveFx.showToast('Please register or sign in to complete your profile!', 'error');

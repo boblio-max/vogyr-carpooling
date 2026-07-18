@@ -123,8 +123,13 @@
             });
         });
 
-        document.getElementById('google-auth-btn').addEventListener('click', () => {
-            CoDriveFx.showToast('Google Sign-In integration is coming soon in the production release!', 'info');
+        document.getElementById('google-auth-btn').addEventListener('click', async () => {
+            const res = await CoDrive.signInWithGoogle();
+            if (res.success && res.url) {
+                window.location.href = res.url;
+            } else {
+                CoDriveFx.showToast(res.message || 'Google sign-in failed. Please try again.', 'error');
+            }
         });
         document.getElementById('phone-auth-btn').addEventListener('click', () => {
             CoDriveFx.showToast('Phone number SMS validation is coming soon in the next release!', 'info');
