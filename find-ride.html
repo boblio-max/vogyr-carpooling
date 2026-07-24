@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - Find a Ride</title>
+    <title>Vogyr - Find a Ride</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
     <style>
@@ -84,8 +84,8 @@
 
     <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
-            <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
-            <span>CoDrive</span>
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
         </a>
 
         <ul class="sidebar-menu">
@@ -284,15 +284,15 @@
             document.getElementById('sidebar-overlay').classList.toggle('active');
         };
         window.handleLogout = async function() {
-            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
             if (confirmed) {
-                CoDriveFx.showLoading(true);
-                CoDrive.logout();
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
             }
         };
 
         (async function init() {
-            currentUser = await CoDrive.getCurrentUser();
+            currentUser = await Vogyr.getCurrentUser();
             if (!currentUser) {
                 window.location.href = 'welcome.html';
                 return;
@@ -300,23 +300,23 @@
 
             // Render user menu
             const sidebarAvatar = document.getElementById('sidebar-avatar');
-            sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+            sidebarAvatar.src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
             sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
             // Cache rides for modal use
-            allRidesCache = await CoDrive.getAllRides();
+            allRidesCache = await Vogyr.getAllRides();
 
             // Auto-retrieve pending landing page searches
-            const pendingSearch = sessionStorage.getItem('codrive_search_pending');
+            const pendingSearch = sessionStorage.getItem('vogyr_search_pending');
             if (pendingSearch) {
                 const search = JSON.parse(pendingSearch);
                 document.getElementById('search-dest').value = search.destination;
                 document.getElementById('search-pickup').value = search.pickup;
                 document.getElementById('search-date').value = search.date;
                 document.getElementById('search-time').value = search.time;
-                sessionStorage.removeItem('codrive_search_pending');
+                sessionStorage.removeItem('vogyr_search_pending');
                 await executeSearch({ ...search, club: currentUser.club || 'Any' });
             }
 
@@ -341,22 +341,22 @@
                 const pickup = document.getElementById('modal-pickup').value;
                 const message = document.getElementById('modal-message').value;
 
-                const res = await CoDrive.requestRide(id, pickup, message);
+                const res = await Vogyr.requestRide(id, pickup, message);
 
                 if (res.success) {
-                    CoDriveFx.showToast('Ride request sent to driver! You will be notified once accepted.', 'success');
+                    VogyrFx.showToast('Ride request sent to driver! You will be notified once accepted.', 'success');
                     closeRequestModal();
                     setTimeout(() => { window.location.href = 'matches.html'; }, 1000);
                 } else {
-                    CoDriveFx.showToast(res.message, 'error');
+                    VogyrFx.showToast(res.message, 'error');
                 }
             });
         })();
 
         async function executeSearch(params) {
-            const results = await CoDrive.findRides(params);
+            const results = await Vogyr.findRides(params);
             const container = document.getElementById('search-results-container');
-            const esc = (s) => CoDrive.escapeHtml(s);
+            const esc = (s) => Vogyr.escapeHtml(s);
 
             if (results.length === 0) {
                 container.innerHTML = `

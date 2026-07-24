@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Welcome to CoDrive — trusted carpooling for youth sports families.">
+    <meta name="description" content="Welcome to Vogyr — trusted carpooling for youth sports families.">
     <meta name="theme-color" content="#17309e">
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - Welcome</title>
+    <title>Vogyr - Welcome</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         /* Specific styles for the overlay splash screen */
@@ -51,9 +51,9 @@
     <div class="auth-container" id="main-content" style="opacity: 0; transition: opacity 0.5s ease; min-height: 100vh;">
         <div class="auth-card">
             <div class="logo-wrapper">
-                <img src="logo.png" alt="CoDrive Logo" style="width:72px; height:72px; object-fit:contain;">
+                <img src="logo.png" alt="Vogyr Logo" style="width:72px; height:72px; object-fit:contain;">
             </div>
-            <h1 class="auth-logo">CoDrive</h1>
+            <h1 class="auth-logo">Vogyr</h1>
             <p class="auth-subtitle">Share the Ride. Never Miss Practice.</p>
             
             <a href="signup.html" class="btn btn-primary">Sign Up</a>
@@ -70,7 +70,7 @@
     <script>
         // Check if user already logged in - if so, skip splash and go straight to dashboard!
         (async () => {
-            const currentUser = await CoDrive.getCurrentUser();
+            const currentUser = await Vogyr.getCurrentUser();
             if (currentUser) {
                 window.location.href = 'dashboard.html';
                 return;

@@ -1362,24 +1362,24 @@ footer {
 }
 
 /* Mobile-friendly toasts */
-#codrive-toast-container {
+#vogyr-toast-container {
     right: 16px;
     bottom: 16px;
     left: 16px;
 }
 
-.codrive-toast {
+.vogyr-toast {
     min-width: 0 !important;
     max-width: 100% !important;
 }
 
 @media (min-width: 480px) {
-    #codrive-toast-container {
+    #vogyr-toast-container {
         right: 30px;
         bottom: 30px;
         left: auto;
     }
-    .codrive-toast {
+    .vogyr-toast {
         min-width: 280px !important;
         max-width: 420px !important;
     }

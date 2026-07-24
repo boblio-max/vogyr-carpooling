@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sign up for CoDrive and join your sports academy carpool network.">
+    <meta name="description" content="Sign up for Vogyr and join your sports academy carpool network.">
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="#17309e">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - Sign Up</title>
+    <title>Vogyr - Sign Up</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,7 +26,7 @@
 
         <div class="auth-card" style="max-width: 480px; padding: 36px 40px;">
             <h2 class="auth-logo" style="font-size: 30px;">Create Account</h2>
-            <p class="auth-subtitle">Join the CoDrive community today</p>
+            <p class="auth-subtitle">Join the Vogyr community today</p>
             
             <form id="signup-form" style="width: 100%;">
                 <div class="form-group">
@@ -95,7 +95,7 @@
             const confirmPass = document.getElementById('signup-confirm').value;
 
             if (pass.length < 8) {
-                CoDriveFx.showToast('Password must be at least 8 characters.', 'error');
+                VogyrFx.showToast('Password must be at least 8 characters.', 'error');
                 return;
             }
 
@@ -105,42 +105,42 @@
             if (/\d/.test(pass)) strength++;
             if (/[^a-zA-Z0-9]/.test(pass)) strength++;
             if (strength < 3) {
-                CoDriveFx.showToast('Password must include at least 3 of: lowercase, uppercase, number, special character.', 'error');
+                VogyrFx.showToast('Password must include at least 3 of: lowercase, uppercase, number, special character.', 'error');
                 return;
             }
 
             if (pass !== confirmPass) {
-                CoDriveFx.showToast('Passwords do not match.', 'error');
+                VogyrFx.showToast('Passwords do not match.', 'error');
                 return;
             }
 
             btn.classList.add('is-loading');
-            const res = await CoDrive.register(name, email, pass, role);
+            const res = await Vogyr.register(name, email, pass, role);
             btn.classList.remove('is-loading');
 
             if (res.success) {
                 if (res.requiresEmailConfirmation) {
-                    CoDriveFx.showToast('Account created! Check your email to confirm, then log in.', 'success', 5000);
+                    VogyrFx.showToast('Account created! Check your email to confirm, then log in.', 'success', 5000);
                     setTimeout(() => {
                         window.location.href = 'login.html';
                     }, 1500);
                 } else {
-                    CoDriveFx.showToast('Account created successfully!', 'success');
+                    VogyrFx.showToast('Account created successfully!', 'success');
                     setTimeout(() => {
                         window.location.href = 'setup.html';
                     }, 1000);
                 }
             } else {
-                CoDriveFx.showToast(res.message, 'error');
+                VogyrFx.showToast(res.message, 'error');
             }
         });
 
         document.getElementById('google-auth-btn').addEventListener('click', async () => {
-            const res = await CoDrive.signInWithGoogle();
+            const res = await Vogyr.signInWithGoogle();
             if (res.success && res.url) {
                 window.location.href = res.url;
             } else {
-                CoDriveFx.showToast(res.message || 'Google sign-in failed. Please try again.', 'error');
+                VogyrFx.showToast(res.message || 'Google sign-in failed. Please try again.', 'error');
             }
         });
     </script>

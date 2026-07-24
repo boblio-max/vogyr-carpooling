@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Your CoDrive member dashboard — manage rides, matches, and activity.">
+    <meta name="description" content="Your Vogyr member dashboard — manage rides, matches, and activity.">
     <meta name="theme-color" content="#17309e">
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - Member Dashboard</title>
+    <title>Vogyr - Member Dashboard</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
 </head>
@@ -21,8 +21,8 @@
 
     <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
-            <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
-            <span>CoDrive</span>
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
         </a>
 
         <ul class="sidebar-menu">
@@ -280,50 +280,50 @@
             document.getElementById('sidebar-overlay').classList.toggle('active');
         };
         window.handleLogout = async function() {
-            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
             if (confirmed) {
-                CoDriveFx.showLoading(true);
-                CoDrive.logout();
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
             }
         };
         window.handleAccept = async function(id) {
-            const res = await CoDrive.acceptRequest(id);
+            const res = await Vogyr.acceptRequest(id);
             if (res.success) {
-                CoDriveFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
+                VogyrFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
                 setTimeout(() => { window.location.reload(); }, 1200);
             } else {
-                CoDriveFx.showToast(res.message, 'error');
+                VogyrFx.showToast(res.message, 'error');
             }
         };
         window.handleDecline = async function(id) {
-            const res = await CoDrive.declineRequest(id);
+            const res = await Vogyr.declineRequest(id);
             if (res.success) {
-                CoDriveFx.showToast('Match request declined.', 'info');
+                VogyrFx.showToast('Match request declined.', 'info');
                 setTimeout(() => { window.location.reload(); }, 1200);
             } else {
-                CoDriveFx.showToast(res.message, 'error');
+                VogyrFx.showToast(res.message, 'error');
             }
         };
         window.markAllNotificationsRead = async function() {
-            await CoDrive.markNotificationsRead();
+            await Vogyr.markNotificationsRead();
             const b = document.getElementById('notif-badge');
             if (b) b.style.display = 'none';
-            CoDriveFx.showToast('Notifications marked as read.', 'info');
+            VogyrFx.showToast('Notifications marked as read.', 'info');
             setTimeout(() => { window.location.reload(); }, 1200);
         };
 
         (async function init() {
-            const currentUser = await CoDrive.getCurrentUser();
+            const currentUser = await Vogyr.getCurrentUser();
             if (!currentUser) {
                 window.location.href = 'welcome.html';
                 return;
             }
 
-            const esc = (s) => CoDrive.escapeHtml(s);
+            const esc = (s) => Vogyr.escapeHtml(s);
 
             // Render User Navigation Info
             const sidebarAvatar = document.getElementById('sidebar-avatar');
-            sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+            sidebarAvatar.src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
             sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
@@ -347,9 +347,9 @@
             document.getElementById('welcome-message').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
 
             // Render Stats
-            const rides = await CoDrive.getMyOffers();
-            const reqs = await CoDrive.getMyRequests();
-            const incoming = await CoDrive.getIncomingRequests();
+            const rides = await Vogyr.getMyOffers();
+            const reqs = await Vogyr.getMyRequests();
+            const incoming = await Vogyr.getIncomingRequests();
 
             // Render dynamic welcome subtitle
             const subtitleEl = document.getElementById('welcome-subtitle');
@@ -365,7 +365,7 @@
             document.getElementById('stat-trips').textContent = rides.length;
             const acceptedAsRider = reqs.filter(r => r.status === 'accepted').length;
             const myOfferIds = new Set(rides.map(r => r.id));
-            const allRequestsForStats = await CoDrive.getAllRequests();
+            const allRequestsForStats = await Vogyr.getAllRequests();
             const acceptedAsDriver = allRequestsForStats.filter(r =>
                 r.status === 'accepted' && myOfferIds.has(r.ride_id)
             ).length;
@@ -385,7 +385,7 @@
             document.getElementById('stat-safety').textContent = safetyRating;
 
             // Update notification count
-            const notifs = await CoDrive.getNotifications();
+            const notifs = await Vogyr.getNotifications();
             const unreadCount = notifs.filter(n => !n.read).length;
             const badge = document.getElementById('notif-badge');
             if (unreadCount > 0) {
@@ -395,7 +395,7 @@
             }
 
             // Render Smart Recommendations
-            const recs = await CoDrive.findSmartMatches();
+            const recs = await Vogyr.findSmartMatches();
             const recsContainer = document.getElementById('recommendations-container');
 
             const isRiderView = currentUser.role === 'rider' || currentUser.role === 'parent';
@@ -407,7 +407,7 @@
                     card.className = 'ride-card';
                     if (isRiderView) {
                         // Rides recommendation
-                        const avatar = item.driver_avatar || item.driverAvatar || CoDrive.DEFAULT_AVATAR;
+                        const avatar = item.driver_avatar || item.driverAvatar || Vogyr.DEFAULT_AVATAR;
                         card.innerHTML = `
                             <div class="ride-card-header">
                                 <div class="ride-card-driver">
@@ -438,7 +438,7 @@
                     } else {
                         // Driver/Coach view: requests for their rides
                         const riderName = item.rider_name || item.riderName || 'Passenger';
-                        const riderAvatar = item.rider_avatar || item.riderAvatar || CoDrive.DEFAULT_AVATAR;
+                        const riderAvatar = item.rider_avatar || item.riderAvatar || Vogyr.DEFAULT_AVATAR;
                         const dest = (item.rideDetails && item.rideDetails.destination) || '';
                         card.innerHTML = `
                             <div class="ride-card-header">
@@ -469,7 +469,7 @@
                 incoming.forEach(req => {
                     const card = document.createElement('div');
                     card.className = 'request-item';
-                    const riderAvatar = req.rider_avatar || CoDrive.DEFAULT_AVATAR;
+                    const riderAvatar = req.rider_avatar || Vogyr.DEFAULT_AVATAR;
                     const dest = (req.rideDetails && req.rideDetails.destination) || '';
                     card.innerHTML = `
                         <div class="request-user-info">

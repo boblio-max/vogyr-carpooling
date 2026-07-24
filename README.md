@@ -1,6 +1,6 @@
-# CoDrive — Trusted Carpooling for Youth Sports
+# Vogyr — Trusted Carpooling for Youth Sports
 
-CoDrive helps local sports groups, academies, and families safely coordinate trusted carpools for practice, matches, and all youth activities. Built by parents, for parents.
+Vogyr helps local sports groups, academies, and families safely coordinate trusted carpools for practice, matches, and all youth activities. Built by parents, for parents.
 
 ## Features
 
@@ -23,7 +23,7 @@ CoDrive helps local sports groups, academies, and families safely coordinate tru
 ## File Structure
 
 ```
-CoDrive/
+Vogyr/
 ├── index.html          Landing page with hero, forms, carousel, footer
 ├── welcome.html        Splash screen for unauthenticated users
 ├── login.html          Log‑in form with email/password + Google/SMS placeholders

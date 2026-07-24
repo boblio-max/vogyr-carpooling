@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://codrive.app/</loc>
+    <loc>https://vogyr.com/</loc>
     <priority>1.0</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://codrive.app/about.html</loc>
+    <loc>https://vogyr.com/about.html</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
-    <loc>https://codrive.app/welcome.html</loc>
+    <loc>https://vogyr.com/welcome.html</loc>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://codrive.app/login.html</loc>
+    <loc>https://vogyr.com/login.html</loc>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://codrive.app/signup.html</loc>
+    <loc>https://vogyr.com/signup.html</loc>
     <priority>0.6</priority>
   </url>
 </urlset>

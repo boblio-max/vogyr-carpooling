@@ -1,4 +1,4 @@
-const CoDrive = (function () {
+const Vogyr = (function () {
 
     const DEFAULT_AVATAR = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjUwIiBmaWxsPSIjZTRlNGU3Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI0MCIgcj0iMTYiIGZpbGw9IiNhMWExYWEiLz48cGF0aCBkPSJNMjIgODJjMC0xNiAxMi41LTI4IDI4LTI4czI4IDEyIDI4IDI4IiBmaWxsPSIjYTExYWFhIi8+PC9zdmc+';
 
@@ -56,7 +56,7 @@ const CoDrive = (function () {
             .single();
 
         if (error) {
-            console.error('[CoDrive] upsertGoogleUser failed:', error);
+            console.error('[Vogyr] upsertGoogleUser failed:', error);
             return null;
         }
         return data;
@@ -391,7 +391,7 @@ const CoDrive = (function () {
             .eq('request_id', requestId)
             .order('created_at', { ascending: true });
         if (error) {
-            console.error('[CoDrive] getMessages failed:', error);
+            console.error('[Vogyr] getMessages failed:', error);
             return [];
         }
         return data || [];
@@ -552,4 +552,4 @@ const CoDrive = (function () {
     };
 })();
 
-window.CoDrive = CoDrive;
+window.Vogyr = Vogyr;

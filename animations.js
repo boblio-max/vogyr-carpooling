@@ -1,4 +1,4 @@
-const CoDriveFx = (function() {
+const VogyrFx = (function() {
     function init() {
         initScrollAnimations();
         init3DTilt();
@@ -268,10 +268,10 @@ const CoDriveFx = (function() {
     }
 
     function showToast(message, type = 'success', duration = 3500) {
-        let toastContainer = document.getElementById('codrive-toast-container');
+        let toastContainer = document.getElementById('vogyr-toast-container');
         if (!toastContainer) {
             toastContainer = document.createElement('div');
-            toastContainer.id = 'codrive-toast-container';
+            toastContainer.id = 'vogyr-toast-container';
             toastContainer.style.cssText = `
                 position: fixed;
                 bottom: 30px;
@@ -286,7 +286,7 @@ const CoDriveFx = (function() {
         }
 
         const toast = document.createElement('div');
-        toast.className = `codrive-toast toast-${type}`;
+        toast.className = `vogyr-toast toast-${type}`;
 
         const colors = {
             success: { bg: 'rgba(16, 185, 129, 0.95)', border: '#059669', icon: '✓' },
@@ -347,10 +347,10 @@ const CoDriveFx = (function() {
     }
 
     function showLoading(show = true) {
-        let overlay = document.getElementById('codrive-loading-overlay');
+        let overlay = document.getElementById('vogyr-loading-overlay');
         if (!overlay) {
             overlay = document.createElement('div');
-            overlay.id = 'codrive-loading-overlay';
+            overlay.id = 'vogyr-loading-overlay';
             overlay.className = 'loading-overlay';
             overlay.innerHTML = '<div class="loading-spinner"></div>';
             document.body.appendChild(overlay);
@@ -437,7 +437,7 @@ const CoDriveFx = (function() {
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
-    CoDriveFx.init();
+    VogyrFx.init();
 });
 
-window.CoDriveFx = CoDriveFx;
+window.VogyrFx = VogyrFx;

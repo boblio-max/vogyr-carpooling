@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - My Matches</title>
+    <title>Vogyr - My Matches</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
     <style>
@@ -197,8 +197,8 @@
 
     <aside class="sidebar" id="sidebar">
         <a href="index.html" class="sidebar-logo">
-            <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
-            <span>CoDrive</span>
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
         </a>
 
         <ul class="sidebar-menu">
@@ -374,15 +374,15 @@
 
         // Logout with confirmation
         window.handleLogout = async function() {
-            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
             if (confirmed) {
-                CoDriveFx.showLoading(true);
-                CoDrive.logout();
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
             }
         };
 
         (async function init() {
-            currentUser = await CoDrive.getCurrentUser();
+            currentUser = await Vogyr.getCurrentUser();
             if (!currentUser) {
                 window.location.href = 'welcome.html';
                 return;
@@ -391,14 +391,14 @@
 
             // Render user menu
             const sidebarAvatar = document.getElementById('sidebar-avatar');
-            sidebarAvatar.src = currentUser.avatar || CoDrive.DEFAULT_AVATAR;
+            sidebarAvatar.src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
             sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
             // Cache data for chat modal use
-            allRidesCache = await CoDrive.getAllRides();
-            allRequestsCache = await CoDrive.getAllRequests();
+            allRidesCache = await Vogyr.getAllRides();
+            allRequestsCache = await Vogyr.getAllRequests();
 
             await renderRidingMatches();
             await renderDrivingMatches();
@@ -421,9 +421,9 @@
 
         // Render Riding matches
         async function renderRidingMatches() {
-            const requests = await CoDrive.getMyRequests();
+            const requests = await Vogyr.getMyRequests();
             const grid = document.getElementById('riding-matches-grid');
-            const esc = (s) => CoDrive.escapeHtml(s);
+            const esc = (s) => Vogyr.escapeHtml(s);
 
             if (!requests || requests.length === 0) {
                 grid.innerHTML = `
@@ -451,7 +451,7 @@
                     `;
                 }
 
-                const driverAvatar = req.rideDetails.driverAvatar || CoDrive.DEFAULT_AVATAR;
+                const driverAvatar = req.rideDetails.driverAvatar || Vogyr.DEFAULT_AVATAR;
                 const statusClass = ['pending', 'accepted', 'declined'].includes(req.status) ? req.status : 'pending';
 
                 card.innerHTML = `
@@ -500,10 +500,10 @@
         // Render Passenger matches
         async function renderDrivingMatches() {
             const grid = document.getElementById('driving-matches-grid');
-            const esc = (s) => CoDrive.escapeHtml(s);
+            const esc = (s) => Vogyr.escapeHtml(s);
 
-            const rides = await CoDrive.getMyOffers();
-            const allRequests = await CoDrive.getAllRequests();
+            const rides = await Vogyr.getMyOffers();
+            const allRequests = await Vogyr.getAllRequests();
 
             const drivingMatches = [];
             rides.forEach(ride => {
@@ -537,7 +537,7 @@
 
                 const statusClass = ['pending', 'accepted', 'declined'].includes(match.status) ? match.status : 'pending';
                 const riderName = match.rider_name || 'Passenger';
-                const riderAvatar = match.rider_avatar || CoDrive.DEFAULT_AVATAR;
+                const riderAvatar = match.rider_avatar || Vogyr.DEFAULT_AVATAR;
 
                 let actionBtn = '';
                 if (match.status === 'pending') {
@@ -600,22 +600,22 @@
 
         // Action Handlers
         async function handleAccept(id) {
-            const res = await CoDrive.acceptRequest(id);
+            const res = await Vogyr.acceptRequest(id);
             if (res.success) {
-                CoDriveFx.showToast('Passenger match request approved!', 'success');
+                VogyrFx.showToast('Passenger match request approved!', 'success');
                 setTimeout(() => { window.location.reload(); }, 1000);
             } else {
-                CoDriveFx.showToast(res.message, 'error');
+                VogyrFx.showToast(res.message, 'error');
             }
         }
 
         async function handleDecline(id) {
-            const res = await CoDrive.declineRequest(id);
+            const res = await Vogyr.declineRequest(id);
             if (res.success) {
-                CoDriveFx.showToast('Match request declined.', 'info');
+                VogyrFx.showToast('Match request declined.', 'info');
                 setTimeout(() => { window.location.reload(); }, 1000);
             } else {
-                CoDriveFx.showToast(res.message, 'error');
+                VogyrFx.showToast(res.message, 'error');
             }
         }
 
@@ -627,7 +627,7 @@
         function openChatModal(reqId, drivingSide = false) {
             // Tear down previous subscription before opening a new chat
             if (chatChannel) {
-                CoDrive.unsubscribeFromMessages(chatChannel);
+                Vogyr.unsubscribeFromMessages(chatChannel);
                 chatChannel = null;
             }
 
@@ -644,10 +644,10 @@
             const chatAvatar = document.getElementById('chat-avatar');
             if (drivingSide) {
                 chatName.textContent = req.rider_name || 'Passenger';
-                chatAvatar.src = req.rider_avatar || CoDrive.DEFAULT_AVATAR;
+                chatAvatar.src = req.rider_avatar || Vogyr.DEFAULT_AVATAR;
             } else {
                 chatName.textContent = (ride && (ride.driver_name || ride.driverName)) || 'Driver';
-                chatAvatar.src = (ride && (ride.driver_avatar || ride.driverAvatar)) || CoDrive.DEFAULT_AVATAR;
+                chatAvatar.src = (ride && (ride.driver_avatar || ride.driverAvatar)) || Vogyr.DEFAULT_AVATAR;
             }
 
             const container = document.getElementById('chat-messages-container');
@@ -661,12 +661,12 @@
             document.getElementById('chat-text-input').value = '';
 
             // Subscribe to new messages BEFORE loading history so we don't race
-            chatChannel = CoDrive.subscribeToMessages(reqId, (msg) => {
+            chatChannel = Vogyr.subscribeToMessages(reqId, (msg) => {
                 appendMessageBubble(msg);
             });
 
             // Load message history
-            CoDrive.getMessages(reqId).then(messages => {
+            Vogyr.getMessages(reqId).then(messages => {
                 if (!currentChatRequestId || currentChatRequestId !== reqId) return;
                 messages.forEach(appendMessageBubble);
                 container.scrollTop = container.scrollHeight;
@@ -678,7 +678,7 @@
             // Avoid duplicating if our own optimistic bubble is already there
             if (msg.id && container.querySelector(`[data-msg-id="${msg.id}"]`)) return;
 
-            const esc = (s) => CoDrive.escapeHtml(s);
+            const esc = (s) => Vogyr.escapeHtml(s);
             const sentByMe = msg.sender_id === myUserId;
             const bubble = document.createElement('div');
             bubble.className = `msg ${sentByMe ? 'sent' : 'received'}`;
@@ -699,7 +699,7 @@
         function closeChat() {
             document.getElementById('chat-modal').classList.remove('active');
             if (chatChannel) {
-                CoDrive.unsubscribeFromMessages(chatChannel);
+                Vogyr.unsubscribeFromMessages(chatChannel);
                 chatChannel = null;
             }
             currentChatRequestId = null;
@@ -710,9 +710,9 @@
             const text = input.value.trim();
             if (!text || !currentChatRequestId) return;
             input.value = '';
-            const res = await CoDrive.sendMessage(currentChatRequestId, text);
+            const res = await Vogyr.sendMessage(currentChatRequestId, text);
             if (!res.success) {
-                CoDriveFx.showToast(res.message || 'Could not send message.', 'error');
+                VogyrFx.showToast(res.message || 'Could not send message.', 'error');
                 // Restore the text so the user doesn't lose what they typed
                 input.value = text;
             }

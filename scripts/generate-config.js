@@ -10,7 +10,7 @@ if (!url || !key) {
 }
 
 const dest = path.resolve(__dirname, '..', 'config.js');
-fs.writeFileSync(dest, `window.__CODRIVE_CONFIG__ = {
+fs.writeFileSync(dest, `window.__VOGYR_CONFIG__ = {
     SUPABASE_URL: '${url.replace(/'/g, "\\'")}',
     SUPABASE_ANON_KEY: '${key.replace(/'/g, "\\'")}'
 };

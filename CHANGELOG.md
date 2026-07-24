@@ -1,4 +1,4 @@
-# CoDrive Changelog
+# Vogyr Changelog
 
 All notable changes to this project are documented here. Dates are in YYYY-MM-DD.
 
@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Dates are in YYYY-MM-DD
 
 ### Security
 - **Removed hardcoded Supabase anon key** from `supabase.js`. The key was previously committed in plaintext and must be considered compromised — rotate it in the Supabase dashboard (Settings → API → Roll anon key).
-- **New config pattern**: Supabase credentials now live in `config.js` (loaded before `supabase.js`) via `window.__CODRIVE_CONFIG__`. `config.js` must be added to `.gitignore`. `config.template.js` is the safe placeholder that ships with the repo.
+- **New config pattern**: Supabase credentials now live in `config.js` (loaded before `supabase.js`) via `window.__VOGYR_CONFIG__`. `config.js` must be added to `.gitignore`. `config.template.js` is the safe placeholder that ships with the repo.
 
 ### Bug Fixes
 - **`app.js`**
@@ -91,7 +91,7 @@ alter publication supabase_realtime add table messages;
 
 ### Production-Ready Polish
 
-- **`animations.js`** — Fixed `ReferenceError: closeToast used before initialization` by hoisting the toast removal function. Replaced `window.confirm` with a custom modal confirm dialog (async, Promise-based) for consistent cross-browser UX. All callers updated to `await CoDriveFx.confirm(...)`.
+- **`animations.js`** — Fixed `ReferenceError: closeToast used before initialization` by hoisting the toast removal function. Replaced `window.confirm` with a custom modal confirm dialog (async, Promise-based) for consistent cross-browser UX. All callers updated to `await VogyrFx.confirm(...)`.
 - **Mobile hamburger menu** — Landing pages (`index.html`, `about.html`) now have a hamburger toggle button on mobile. Opens a full-screen overlay nav. Body scroll is locked when menu is open.
 - **`supabase.js`** — Config validation now checks for placeholder values (`YOUR-PROJECT`, `YOUR-ANON`). Shows a styled full-screen error page with setup instructions instead of failing silently.
 - **`idle-animations.js`** — Replaced deprecated `keypress` event with `keydown`.

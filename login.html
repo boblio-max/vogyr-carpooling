@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Log in to CoDrive and coordinate carpools within your sports academy network.">
+    <meta name="description" content="Log in to Vogyr and coordinate carpools within your sports academy network.">
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="#17309e">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - Log In</title>
+    <title>Vogyr - Log In</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -82,11 +82,11 @@
             const pass = document.getElementById('login-pass').value;
 
             btn.classList.add('is-loading');
-            const res = await CoDrive.login(email, pass);
+            const res = await Vogyr.login(email, pass);
             btn.classList.remove('is-loading');
 
             if (res.success) {
-                CoDriveFx.showToast('Login successful! Welcome back.', 'success');
+                VogyrFx.showToast('Login successful! Welcome back.', 'success');
                 
                 const urlParams = new URLSearchParams(window.location.search);
                 const redirect = urlParams.get('redirect');
@@ -99,7 +99,7 @@
                     }
                 }, 1000);
             } else {
-                CoDriveFx.showToast(res.message, 'error');
+                VogyrFx.showToast(res.message, 'error');
             }
         });
 
@@ -108,31 +108,31 @@
             e.preventDefault();
             const email = document.getElementById('login-email').value;
             if (!email || !email.includes('@')) {
-                CoDriveFx.showToast('Please enter your email address first.', 'info');
+                VogyrFx.showToast('Please enter your email address first.', 'info');
                 document.getElementById('login-email').focus();
                 return;
             }
-            CoDriveFx.showLoading(true);
+            VogyrFx.showLoading(true);
             supabaseClient.auth.resetPasswordForEmail(email).then(({ error }) => {
-                CoDriveFx.showLoading(false);
+                VogyrFx.showLoading(false);
                 if (error) {
-                    CoDriveFx.showToast(error.message, 'error');
+                    VogyrFx.showToast(error.message, 'error');
                 } else {
-                    CoDriveFx.showToast(`Password reset link sent to ${email}! Check your inbox.`, 'success', 5000);
+                    VogyrFx.showToast(`Password reset link sent to ${email}! Check your inbox.`, 'success', 5000);
                 }
             });
         });
 
         document.getElementById('google-auth-btn').addEventListener('click', async () => {
-            const res = await CoDrive.signInWithGoogle();
+            const res = await Vogyr.signInWithGoogle();
             if (res.success && res.url) {
                 window.location.href = res.url;
             } else {
-                CoDriveFx.showToast(res.message || 'Google sign-in failed. Please try again.', 'error');
+                VogyrFx.showToast(res.message || 'Google sign-in failed. Please try again.', 'error');
             }
         });
         document.getElementById('phone-auth-btn').addEventListener('click', () => {
-            CoDriveFx.showToast('Phone number SMS validation is coming soon in the next release!', 'info');
+            VogyrFx.showToast('Phone number SMS validation is coming soon in the next release!', 'info');
         });
     </script>
     <script src="idle-animations.js"></script>

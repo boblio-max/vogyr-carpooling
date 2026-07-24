@@ -1,6 +1,6 @@
 {
-  "name": "CoDrive - Trusted Carpooling for Youth Sports",
-  "short_name": "CoDrive",
+  "name": "Vogyr - Trusted Carpooling for Youth Sports",
+  "short_name": "Vogyr",
   "description": "Coordinate safe carpools within your sports academy network.",
   "start_url": "/index.html",
   "display": "standalone",

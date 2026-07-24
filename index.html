@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CoDrive helps local sports families coordinate trusted carpools for practice, matches, and training — so nobody misses a session.">
+    <meta name="description" content="Vogyr helps local sports families coordinate trusted carpools for practice, matches, and training — so nobody misses a session.">
     <meta name="theme-color" content="#17309e">
-    <meta property="og:title" content="CoDrive - Trusted Carpooling for Youth Sports">
+    <meta property="og:title" content="Vogyr - Trusted Carpooling for Youth Sports">
     <meta property="og:description" content="Coordinate safe carpools within your sports academy network. Built by parents, for parents.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://codrive.app">
+    <meta property="og:url" content="https://vogyr.com">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - Trusted Carpooling for Youth Sports & Activities</title>
+    <title>Vogyr - Trusted Carpooling for Youth Sports & Activities</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
     <header class="navbar" id="navbar">
         <a href="index.html" class="logo">
-            <img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
-            CoDrive
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            Vogyr
         </a>
 
         <nav>
@@ -47,7 +47,7 @@
         <section class="hero-text animate-on-scroll" data-animate="fade-up">
             <h1>Share the Ride.<br>Never Miss Practice.</h1>
             <p class="hero-subtitle">
-                CoDrive helps local sports families coordinate carpools for practice, matches, and training — so nobody misses a session.
+                Vogyr helps local sports families coordinate carpools for practice, matches, and training — so nobody misses a session.
             </p>
             <div class="hero-buttons">
                 <a href="#find-ride-form" class="btn btn-primary">Find a Ride</a>
@@ -140,7 +140,7 @@
 
     <section class="how-section" id="how-it-works">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
-            <h2>How CoDrive Works</h2>
+            <h2>How Vogyr Works</h2>
             <p>Three simple steps to get your squad to practice on time.</p>
         </div>
 
@@ -317,12 +317,12 @@
     <section class="faq-section" id="faq">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
             <h2>Common Questions</h2>
-            <p>How CoDrive works for Eastside sports families.</p>
+            <p>How Vogyr works for Eastside sports families.</p>
         </div>
 
         <div class="faq-list">
             <details class="faq-item">
-                <summary>Who can join CoDrive?</summary>
+                <summary>Who can join Vogyr?</summary>
                 <p>Any parent, legal guardian, coach, or youth driver (15+ with a valid license) who is part of a local sports academy, school team, or club in the Eastside area. Your account is linked to your child's team or academy for verification.</p>
             </details>
             <details class="faq-item">
@@ -338,7 +338,7 @@
                 <p>Not at all. Post one-off rides for a single practice or set up recurring carpools for the whole season. You're in control of your schedule.</p>
             </details>
             <details class="faq-item">
-                <summary>What areas does CoDrive cover?</summary>
+                <summary>What areas does Vogyr cover?</summary>
                 <p>We primarily serve Bothell, Woodinville, Redmond, Kirkland, and surrounding Eastside communities — wherever your practices and games take you.</p>
             </details>
             <details class="faq-item">
@@ -352,7 +352,7 @@
     <footer>
         <div class="footer-content">
             <div class="footer-brand">
-                <h3>CoDrive</h3>
+                <h3>Vogyr</h3>
                 <p>Helping local sports families share the ride since 2024.</p>
             </div>
             <div class="footer-links">
@@ -376,7 +376,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2026 CoDrive Network. All rights reserved.</p>
+            <p>&copy; 2026 Vogyr Network. All rights reserved.</p>
             <p>Developed by Shubh Parihar and Nikhil Mahankali.</p>
         </div>
     </footer>
@@ -391,10 +391,10 @@
     <script>
         async function handleLogout(e) {
             e.preventDefault();
-            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
             if (confirmed) {
-                CoDriveFx.showLoading(true);
-                CoDrive.logout();
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
             }
         }
 
@@ -422,7 +422,7 @@
 
         // Toggle Navbar auth buttons depending on login state
         (async () => {
-            const currentUser = await CoDrive.getCurrentUser();
+            const currentUser = await Vogyr.getCurrentUser();
             const authContainer = document.getElementById('nav-auth-buttons');
             if (currentUser && authContainer) {
                 authContainer.innerHTML = `
@@ -443,14 +443,14 @@
             const time = document.getElementById('rider-time').value;
 
             const searchParams = { pickup, destination: dest, date, time };
-            sessionStorage.setItem('codrive_search_pending', JSON.stringify(searchParams));
+            sessionStorage.setItem('vogyr_search_pending', JSON.stringify(searchParams));
 
-            const currentUser = await CoDrive.getCurrentUser();
+            const currentUser = await Vogyr.getCurrentUser();
             if (currentUser) {
                 window.location.href = 'find-ride.html';
             } else {
                 btn.classList.remove('is-loading');
-                CoDriveFx.showToast('Please log in or sign up to search real-time matches!', 'info');
+                VogyrFx.showToast('Please log in or sign up to search real-time matches!', 'info');
                 setTimeout(() => {
                     window.location.href = 'login.html?redirect=find-ride';
                 }, 1500);
@@ -472,14 +472,14 @@
             const date = tomorrow.toISOString().split('T')[0];
 
             const offerParams = { startLocation: start, destination: dest, seats, time, date };
-            sessionStorage.setItem('codrive_offer_pending', JSON.stringify(offerParams));
+            sessionStorage.setItem('vogyr_offer_pending', JSON.stringify(offerParams));
 
-            const currentUser = await CoDrive.getCurrentUser();
+            const currentUser = await Vogyr.getCurrentUser();
             if (currentUser) {
                 window.location.href = 'offer-ride.html';
             } else {
                 btn.classList.remove('is-loading');
-                CoDriveFx.showToast('Please log in to register and list your ride!', 'info');
+                VogyrFx.showToast('Please log in to register and list your ride!', 'info');
                 setTimeout(() => {
                     window.location.href = 'login.html?redirect=offer-ride';
                 }, 1500);

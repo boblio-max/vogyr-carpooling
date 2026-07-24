@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Learn about CoDrive's mission to help local sports families coordinate trusted carpools for practice, matches, and training.">
+    <meta name="description" content="Learn about Vogyr's mission to help local sports families coordinate trusted carpools for practice, matches, and training.">
     <meta name="theme-color" content="#17309e">
-    <meta property="og:title" content="About CoDrive - Trusted Carpooling for Youth Sports">
+    <meta property="og:title" content="About Vogyr - Trusted Carpooling for Youth Sports">
     <meta property="og:description" content="Built by parents, for parents. Connecting Eastside sports families through safe, coordinated carpools.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://codrive.app/about">
+    <meta property="og:url" content="https://vogyr.com/about">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>CoDrive - About Us & Team Story</title>
+    <title>Vogyr - About Us & Team Story</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         /* Narrative blocks */
@@ -120,8 +120,8 @@
 
     <header class="navbar" id="navbar">
         <a href="index.html" class="logo">
-<img src="logo.png" alt="CoDrive Logo" style="width:32px; height:32px; object-fit:contain;">
-            CoDrive
+<img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            Vogyr
         </a>
 
         <nav>
@@ -144,13 +144,13 @@
             <div class="narrative-text animate-on-scroll" data-animate="slide-left">
                 <h2>Our Mission & Origin Story</h2>
                 <p>
-                    CoDrive was born out of a real, everyday problem faced by local families in Woodinville, Bothell, and Redmond: <strong>coordinating practice logistics.</strong> As young athletes joined competitive squads at training hubs like <strong>Pacific Batting Lanes</strong>, parents found themselves driving hours every single week back and forth across town.
+                    Vogyr was born out of a real, everyday problem faced by local families in Woodinville, Bothell, and Redmond: <strong>coordinating practice logistics.</strong> As young athletes joined competitive squads at training hubs like <strong>Pacific Batting Lanes</strong>, parents found themselves driving hours every single week back and forth across town.
                 </p>
                 <p>
                     We realized that squads train together, live in the same neighborhoods, and travel to the exact same sports complexes. Yet, because there was no safe, coordinated tool, parents were driving individual cars to the same pitches at the same time.
                 </p>
                 <p>
-                    CoDrive was built on <strong>shared community trust.</strong> Unlike open ride-sharing apps, CoDrive coordinates rides strictly inside verified athletic academies. This ensures that every child rides with a trusted parent or team driver, building squad camaraderie and freeing up hours of time weekly for families.
+                    Vogyr was built on <strong>shared community trust.</strong> Unlike open ride-sharing apps, Vogyr coordinates rides strictly inside verified athletic academies. This ensures that every child rides with a trusted parent or team driver, building squad camaraderie and freeing up hours of time weekly for families.
                 </p>
             </div>
             <div class="narrative-visual animate-on-scroll" data-animate="slide-right" data-delay="150">
@@ -168,7 +168,7 @@
     <section class="team-section">
         <div class="section-header animate-on-scroll" data-animate="fade-up">
             <h2>Meet the Core Team</h2>
-            <p>We built CoDrive because we live it — every practice, every game, every ride.</p>
+            <p>We built Vogyr because we live it — every practice, every game, every ride.</p>
         </div>
 
         <div class="team-grid">
@@ -193,7 +193,7 @@
     <footer>
         <div class="footer-content">
             <div class="footer-brand">
-                <h3>CoDrive</h3>
+                <h3>Vogyr</h3>
                 <p>Helping local sports families share the ride since 2024.</p>
             </div>
             <div class="footer-links">
@@ -217,7 +217,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2026 CoDrive. All rights reserved.</p>
+            <p>&copy; 2026 Vogyr. All rights reserved.</p>
         </div>
     </footer>
 
@@ -230,10 +230,10 @@
     <script>
         async function handleLogout(e) {
             e.preventDefault();
-            const confirmed = await CoDriveFx.confirm('Are you sure you want to log out?');
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
             if (confirmed) {
-                CoDriveFx.showLoading(true);
-                CoDrive.logout();
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
             }
         }
 
@@ -261,7 +261,7 @@
 
         // Toggle Navbar auth buttons depending on login state
         (async () => {
-            const currentUser = await CoDrive.getCurrentUser();
+            const currentUser = await Vogyr.getCurrentUser();
             const authContainer = document.getElementById('nav-auth-buttons');
             if (currentUser && authContainer) {
                 authContainer.innerHTML = `
