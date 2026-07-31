@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View all carpools for your squad. See rides offered by teammates heading to the same academy.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Vogyr - Squad Rides</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .squad-header-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark, #0f2277));
+            color: white;
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .squad-header-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+        .squad-header-info h2 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .squad-header-info p {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+        .squad-stats-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .squad-stat {
+            background: white;
+            border-radius: 14px;
+            padding: 16px 24px;
+            border: 1px solid #e2e8f0;
+            flex: 1;
+            text-align: center;
+        }
+        .squad-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .squad-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+            background: white;
+        }
+        .filter-bar select:focus, .filter-bar input:focus {
+            border-color: var(--primary);
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state svg {
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .empty-state p {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
+        .empty-state span {
+            font-size: 13px;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            padding: 36px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.8);
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="dashboard.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"/>
+                        <rect x="14" y="3" width="7" height="5"/>
+                        <rect x="14" y="12" width="7" height="9"/>
+                        <rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <span>Find a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="offer-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>Offer a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="squad-rides.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Squad Rides</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="matches.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>My Matches</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="settings.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="feedback.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>Feedback</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Parent</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+        
+        <header class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Squad Rides</h1>
+                    <p>View all carpools for your squad and nearby teams</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+
+            <!-- Squad header -->
+            <div class="squad-header-card" id="squad-header">
+                <div class="squad-header-icon">🏏</div>
+                <div class="squad-header-info">
+                    <h2 id="squad-name-display">Your Squad</h2>
+                    <p id="squad-subtitle">Loading squad rides...</p>
+                </div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="squad-stats-row">
+                <div class="squad-stat">
+                    <div class="squad-stat-value" id="stat-total">0</div>
+                    <div class="squad-stat-label">Active Rides</div>
+                </div>
+                <div class="squad-stat">
+                    <div class="squad-stat-value" id="stat-seats">0</div>
+                    <div class="squad-stat-label">Total Seats Available</div>
+                </div>
+                <div class="squad-stat">
+                    <div class="squad-stat-value" id="stat-drivers">0</div>
+                    <div class="squad-stat-label">Drivers</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <select id="filter-squad">
+                    <option value="Any">All Squads</option>
+                </select>
+                <select id="filter-dest">
+                    <option value="Any">All Destinations</option>
+                    <option value="Pacific Batting Lanes">Pacific Batting Lanes</option>
+                    <option value="Redmond Cow Corner">Redmond Cow Corner</option>
+                    <option value="MLC Academy">MLC Academy</option>
+                    <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
+                </select>
+                <input type="date" id="filter-date" placeholder="Filter by date">
+            </div>
+
+            <!-- Results -->
+            <div class="results-grid" id="squad-rides-grid">
+                <div class="empty-state">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    <p>Loading squad rides...</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Request modal -->
+    <div class="modal-overlay" id="request-modal">
+        <div class="modal-card">
+            <h3 style="font-size: 20px; font-weight: 800; color: var(--primary-dark); margin-bottom: 12px;">Request Carpool Match</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">Confirm details to notify the driver of your request.</p>
+            
+            <form id="match-request-form">
+                <input type="hidden" id="modal-ride-id">
+                <div class="form-group">
+                    <label>Pickup Location Confirm</label>
+                    <input type="text" id="modal-pickup" placeholder="e.g., Bothell Park & Ride" required>
+                </div>
+                <div class="form-group">
+                    <label>Message to Driver</label>
+                    <textarea id="modal-message" placeholder="e.g., Hi! My son is on the same squad. Could you pick him up?" style="width: 100%; height: 100px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family:'Inter', sans-serif; resize: none; font-size:14px; outline:none; transition: border-color 0.2s;" required></textarea>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeRequestModal()" style="margin: 0;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="margin: 0; background: #10b981; border: none; box-shadow: none;">Send Match Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        let currentUser = null;
+        let allSquadRides = [];
+        let ridesChannel = null;
+
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+        window.handleLogout = async function() {
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
+            }
+        };
+
+        (async function init() {
+            currentUser = await Vogyr.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
+
+            const esc = (s) => Vogyr.escapeHtml(s);
+
+            // Render sidebar
+            const sidebarAvatar = document.getElementById('sidebar-avatar');
+            sidebarAvatar.src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
+            sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
+
+            // Set squad header
+            const squadName = currentUser.team || currentUser.club || 'All Squads';
+            document.getElementById('squad-name-display').textContent = squadName;
+            document.getElementById('squad-subtitle').textContent = `Showing rides for ${squadName}`;
+
+            // Set squad icon based on club
+            const iconEl = document.querySelector('.squad-header-icon');
+            if (currentUser.club && currentUser.club.toLowerCase().includes('batting')) {
+                iconEl.textContent = '🏏';
+            } else if (currentUser.club && currentUser.club.toLowerCase().includes('soccer')) {
+                iconEl.textContent = '⚽';
+            } else if (currentUser.club && currentUser.club.toLowerCase().includes('baseball')) {
+                iconEl.textContent = '⚾';
+            } else if (currentUser.club && currentUser.club.toLowerCase().includes('hoops')) {
+                iconEl.textContent = '🏀';
+            } else {
+                iconEl.textContent = '🏆';
+            }
+
+            // Populate squad filter
+            const filterSquad = document.getElementById('filter-squad');
+            if (currentUser.team) {
+                const opt = document.createElement('option');
+                opt.value = currentUser.team;
+                opt.textContent = currentUser.team;
+                opt.selected = true;
+                filterSquad.appendChild(opt);
+            }
+
+            // Pre-fill date filter with today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('filter-date').value = today;
+
+            // Load rides
+            await loadSquadRides();
+
+            // Filter listeners
+            filterSquad.addEventListener('change', loadSquadRides);
+            document.getElementById('filter-dest').addEventListener('change', loadSquadRides);
+            document.getElementById('filter-date').addEventListener('change', loadSquadRides);
+
+            // Match request submit
+            document.getElementById('match-request-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const id = document.getElementById('modal-ride-id').value;
+                const pickup = document.getElementById('modal-pickup').value;
+                const message = document.getElementById('modal-message').value;
+
+                const res = await Vogyr.requestRide(id, pickup, message);
+                if (res.success) {
+                    VogyrFx.showToast('Ride request sent to driver!', 'success');
+                    closeRequestModal();
+                    setTimeout(() => { window.location.href = 'matches.html'; }, 1000);
+                } else {
+                    VogyrFx.showToast(res.message, 'error');
+                }
+            });
+
+            // Realtime: subscribe to rides for live seat updates
+            ridesChannel = Vogyr.subscribeToRides((payload) => {
+                if (payload.eventType === 'UPDATE') {
+                    const updated = payload.new;
+                    const idx = allSquadRides.findIndex(r => r.id === updated.id);
+                    if (idx !== -1) {
+                        allSquadRides[idx] = { ...allSquadRides[idx], ...updated };
+                        renderRides(allSquadRides);
+                    }
+                } else if (payload.eventType === 'INSERT') {
+                    loadSquadRides();
+                }
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (ridesChannel) { Vogyr.unsubscribeFromRides(ridesChannel); ridesChannel = null; }
+            });
+        })();
+
+        async function loadSquadRides() {
+            const esc = (s) => Vogyr.escapeHtml(s);
+            const squadFilter = document.getElementById('filter-squad').value;
+            const destFilter = document.getElementById('filter-dest').value;
+            const dateFilter = document.getElementById('filter-date').value;
+
+            // Use user's team if squad filter is "Any"
+            const teamToSearch = squadFilter !== 'Any' ? squadFilter : (currentUser.team || '');
+            allSquadRides = await Vogyr.findSquadRides(teamToSearch);
+
+            // Apply additional filters
+            let filtered = allSquadRides;
+            if (destFilter && destFilter !== 'Any') {
+                filtered = filtered.filter(r => r.destination === destFilter);
+            }
+            if (dateFilter) {
+                filtered = filtered.filter(r => r.date === dateFilter);
+            }
+
+            // Update stats
+            document.getElementById('stat-total').textContent = filtered.length;
+            document.getElementById('stat-seats').textContent = filtered.reduce((sum, r) => sum + (r.seats_available || 0), 0);
+            const uniqueDrivers = new Set(filtered.map(r => r.driver_id));
+            document.getElementById('stat-drivers').textContent = uniqueDrivers.size;
+
+            renderRides(filtered);
+        }
+
+        function renderRides(rides) {
+            const esc = (s) => Vogyr.escapeHtml(s);
+            const grid = document.getElementById('squad-rides-grid');
+
+            if (!rides || rides.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>
+                        </svg>
+                        <p>No Squad Rides Found</p>
+                        <span>No active rides match your squad filters. Try adjusting the filters or offer a ride!</span>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = '';
+            rides.forEach(ride => {
+                const card = document.createElement('div');
+                card.className = 'ride-card';
+                card.style.background = 'white';
+                card.innerHTML = `
+                    <div class="ride-card-header">
+                        <div class="ride-card-driver">
+                            <img src="${esc(ride.driver_avatar || '')}" alt="Driver" class="ride-card-avatar">
+                            <div>
+                                <div class="ride-card-name">${esc(ride.driver_name || 'Driver')}</div>
+                                <div style="font-size:11px; color:#64748b;">${esc(ride.club || '')}${ride.team ? ' · ' + esc(ride.team) : ''}</div>
+                            </div>
+                        </div>
+                        <div class="ride-card-seats">${esc(ride.seats_available != null ? ride.seats_available : '?')} seats left</div>
+                    </div>
+                    <div class="ride-card-route">
+                        <div class="route-node">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                            <span>${esc(ride.start_location || '')}</span>
+                        </div>
+                        <div class="route-node destination">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
+                            <span>${esc(ride.destination || '')}</span>
+                        </div>
+                    </div>
+                    <div style="font-size:13px; margin-bottom:12px; color:#475569;">
+                        🚙 <strong>Vehicle:</strong> ${esc(ride.vehicle_info || '')}
+                    </div>
+                    <div class="ride-card-details">
+                        <span>Date: ${formatDateUS(ride.date || '')}</span>
+                        <span>Departs: ${esc(ride.time || '')}</span>
+                        <button class="request-match-btn" data-ride-id="${esc(ride.id)}" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            grid.querySelectorAll('.request-match-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const rideId = e.target.dataset.rideId;
+                    openRequestModal(rideId);
+                });
+            });
+        }
+
+        function formatDateUS(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+
+        function openRequestModal(rideId) {
+            document.getElementById('modal-ride-id').value = rideId;
+            document.getElementById('modal-pickup').value = '';
+            document.getElementById('modal-message').value = '';
+            document.getElementById('request-modal').classList.add('active');
+        }
+
+        function closeRequestModal() {
+            document.getElementById('request-modal').classList.remove('active');
+        }
+    </script>
+<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>
+window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

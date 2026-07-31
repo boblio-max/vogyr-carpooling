@@ -230,6 +230,17 @@
                     <span>Offer a Ride</span>
                 </a>
             </li>
+            <li class="sidebar-item">
+                <a href="squad-rides.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Squad Rides</span>
+                </a>
+            </li>
             <li class="sidebar-item active">
                 <a href="matches.html">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -365,6 +376,7 @@
         let myUserId = null;
         let allRidesCache = [];
         let allRequestsCache = [];
+        let requestsChannel = null;
 
         // Sidebar toggle for mobile
         window.toggleSidebar = function() {
@@ -402,6 +414,34 @@
 
             await renderRidingMatches();
             await renderDrivingMatches();
+
+            // Subscribe to realtime request changes
+            requestsChannel = Vogyr.subscribeToRequests(async (payload) => {
+                const { eventType, new: newRecord, old: oldRecord } = payload;
+
+                if (eventType === 'UPDATE') {
+                    const isRider = newRecord.rider_id === myUserId;
+                    const isDriver = newRecord.driver_id === myUserId;
+
+                    if (isRider) {
+                        await renderRidingMatches();
+                        VogyrFx.showToast(`Request ${newRecord.status}`, 'info');
+                    }
+                    if (isDriver) {
+                        await renderDrivingMatches();
+                        VogyrFx.showToast(`Request ${newRecord.status}`, 'info');
+                    }
+                } else if (eventType === 'INSERT') {
+                    if (newRecord.driver_id === myUserId) {
+                        allRequestsCache.push(newRecord);
+                        await renderDrivingMatches();
+                        VogyrFx.showToast('New match request received!', 'success');
+                    }
+                }
+
+                // Refresh cache
+                allRequestsCache = await Vogyr.getAllRequests();
+            });
         })();
 
         function formatDateUS(dateStr) {
@@ -603,7 +643,7 @@
             const res = await Vogyr.acceptRequest(id);
             if (res.success) {
                 VogyrFx.showToast('Passenger match request approved!', 'success');
-                setTimeout(() => { window.location.reload(); }, 1000);
+                // Realtime subscription will update the UI
             } else {
                 VogyrFx.showToast(res.message, 'error');
             }
@@ -613,7 +653,7 @@
             const res = await Vogyr.declineRequest(id);
             if (res.success) {
                 VogyrFx.showToast('Match request declined.', 'info');
-                setTimeout(() => { window.location.reload(); }, 1000);
+                // Realtime subscription will update the UI
             } else {
                 VogyrFx.showToast(res.message, 'error');
             }
@@ -725,6 +765,18 @@
                 sendChatMessage();
             }
         }
+
+        // Cleanup realtime subscriptions on page unload
+        window.addEventListener('beforeunload', () => {
+            if (requestsChannel) {
+                Vogyr.unsubscribeFromRequests(requestsChannel);
+                requestsChannel = null;
+            }
+            if (chatChannel) {
+                Vogyr.unsubscribeFromMessages(chatChannel);
+                chatChannel = null;
+            }
+        });
     </script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

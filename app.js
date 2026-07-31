@@ -173,6 +173,7 @@ const Vogyr = (function () {
             seats: parseInt(rideData.seats),
             seats_available: parseInt(rideData.seats),
             club: rideData.club || currentUser.club || '',
+            team: rideData.team || currentUser.team || '',
             vehicle_info: vehicleInfo
         }).select().single();
 
@@ -192,6 +193,9 @@ const Vogyr = (function () {
         if (searchParams.destination) query = query.ilike('destination', `%${searchParams.destination}%`);
         if (searchParams.club && searchParams.club !== 'Any') {
             query = query.ilike('club', `%${searchParams.club}%`);
+        }
+        if (searchParams.team) {
+            query = query.ilike('team', `%${searchParams.team}%`);
         }
         if (user) query = query.neq('driver_id', user.id);
 
@@ -441,6 +445,54 @@ const Vogyr = (function () {
         if (channel) supabaseClient.removeChannel(channel);
     }
 
+    function subscribeToRequests(onChange) {
+        return supabaseClient
+            .channel('requests-realtime')
+            .on('postgres_changes',
+                { event: '*', schema: 'public', table: 'requests' },
+                (payload) => {
+                    if (typeof onChange === 'function') onChange(payload);
+                }
+            )
+            .subscribe();
+    }
+
+    function unsubscribeFromRequests(channel) {
+        if (channel) supabaseClient.removeChannel(channel);
+    }
+
+    function subscribeToNotifications(onChange) {
+        return supabaseClient
+            .channel('notifications-realtime')
+            .on('postgres_changes',
+                { event: '*', schema: 'public', table: 'notifications' },
+                (payload) => {
+                    if (typeof onChange === 'function') onChange(payload);
+                }
+            )
+            .subscribe();
+    }
+
+    function unsubscribeFromNotifications(channel) {
+        if (channel) supabaseClient.removeChannel(channel);
+    }
+
+    function subscribeToRides(onChange) {
+        return supabaseClient
+            .channel('rides-realtime')
+            .on('postgres_changes',
+                { event: '*', schema: 'public', table: 'rides' },
+                (payload) => {
+                    if (typeof onChange === 'function') onChange(payload);
+                }
+            )
+            .subscribe();
+    }
+
+    function unsubscribeFromRides(channel) {
+        if (channel) supabaseClient.removeChannel(channel);
+    }
+
     async function getNotifications() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return [];
@@ -521,6 +573,21 @@ const Vogyr = (function () {
         return [];
     }
 
+    async function findSquadRides(team) {
+        let query = supabaseClient
+            .from('rides')
+            .select('*')
+            .gt('seats_available', 0);
+
+        if (team && team !== 'Any') {
+            query = query.ilike('team', `%${team}%`);
+        }
+
+        const { data, error } = await query;
+        if (error) return [];
+        return data || [];
+    }
+
     return {
         DEFAULT_AVATAR,
         getCurrentUser,
@@ -532,6 +599,7 @@ const Vogyr = (function () {
         updateProfile,
         offerRide,
         findRides,
+        findSquadRides,
         getAllRides,
         getAllRequests,
         requestRide,
@@ -548,6 +616,12 @@ const Vogyr = (function () {
         sendMessage,
         subscribeToMessages,
         unsubscribeFromMessages,
+        subscribeToRequests,
+        unsubscribeFromRequests,
+        subscribeToNotifications,
+        unsubscribeFromNotifications,
+        subscribeToRides,
+        unsubscribeFromRides,
         escapeHtml
     };
 })();

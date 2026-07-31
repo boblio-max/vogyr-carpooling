@@ -205,6 +205,11 @@
                             </select>
                         </div>
 
+                        <div class="form-group">
+                            <label for="offer-team">Squad / Team Name</label>
+                            <input type="text" id="offer-team" placeholder="e.g., U15 Thunderbolts">
+                        </div>
+
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="offer-date">Trip Date</label>
@@ -317,6 +322,9 @@
             if (currentUser.club && knownOfferClubs.includes(currentUser.club)) {
                 offerClubSelect.value = currentUser.club;
             }
+            if (currentUser.team) {
+                document.getElementById('offer-team').value = currentUser.team;
+            }
 
             const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
             document.getElementById('offer-vehicle').value = prefillVehicle;
@@ -341,7 +349,7 @@
             document.getElementById('prev-name').textContent = currentUser.fullName;
 
             // Listeners for live preview updates
-            ['offer-start', 'offer-dest', 'offer-club', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
+            ['offer-start', 'offer-dest', 'offer-club', 'offer-team', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
                 const el = document.getElementById(id);
                 const evt = el.tagName === 'SELECT' ? 'change' : 'input';
                 el.addEventListener(evt, updatePreviewCard);
@@ -358,13 +366,14 @@
                 const startLocation = document.getElementById('offer-start').value;
                 const destination = document.getElementById('offer-dest').value;
                 const club = document.getElementById('offer-club').value;
+                const team = document.getElementById('offer-team').value;
                 const date = document.getElementById('offer-date').value;
                 const time = document.getElementById('offer-time').value;
                 const seats = document.getElementById('offer-seats').value;
                 const vehicleInfo = document.getElementById('offer-vehicle').value;
 
                 btn.classList.add('is-loading');
-                const res = await Vogyr.offerRide({ startLocation, destination, date, time, seats, club, vehicleInfo });
+                const res = await Vogyr.offerRide({ startLocation, destination, date, time, seats, club, team, vehicleInfo });
                 btn.classList.remove('is-loading');
 
                 if (res.success) {

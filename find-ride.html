@@ -118,6 +118,17 @@
                 </a>
             </li>
             <li class="sidebar-item">
+                <a href="squad-rides.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Squad Rides</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
                 <a href="matches.html">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -214,6 +225,10 @@
                             <div class="form-group">
                                 <label for="search-pickup">Preferred Pickup Neighborhood</label>
                                 <input type="text" id="search-pickup" placeholder="e.g., Bothell, Redmond, or Kirkland" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="search-team">Squad / Team Name</label>
+                                <input type="text" id="search-team" placeholder="e.g., U15 Thunderbolts">
                             </div>
                             <div class="form-group">
                                 <label for="search-date">Date</label>
@@ -326,11 +341,12 @@
                 const btn = this.querySelector('button[type="submit"]');
                 const destination = document.getElementById('search-dest').value;
                 const club = document.getElementById('search-club').value;
+                const team = document.getElementById('search-team').value;
                 const pickup = document.getElementById('search-pickup').value;
                 const date = document.getElementById('search-date').value;
                 const time = document.getElementById('search-time').value;
                 btn.classList.add('is-loading');
-                await executeSearch({ destination, club, pickup, date, time });
+                await executeSearch({ destination, club, team, pickup, date, time });
                 btn.classList.remove('is-loading');
             });
 

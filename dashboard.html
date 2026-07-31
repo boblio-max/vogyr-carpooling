@@ -55,6 +55,17 @@
                 </a>
             </li>
             <li class="sidebar-item">
+                <a href="squad-rides.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Squad Rides</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
                 <a href="matches.html">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -268,6 +279,9 @@
     <script src="app.js"></script>
     <script src="animations.js"></script>
     <script>
+        let notifChannel = null;
+        let requestsChannel = null;
+
         function formatDateUS(dateStr) {
             if (!dateStr) return '';
             const parts = dateStr.split('-');
@@ -290,7 +304,7 @@
             const res = await Vogyr.acceptRequest(id);
             if (res.success) {
                 VogyrFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
-                setTimeout(() => { window.location.reload(); }, 1200);
+                // Realtime will update the UI
             } else {
                 VogyrFx.showToast(res.message, 'error');
             }
@@ -299,7 +313,7 @@
             const res = await Vogyr.declineRequest(id);
             if (res.success) {
                 VogyrFx.showToast('Match request declined.', 'info');
-                setTimeout(() => { window.location.reload(); }, 1200);
+                // Realtime will update the UI
             } else {
                 VogyrFx.showToast(res.message, 'error');
             }
@@ -308,8 +322,8 @@
             await Vogyr.markNotificationsRead();
             const b = document.getElementById('notif-badge');
             if (b) b.style.display = 'none';
+            document.querySelector('.notification-bell-btn').classList.remove('has-unread');
             VogyrFx.showToast('Notifications marked as read.', 'info');
-            setTimeout(() => { window.location.reload(); }, 1200);
         };
 
         (async function init() {
@@ -513,8 +527,74 @@
                 });
             }
 
+            // ── Realtime subscriptions ──────────────────────────
+
+            // Notifications: update badge in real-time
+            notifChannel = Vogyr.subscribeToNotifications((payload) => {
+                if (payload.eventType === 'INSERT' && payload.new.user_id === currentUser.id) {
+                    const b = document.getElementById('notif-badge');
+                    const current = parseInt(b.textContent) || 0;
+                    b.textContent = current + 1;
+                    b.style.display = 'flex';
+                    document.querySelector('.notification-bell-btn').classList.add('has-unread');
+                    VogyrFx.showToast('New notification', 'info');
+                }
+            });
+
+            // Requests: update pending requests list and stats in real-time
+            requestsChannel = Vogyr.subscribeToRequests(async (payload) => {
+                if (payload.eventType === 'INSERT' && payload.new.driver_id === currentUser.id) {
+                    // New request for this driver
+                    VogyrFx.showToast('New match request received!', 'success');
+                    const updatedIncoming = await Vogyr.getIncomingRequests();
+                    renderIncomingRequestsList(updatedIncoming, esc);
+                    const subtitle = document.getElementById('welcome-subtitle');
+                    subtitle.textContent = `You have ${updatedIncoming.length} pending request${updatedIncoming.length === 1 ? '' : 's'} awaiting your review.`;
+                }
+            });
+
         })();
-    </script>
+
+        function renderIncomingRequestsList(incoming, esc) {
+            const reqsContainer = document.getElementById('requests-container');
+            if (incoming.length === 0) {
+                reqsContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">No pending requests received.</p>';
+                return;
+            }
+            reqsContainer.innerHTML = '';
+            incoming.forEach(req => {
+                const card = document.createElement('div');
+                card.className = 'request-item';
+                const riderAvatar = req.rider_avatar || Vogyr.DEFAULT_AVATAR;
+                const dest = (req.rideDetails && req.rideDetails.destination) || '';
+                card.innerHTML = `
+                    <div class="request-user-info">
+                        <img src="${esc(riderAvatar)}" alt="Rider" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
+                        <div>
+                            <div style="font-size:13px; font-weight:700;">${esc(req.rider_name || 'Passenger')}</div>
+                            <div style="font-size:11px; color:#64748b;">To: ${esc(dest)}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="action-decline" data-request-id="${esc(req.id)}" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Decline</button>
+                        <button class="action-accept" data-request-id="${esc(req.id)}" style="padding:6px 12px; background:#dcfce7; color:#10b981; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Accept</button>
+                    </div>
+                `;
+                reqsContainer.appendChild(card);
+            });
+            reqsContainer.querySelectorAll('.action-accept').forEach(btn => {
+                btn.addEventListener('click', (e) => window.handleAccept(e.target.dataset.requestId));
+            });
+            reqsContainer.querySelectorAll('.action-decline').forEach(btn => {
+                btn.addEventListener('click', (e) => window.handleDecline(e.target.dataset.requestId));
+            });
+        }
+
+        // Cleanup realtime subscriptions on page unload
+        window.addEventListener('beforeunload', () => {
+            if (notifChannel) { Vogyr.unsubscribeFromNotifications(notifChannel); notifChannel = null; }
+            if (requestsChannel) { Vogyr.unsubscribeFromRequests(requestsChannel); requestsChannel = null; }
+        });
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
