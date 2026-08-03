@@ -74,7 +74,7 @@
 
                     <div class="form-group">
                         <label for="rider-dest">Destination Facility / Academy</label>
-                        <select id="rider-dest" required>
+                        <select id="rider-dest" required data-destinations>
                             <option value="" disabled selected>Select destination</option>
                             <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
                             <option value="Redmond Cow Corner">Redmond Cow Corner</option>
@@ -112,7 +112,7 @@
 
                     <div class="form-group">
                         <label for="driver-dest">Destination Facility</label>
-                        <select id="driver-dest" required>
+                        <select id="driver-dest" required data-destinations>
                             <option value="" disabled selected>Select destination</option>
                             <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
                             <option value="Redmond Cow Corner">Redmond Cow Corner</option>
@@ -526,6 +526,7 @@
         if (document.readyState === 'complete') initMap();
         else window.addEventListener('load', initMap);
     </script>
+<script src="destinations.js"></script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

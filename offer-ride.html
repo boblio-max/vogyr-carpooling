@@ -182,7 +182,7 @@
 
                         <div class="form-group">
                             <label for="offer-dest">Destination Sports Complex</label>
-                            <select id="offer-dest" required>
+                            <select id="offer-dest" required data-destinations>
                                 <option value="" disabled selected>Select destination</option>
                                 <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
                                 <option value="Redmond Cow Corner">Redmond Cow Corner</option>
@@ -410,6 +410,7 @@
             document.getElementById('prev-vehicle').textContent = vehicle;
         }
     </script>
+<script src="destinations.js"></script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

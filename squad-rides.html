@@ -289,7 +289,7 @@
                 <select id="filter-squad">
                     <option value="Any">All Squads</option>
                 </select>
-                <select id="filter-dest">
+                <select id="filter-dest" data-destinations>
                     <option value="Any">All Destinations</option>
                     <option value="Pacific Batting Lanes">Pacific Batting Lanes</option>
                     <option value="Redmond Cow Corner">Redmond Cow Corner</option>
@@ -560,6 +560,7 @@
             document.getElementById('request-modal').classList.remove('active');
         }
     </script>
+<script src="destinations.js"></script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

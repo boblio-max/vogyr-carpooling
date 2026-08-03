@@ -201,7 +201,7 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="search-dest">Destination Facility</label>
-                                <select id="search-dest" required>
+                                <select id="search-dest" required data-destinations>
                                     <option value="" disabled selected>Select destination</option>
                                     <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
                                     <option value="Redmond Cow Corner">Redmond Cow Corner</option>
@@ -458,6 +458,7 @@
             document.getElementById('request-modal').classList.remove('active');
         }
     </script>
+<script src="destinations.js"></script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
