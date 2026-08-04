@@ -1,0 +1,393 @@
+/* ── Coach Dashboard & Academy Management ─────────────────────── */
+
+/* Staff action button row */
+.staff-actions-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.staff-action-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.staff-action-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(23, 48, 158, 0.08);
+}
+
+.staff-action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.staff-action-icon.red { background: var(--accent-light); color: var(--accent); }
+.staff-action-icon.green { background: #dcfce7; color: #10b981; }
+.staff-action-icon.amber { background: #fef3c7; color: #92400e; }
+
+.staff-action-card h4 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+.staff-action-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+}
+
+/* Attendance stat summary inside practice overview */
+.attendance-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.att-summary-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+
+.att-summary-card .att-num {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.att-summary-card .att-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-top: 2px;
+}
+
+.att-summary-card.ok .att-num { color: #10b981; }
+.att-summary-card.warn .att-num { color: #92400e; }
+.att-summary-card.bad .att-num { color: #ef4444; }
+
+.attendance-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    margin: 10px 0 6px;
+}
+
+.attendance-bar > div {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #17309e, #4f46e5);
+    transition: width 0.6s ease;
+}
+
+/* Data table */
+.academy-table-wrap {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 28px;
+}
+
+.academy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.academy-table thead th {
+    text-align: left;
+    padding: 14px 18px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.academy-table tbody td {
+    padding: 13px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.academy-table tbody tr:last-child td { border-bottom: none; }
+
+.academy-table tbody tr:hover { background: #f8fafc; }
+
+.academy-table .cell-primary {
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+/* Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.status-badge.attending { background: #d1fae5; color: #047857; }
+.status-badge.not_attending { background: #fee2e2; color: #b91c1c; }
+.status-badge.pending { background: #f1f5f9; color: #64748b; }
+.status-badge.none { background: #eff6ff; color: #17309e; }
+.status-badge.accepted { background: #d1fae5; color: #047857; }
+.status-badge.offered { background: #e0e7ff; color: #3730a3; }
+.status-badge.cancelled { background: #fee2e2; color: #b91c1c; }
+.status-badge.declined { background: #f1f5f9; color: #64748b; }
+.status-badge.completed { background: #e0e7ff; color: #3730a3; }
+.status-badge.coach { background: #fef3c7; color: #92400e; }
+.status-badge.admin { background: #fee2e2; color: #b91c1c; }
+.status-badge.driver { background: #dcfce7; color: #10b981; }
+.status-badge.parent { background: #eff6ff; color: #17309e; }
+.status-badge.rider { background: #e0e7ff; color: #3730a3; }
+
+/* Inline attendance switch */
+.att-switch {
+    display: inline-flex;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.att-switch button {
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 12px;
+    cursor: pointer;
+    color: #94a3b8;
+    transition: all 0.15s ease;
+}
+
+.att-switch button.active-attending { background: #10b981; color: white; }
+.att-switch button.active-not { background: #ef4444; color: white; }
+.att-switch button.active-pending { background: #64748b; color: white; }
+
+/* Filter bar */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.filter-bar input[type="search"],
+.filter-bar select,
+.filter-bar input[type="date"] {
+    padding: 9px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    background: white;
+    color: #334155;
+}
+
+.filter-bar input[type="search"] { flex: 1 1 220px; min-width: 180px; }
+
+/* Chart row */
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.chart-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 24px;
+    min-width: 0;
+}
+
+.chart-card h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0 0 16px;
+}
+
+.chart-card .chart-canvas-wrap {
+    position: relative;
+    height: 260px;
+}
+
+.chart-card .chart-canvas-wrap.tall { height: 320px; }
+
+/* Leaderboard list */
+.driver-leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.driver-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.driver-rank {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.driver-row .driver-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    flex: 1;
+    font-size: 13px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.driver-row .driver-count {
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+/* Reassign modal */
+.reassign-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.reassign-option:hover { border-color: var(--primary); }
+
+.reassign-option.selected { border-color: var(--primary); background: var(--primary-light); }
+
+.reassign-option .ro-driver {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.reassign-option .ro-meta {
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* Academy admin coaches list */
+.coach-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+
+.coach-row img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.coach-row .coach-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.coach-row .coach-info .coach-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    font-size: 13px;
+}
+
+.coach-row .coach-info .coach-email {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.coach-row select {
+    padding: 6px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 12px;
+    background: white;
+}
+
+/* Empty state */
+.academy-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .chart-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .academy-table-wrap { overflow-x: auto; }
+    .academy-table { min-width: 720px; }
+    .staff-actions-row { grid-template-columns: 1fr 1fr; }
+}

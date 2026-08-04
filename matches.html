@@ -189,6 +189,124 @@
         .chat-send-btn:hover {
             transform: scale(1.05);
         }
+
+        /* Live Trip Modal */
+        .trip-stepper {
+            display: flex;
+            align-items: flex-start;
+            margin: 18px 0;
+        }
+
+        .trip-step {
+            flex: 1;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: #94a3b8;
+            position: relative;
+            text-transform: capitalize;
+        }
+
+        .trip-step .dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            margin: 0 auto 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+
+        .trip-step::after {
+            content: '';
+            position: absolute;
+            top: 11px;
+            left: calc(50% + 13px);
+            width: calc(100% - 26px);
+            height: 2px;
+            background: #e2e8f0;
+        }
+
+        .trip-step:last-child::after { display: none; }
+        .trip-step.active { color: var(--primary); }
+        .trip-step.done { color: #10b981; }
+        .trip-step.active .dot { background: var(--primary); }
+        .trip-step.done .dot { background: #10b981; }
+        .trip-step.done::after { background: #10b981; }
+
+        .trip-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .trip-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.15s, opacity 0.15s;
+        }
+
+        .trip-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+        .trip-btn.primary { background: var(--primary); }
+        .trip-btn.green { background: #10b981; }
+        .trip-btn.amber { background: #f59e0b; }
+        .trip-btn.red { background: #ef4444; }
+        .trip-btn.slate { background: #64748b; }
+
+        .trip-log {
+            margin-top: 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: white;
+        }
+
+        .trip-log-item {
+            display: flex;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12px;
+            align-items: center;
+        }
+
+        .trip-log-item:last-child { border-bottom: none; }
+
+        .route-plan {
+            margin-top: 16px;
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #1e3a8a;
+        }
+
+        .route-plan ol { margin: 8px 0 0 18px; padding: 0; }
+        .route-plan li { margin: 4px 0; font-size: 12px; }
+
+        .approval-banner {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 13px;
+            margin-top: 12px;
+        }
     </style>
 </head>
 <body class="dashboard-body">
@@ -366,6 +484,61 @@
         </div>
     </div>
 
+    <!-- Live Trip Modal -->
+    <div class="chat-overlay" id="trip-modal">
+        <div class="chat-box" style="height:auto; max-height:92vh; background:#f8fafc; width:100%; max-width:560px;">
+            <header class="chat-header" style="background:#17309e;">
+                <div style="font-weight:800; font-size:15px;">🛡️ Live Trip Control</div>
+                <div style="flex-grow:1;"></div>
+                <button onclick="closeTripModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
+            </header>
+            <div style="padding:22px; overflow-y:auto;" id="trip-modal-body">
+                <p style="color:var(--text-muted); font-size:13px;">Loading trip details...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report modal -->
+    <div class="chat-overlay" id="report-modal">
+        <div class="chat-box" style="height:auto; background:#ffffff; width:100%; max-width:480px; border-radius:20px;">
+            <header class="chat-header" style="background:#ef4444;">
+                <div style="font-weight:800; font-size:15px;">Report a Safety Concern</div>
+                <div style="flex-grow:1;"></div>
+                <button onclick="closeReportModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
+            </header>
+            <div style="padding:22px;">
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Your report is private and reviewed by the Vogyr safety team.</p>
+                <form id="report-form">
+                    <input type="hidden" id="report-subject-id">
+                    <input type="hidden" id="report-ride-id">
+                    <input type="hidden" id="report-subject-name">
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="report-category">
+                            <option value="unsafe_driving">Unsafe driving</option>
+                            <option value="inappropriate_behavior">Inappropriate behavior</option>
+                            <option value="late_no_show">Late or no-show</option>
+                            <option value="vehicle_issue">Vehicle issue</option>
+                            <option value="contact_issue">Contact / communication issue</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Describe what happened</label>
+                        <textarea id="report-description" required placeholder="Provide as much detail as possible — date, time, and what occurred." style="width:100%; height:110px; padding:12px; border:2px solid #e2e8f0; border-radius:10px; font-family:'Inter', sans-serif; resize:none; font-size:14px; outline:none;"></textarea>
+                    </div>
+
+                    <div style="display:flex; gap:12px; margin-top:18px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeReportModal()" style="margin:0;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="margin:0; background:#ef4444; border:none; box-shadow:none;">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
     <script src="supabase.js"></script>
@@ -482,9 +655,25 @@
                 card.style.background = 'white';
 
                 let contactBtn = '';
+                let safetyBtn = '';
                 if (req.status === 'accepted') {
+                    if (req.parent_approval_status === 'pending') {
+                        safetyBtn = `
+                            <div class="approval-banner">
+                                🛡️ <strong>Parent approval required.</strong> The driver accepted your request. Approve the driver to finalize the match and enable live trip tracking.
+                            </div>
+                            <div style="display:flex; gap:10px; margin-top:12px;">
+                                <button class="approve-driver-btn" data-request-id="${esc(req.id)}" style="flex:1; padding:10px; background:#10b981; color:white; border:none; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">Approve Driver</button>
+                                <button class="deny-driver-btn" data-request-id="${esc(req.id)}" style="flex:1; padding:10px; background:#fee2e2; color:#ef4444; border:none; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">Not For My Family</button>
+                            </div>
+                        `;
+                    } else {
+                        safetyBtn = `
+                            <button class="live-trip-btn" data-ride-id="${esc(req.ride_id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:14px; background:#17309e; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">🛡️ Live Trip Status & Check-in</button>
+                        `;
+                    }
                     contactBtn = `
-                        <button class="chat-open-btn" data-request-id="${esc(req.id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                        <button class="chat-open-btn" data-request-id="${esc(req.id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:10px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Coordinate on WhatsApp
                         </button>
@@ -525,7 +714,12 @@
                         <span>Date: ${formatDateUS(req.rideDetails.date)}</span>
                         <span>Departs: ${esc(req.rideDetails.time)}</span>
                     </div>
+                    ${safetyBtn}
                     ${contactBtn}
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <button class="calendar-export-btn" data-ride-id="${esc(req.ride_id)}" data-driving-side="false" style="flex:1; padding:8px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">📅 Add to Calendar</button>
+                        <button class="report-ride-btn" data-ride-id="${esc(req.ride_id)}" data-subject-id="${esc(req.rideDetails.driver_id || '')}" data-subject-name="${esc(req.rideDetails.driverName || '')}" style="flex:1; padding:8px; background:#f1f5f9; color:#ef4444; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">⚠️ Report</button>
+                    </div>
                 `;
                 grid.appendChild(card);
             });
@@ -533,6 +727,30 @@
                 btn.addEventListener('click', (e) => {
                     const b = e.target.closest('.chat-open-btn');
                     openChatModal(b.dataset.requestId, b.dataset.drivingSide === 'true');
+                });
+            });
+            grid.querySelectorAll('.approve-driver-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => handleParentApproval(e.target.closest('.approve-driver-btn').dataset.requestId, true));
+            });
+            grid.querySelectorAll('.deny-driver-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => handleParentApproval(e.target.closest('.deny-driver-btn').dataset.requestId, false));
+            });
+            grid.querySelectorAll('.live-trip-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.live-trip-btn');
+                    openTripModal(b.dataset.rideId, b.dataset.drivingSide === 'true');
+                });
+            });
+            grid.querySelectorAll('.calendar-export-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.calendar-export-btn');
+                    exportRideToCalendar(b.dataset.rideId);
+                });
+            });
+            grid.querySelectorAll('.report-ride-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.report-ride-btn');
+                    openReportModal(b.dataset.subjectId, b.dataset.subjectName, b.dataset.rideId);
                 });
             });
         }
@@ -588,11 +806,16 @@
                         </div>
                     `;
                 } else if (match.status === 'accepted') {
+                    const approvalNote = match.parent_approval_status === 'pending'
+                        ? `<div style="font-size:11px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 12px; margin-top:10px;">⏳ Awaiting parent approval before the trip can start.</div>`
+                        : '';
                     actionBtn = `
-                        <button class="chat-open-btn" data-request-id="${esc(match.id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:14px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
+                        <button class="live-trip-btn" data-ride-id="${esc(match.ride_id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:14px; background:#17309e; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">🛡️ Live Trip Status & Check-in</button>
+                        <button class="chat-open-btn" data-request-id="${esc(match.id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:10px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Message Passenger
                         </button>
+                        ${approvalNote}
                     `;
                 }
 
@@ -621,6 +844,10 @@
                         <span>Departs: ${esc(match.rideDetails.time || 'N/A')}</span>
                     </div>
                     ${actionBtn}
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <button class="calendar-export-btn" data-ride-id="${esc(match.ride_id)}" data-driving-side="true" style="flex:1; padding:8px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">📅 Add to Calendar</button>
+                        <button class="report-ride-btn" data-ride-id="${esc(match.ride_id)}" data-subject-id="${esc(match.rider_id || '')}" data-subject-name="${esc(match.rider_name || '')}" style="flex:1; padding:8px; background:#f1f5f9; color:#ef4444; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">⚠️ Report</button>
+                    </div>
                 `;
                 grid.appendChild(card);
             });
@@ -636,13 +863,36 @@
                     openChatModal(b.dataset.requestId, b.dataset.drivingSide === 'true');
                 });
             });
+            grid.querySelectorAll('.live-trip-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.live-trip-btn');
+                    openTripModal(b.dataset.rideId, b.dataset.drivingSide === 'true');
+                });
+            });
+            grid.querySelectorAll('.calendar-export-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.calendar-export-btn');
+                    exportRideToCalendar(b.dataset.rideId);
+                });
+            });
+            grid.querySelectorAll('.report-ride-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.report-ride-btn');
+                    openReportModal(b.dataset.subjectId, b.dataset.subjectName, b.dataset.rideId);
+                });
+            });
         }
 
         // Action Handlers
         async function handleAccept(id) {
             const res = await Vogyr.acceptRequest(id);
             if (res.success) {
-                VogyrFx.showToast('Passenger match request approved!', 'success');
+                VogyrFx.showToast(
+                    res.needsParentApproval
+                        ? 'Request accepted! Awaiting parent approval before the trip can start.'
+                        : 'Passenger match request approved! Contact details are shared.',
+                    'success'
+                );
                 // Realtime subscription will update the UI
             } else {
                 VogyrFx.showToast(res.message, 'error');
@@ -766,6 +1016,334 @@
             }
         }
 
+        // ── Parent approval of driver ────────────────────────────
+
+        async function handleParentApproval(requestId, approved) {
+            const res = await Vogyr.approveRideRequest(requestId, approved);
+            if (res.success) {
+                VogyrFx.showToast(
+                    approved
+                        ? 'Driver approved! Contact details are shared and live trip tracking is enabled.'
+                        : 'You did not approve this driver for your family.',
+                    approved ? 'success' : 'info'
+                );
+                await renderRidingMatches();
+                await renderDrivingMatches();
+            } else {
+                VogyrFx.showToast(res.message, 'error');
+            }
+        }
+
+        // ── Live trip modal ──────────────────────────────────────
+
+        let tripRide = null;
+        let tripRecord = null;
+        let tripRequests = [];
+        let tripEventsCache = [];
+        let tripChannel = null;
+        let tripEventsChannel = null;
+
+        async function openTripModal(rideId, drivingSide = false) {
+            if (tripChannel) { Vogyr.unsubscribeFromTrips(tripChannel); tripChannel = null; }
+            if (tripEventsChannel) { Vogyr.unsubscribeFromTripEvents(tripEventsChannel); tripEventsChannel = null; }
+
+            tripRide = allRidesCache.find(r => r.id === rideId) || null;
+            document.getElementById('trip-modal').classList.add('active');
+
+            tripChannel = Vogyr.subscribeToTrips((payload) => {
+                if (tripRide && payload.new && payload.new.ride_id === tripRide.id) {
+                    tripRecord = payload.new;
+                    ensureTripEventsSubscription();
+                    renderTripModal();
+                }
+            });
+
+            await refreshTripData();
+            renderTripModal();
+            ensureTripEventsSubscription();
+        }
+
+        function ensureTripEventsSubscription() {
+            if (tripEventsChannel || !tripRecord) return;
+            tripEventsChannel = Vogyr.subscribeToTripEvents(tripRecord.id, async () => {
+                await refreshTripData();
+                renderTripModal();
+            });
+        }
+
+        async function refreshTripData() {
+            if (!tripRide) return;
+            tripRecord = await Vogyr.getTripByRide(tripRide.id);
+            tripRequests = allRequestsCache.filter(r => r.ride_id === tripRide.id && r.status === 'accepted');
+            tripEventsCache = tripRecord ? await Vogyr.getTripEvents(tripRecord.id) : [];
+        }
+
+        function closeTripModal() {
+            document.getElementById('trip-modal').classList.remove('active');
+            if (tripChannel) { Vogyr.unsubscribeFromTrips(tripChannel); tripChannel = null; }
+            if (tripEventsChannel) { Vogyr.unsubscribeFromTripEvents(tripEventsChannel); tripEventsChannel = null; }
+            tripRide = null;
+            tripRecord = null;
+            tripRequests = [];
+            tripEventsCache = [];
+        }
+
+        function renderTripModal() {
+            const body = document.getElementById('trip-modal-body');
+            const esc = (s) => Vogyr.escapeHtml(s);
+            if (!tripRide) { body.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">Ride not found.</p>'; return; }
+
+            const status = tripRecord ? tripRecord.status : 'scheduled';
+            const steps = ['scheduled', 'en_route', 'arrived', 'completed'];
+            const statusIdx = steps.indexOf(status);
+
+            const stepper = `
+                <div class="trip-stepper">
+                    ${steps.map((s, i) => `
+                        <div class="trip-step ${i < statusIdx ? 'done' : i === statusIdx ? 'active' : ''}">
+                            <div class="dot">${i < statusIdx ? '✓' : i + 1}</div>
+                            ${i === 0 ? 'Scheduled' : i === 1 ? 'En Route' : i === 2 ? 'Arrived' : 'Complete'}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const isDriver = tripRide.driver_id === myUserId;
+            const anyPendingApproval = tripRequests.some(r => r.parent_approval_status === 'pending');
+
+            let actions = '';
+            if (isDriver) {
+                if (anyPendingApproval) {
+                    actions += `<div class="approval-banner" style="margin-top:0;">⏳ Waiting for parent approval. The trip can start once all parents approve you as driver.</div>`;
+                }
+                if (status === 'scheduled' && !anyPendingApproval) {
+                    actions += `<div class="trip-actions"><button class="trip-btn primary" onclick="handleTripAction('start')">▶ Start Trip</button><button class="trip-btn red" onclick="handleTripAction('cancel')">✕ Cancel</button></div>`;
+                } else if (status === 'en_route') {
+                    actions += `<div class="trip-actions"><button class="trip-btn amber" onclick="handleTripAction('arrived')">📍 Mark Arrived</button><button class="trip-btn green" onclick="handleTripAction('complete')">✓ Complete Trip</button></div>`;
+                } else if (status === 'arrived') {
+                    actions += `<div class="trip-actions"><button class="trip-btn green" onclick="handleTripAction('complete')">✓ Complete Trip</button></div>`;
+                }
+            }
+
+            if ((status === 'en_route' || status === 'arrived') && tripRecord) {
+                const stage = status === 'arrived' ? 'dropoff' : 'pickup';
+                actions += `
+                    <div class="trip-actions" style="margin-top:14px;">
+                        <button class="trip-btn green" onclick="handleCheckIn('${stage}')">✅ Check-in (${stage})</button>
+                        <button class="trip-btn slate" onclick="handleCheckOut('${stage}')">🏁 Check-out (${stage})</button>
+                    </div>
+                `;
+            }
+
+            let routeBox = '';
+            if (isDriver) {
+                routeBox = `
+                    <div class="route-plan">
+                        <div style="font-weight:800; margin-bottom:4px;">🗺️ Optimized Pickup Route</div>
+                        <div style="font-size:11px; color:#475569;">Orders pickups from closest to farthest for efficient multiple-player pickup.</div>
+                        <button class="trip-btn primary" style="width:100%; margin-top:10px;" onclick="handleOptimizeRoute()">Optimize Route & Open in Google Maps</button>
+                        <div id="route-result"></div>
+                    </div>
+                `;
+            }
+
+            const embedSrc = Vogyr.getEmbedMapSrc(tripRide.destination);
+            let mapBox = '';
+            if (embedSrc) {
+                mapBox = `<iframe src="${esc(embedSrc)}" style="width:100%; height:220px; border:0; border-radius:12px; margin-top:16px;" loading="lazy" allowfullscreen></iframe>`;
+            } else {
+                mapBox = `<a class="trip-btn primary" style="text-decoration:none; text-align:center; display:block; margin-top:16px;" href="${esc(Vogyr.buildMapSearchUrl(tripRide.destination))}" target="_blank" rel="noopener">🗺️ Open Destination in Google Maps</a>`;
+            }
+
+            let logHtml = '<div class="trip-log"><div style="font-weight:800; font-size:13px; margin-bottom:6px;">Check-in / Check-out Log</div>';
+            if (tripEventsCache.length === 0) {
+                logHtml += '<div style="font-size:12px; color:#94a3b8;">No check-ins recorded yet.</div>';
+            }
+            tripEventsCache.forEach(evt => {
+                const time = evt.created_at ? new Date(evt.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+                const icon = evt.event_type === 'check_in' ? '✅' : '🏁';
+                logHtml += `
+                    <div class="trip-log-item">
+                        <span>${icon}</span>
+                        <div><strong>${esc(evt.participant_name)}</strong> checked ${evt.event_type === 'check_in' ? 'in' : 'out'} at ${evt.event_stage}${evt.location ? ' · ' + esc(evt.location) : ''}</div>
+                        <div style="margin-left:auto; color:#94a3b8;">${esc(time)}</div>
+                    </div>
+                `;
+            });
+            logHtml += '</div>';
+
+            let approvalStatus = '';
+            if (!isDriver && tripRequests.length > 0) {
+                const pStatus = tripRequests[0].parent_approval_status;
+                if (pStatus === 'approved') approvalStatus = `<div class="approval-banner">🛡️ <strong>Parent approved.</strong> Live trip tracking is active for this ride.</div>`;
+                else if (pStatus === 'not_required') approvalStatus = `<div class="approval-banner">🛡️ This ride is flagged as not requiring parental approval.</div>`;
+                else if (pStatus === 'pending') approvalStatus = `<div class="approval-banner" style="background:#fffbeb; border-color:#fde68a; color:#92400e;">⏳ <strong>Awaiting your approval.</strong> Go back and approve the driver to enable live trip tracking.</div>`;
+                else if (pStatus === 'denied') approvalStatus = `<div class="approval-banner" style="background:#fef2f2; border-color:#fecaca; color:#b91c1c;">🚫 <strong>Driver not approved.</strong> This match should not proceed.</div>`;
+            }
+
+            body.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div>
+                        <div style="font-weight:800; font-size:16px; color:var(--primary-dark);">${esc(tripRide.destination || 'Destination')}</div>
+                        <div style="font-size:12px; color:var(--text-muted);">${formatDateUS(tripRide.date)} · Departs ${esc(tripRide.time)}</div>
+                    </div>
+                    <div style="font-size:12px; font-weight:800; color:${status === 'completed' ? '#10b981' : status === 'cancelled' ? '#ef4444' : 'var(--primary)'}; text-transform:capitalize;">${esc(status)}</div>
+                </div>
+                ${stepper}
+                ${approvalStatus}
+                ${actions}
+                <div id="trip-weather"></div>
+                ${routeBox}
+                ${mapBox}
+                ${logHtml}
+            `;
+
+            loadTripWeather();
+        }
+
+        async function loadTripWeather() {
+            const box = document.getElementById('trip-weather');
+            if (!box || !tripRide) return;
+            const alert = await Vogyr.getWeatherAlert(tripRide.destination, tripRide.date);
+            if (!alert) { box.innerHTML = ''; return; }
+            box.innerHTML = `
+                <div style="background:${alert.level === 'severe' ? '#fef2f2' : '#fffbeb'}; border:1px solid ${alert.level === 'severe' ? '#fecaca' : '#fde68a'}; color:${alert.level === 'severe' ? '#b91c1c' : '#92400e'}; border-radius:12px; padding:12px 16px; font-size:13px; font-weight:600; margin-top:14px;">
+                    ${alert.level === 'severe' ? '🔴' : '🟡'} <strong>Weather alert:</strong> ${esc(alert.message)}
+                </div>
+            `;
+        }
+
+        async function handleTripAction(action) {
+            if (!tripRide) return;
+            let res;
+            if (action === 'start') res = await Vogyr.startTrip(tripRide.id);
+            else if (action === 'arrived') res = await Vogyr.markTripArrived(tripRide.id);
+            else if (action === 'complete') {
+                const confirmed = await VogyrFx.confirm('Complete this trip and mark all riders as dropped off?');
+                if (!confirmed) return;
+                res = await Vogyr.completeTrip(tripRide.id);
+            } else if (action === 'cancel') {
+                const confirmed = await VogyrFx.confirm('Cancel this trip? Riders will be notified.');
+                if (!confirmed) return;
+                res = await Vogyr.cancelTrip(tripRide.id);
+            }
+            if (res && res.success) {
+                VogyrFx.showToast('Trip updated!', 'success');
+                await refreshTripData();
+                renderTripModal();
+            } else if (res) {
+                VogyrFx.showToast(res.message, 'error');
+            }
+        }
+
+        async function handleCheckIn(stage) {
+            if (!tripRecord) return;
+            const confirmed = await VogyrFx.confirm(`Confirm check-in at ${stage}?`);
+            if (!confirmed) return;
+            const res = await Vogyr.logTripEvent(tripRecord.id, 'check_in', stage, tripRide ? tripRide.start_location : '');
+            if (res.success) {
+                VogyrFx.showToast('Check-in recorded!', 'success');
+                await refreshTripData();
+                renderTripModal();
+            } else {
+                VogyrFx.showToast(res.message, 'error');
+            }
+        }
+
+        async function handleCheckOut(stage) {
+            if (!tripRecord) return;
+            const confirmed = await VogyrFx.confirm(`Confirm check-out at ${stage}?`);
+            if (!confirmed) return;
+            const res = await Vogyr.logTripEvent(tripRecord.id, 'check_out', stage, tripRide ? tripRide.destination : '');
+            if (res.success) {
+                VogyrFx.showToast('Check-out recorded!', 'success');
+                await refreshTripData();
+                renderTripModal();
+            } else {
+                VogyrFx.showToast(res.message, 'error');
+            }
+        }
+
+        async function handleOptimizeRoute() {
+            if (!tripRide) return;
+            const box = document.getElementById('route-result');
+            const esc = (s) => Vogyr.escapeHtml(s);
+            box.innerHTML = '<div style="font-size:12px; color:#1e3a8a;">Optimizing pickup order…</div>';
+            const pickups = tripRequests.map(r => r.pickup_location || r.pickupLocation || '').filter(Boolean);
+            if (pickups.length === 0) {
+                box.innerHTML = '<div style="font-size:12px; color:#1e3a8a;">No pickup locations recorded for accepted passengers yet.</div>';
+                return;
+            }
+            const result = await Vogyr.optimizePickupOrder(tripRide.start_location, tripRide.destination, pickups);
+            const dirsUrl = Vogyr.buildDirectionsUrl(tripRide.start_location, tripRide.destination, result.ordered);
+            box.innerHTML = `
+                <ol>${result.ordered.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+                <a class="trip-btn primary" style="text-decoration:none; text-align:center; display:block; margin-top:10px;" href="${esc(dirsUrl)}" target="_blank" rel="noopener">Open Optimized Route in Google Maps</a>
+            `;
+        }
+
+        // ── Calendar export ─────────────────────────────────────
+
+        function addMinutesToTime(timeStr, mins) {
+            if (!timeStr) return '23:59';
+            const [h, m] = timeStr.split(':').map(Number);
+            const total = (h * 60 + m + mins) % 1440;
+            return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+        }
+
+        function exportRideToCalendar(rideId) {
+            const ride = allRidesCache.find(r => r.id === rideId);
+            if (!ride) return;
+            const reqs = allRequestsCache.filter(r => r.ride_id === rideId && r.status === 'accepted');
+            const riders = reqs.map(r => r.rider_name || 'Passenger').join(', ');
+            const title = `Carpool: ${ride.destination}`;
+            const description = `Vogyr carpool with ${ride.driver_name || 'the driver'}. Riders: ${riders || 'You'}.${ride.vehicle_info ? ' Vehicle: ' + ride.vehicle_info : ''}`;
+            Vogyr.downloadICS({
+                title,
+                startDate: ride.date,
+                startTime: ride.time,
+                endTime: addMinutesToTime(ride.time, 90),
+                location: `${ride.start_location || ''} → ${ride.destination}`,
+                description
+            });
+            VogyrFx.showToast('Calendar event downloaded. Open the .ics file to add it.', 'success');
+        }
+
+        // ── Reports ─────────────────────────────────────────────
+
+        function openReportModal(subjectId, subjectName, rideId) {
+            document.getElementById('report-subject-id').value = subjectId || '';
+            document.getElementById('report-subject-name').value = subjectName || '';
+            document.getElementById('report-ride-id').value = rideId || '';
+            document.getElementById('report-description').value = '';
+            document.getElementById('report-modal').classList.add('active');
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.remove('active');
+        }
+
+        document.getElementById('report-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            btn.classList.add('is-loading');
+            const res = await Vogyr.submitReport({
+                subjectId: document.getElementById('report-subject-id').value,
+                subjectName: document.getElementById('report-subject-name').value,
+                rideId: document.getElementById('report-ride-id').value,
+                category: document.getElementById('report-category').value,
+                description: document.getElementById('report-description').value
+            });
+            btn.classList.remove('is-loading');
+            if (res.success) {
+                VogyrFx.showToast('Report submitted. Our safety team will follow up.', 'success');
+                closeReportModal();
+                this.reset();
+            } else {
+                VogyrFx.showToast(res.message, 'error');
+            }
+        });
+
         // Cleanup realtime subscriptions on page unload
         window.addEventListener('beforeunload', () => {
             if (requestsChannel) {
@@ -775,6 +1353,14 @@
             if (chatChannel) {
                 Vogyr.unsubscribeFromMessages(chatChannel);
                 chatChannel = null;
+            }
+            if (tripChannel) {
+                Vogyr.unsubscribeFromTrips(tripChannel);
+                tripChannel = null;
+            }
+            if (tripEventsChannel) {
+                Vogyr.unsubscribeFromTripEvents(tripEventsChannel);
+                tripEventsChannel = null;
             }
         });
     </script>

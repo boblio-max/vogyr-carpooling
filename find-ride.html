@@ -277,9 +277,65 @@
                     <textarea id="modal-message" placeholder="e.g., Hi Sarah! This is Nikhil. My son is on the same PBL squad as yours. Could you pick him up at Bothell Park & Ride tomorrow?" style="width: 100%; height: 100px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family:'Inter', sans-serif; resize: none; font-size:14px; outline:none; transition: border-color 0.2s;" required></textarea>
                 </div>
 
+                <div class="form-group">
+                    <label class="checkbox-line">
+                        <input type="checkbox" id="modal-is-minor">
+                        <span>This ride is for a <strong>minor (under 18)</strong>.</span>
+                    </label>
+                </div>
+
+                <div id="modal-minor-fields" style="display:none; border:1.5px solid #e2e8f0; border-radius:12px; padding:16px; margin-top:12px; background:#f8fafc;">
+                    <div class="form-group">
+                        <label>Number of Riders</label>
+                        <input type="number" id="modal-rider-count" min="1" max="8" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-line" style="color:#1e3a8a;">
+                            <input type="checkbox" id="modal-parent-consent" required>
+                            <span>I am the parent/guardian and I authorize my child to ride with this driver. I understand a verified driver and live trip tracking will be required.</span>
+                        </label>
+                    </div>
+                </div>
+
                 <div style="display: flex; gap: 12px; margin-top: 24px;">
                     <button type="button" class="btn btn-secondary" onclick="closeRequestModal()" style="margin: 0;">Cancel</button>
                     <button type="submit" class="btn btn-primary" style="margin: 0; background: #10b981; border: none; box-shadow: none;">Send Match Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Report modal -->
+    <div class="modal-overlay" id="report-modal">
+        <div class="modal-card">
+            <h3 style="font-size: 20px; font-weight: 800; color: var(--primary-dark); margin-bottom: 12px;">Report a Safety Concern</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">Your report is private and reviewed by the Vogyr safety team.</p>
+
+            <form id="report-form">
+                <input type="hidden" id="report-subject-id">
+                <input type="hidden" id="report-ride-id">
+                <input type="hidden" id="report-subject-name">
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="report-category">
+                        <option value="unsafe_driving">Unsafe driving</option>
+                        <option value="inappropriate_behavior">Inappropriate behavior</option>
+                        <option value="late_no_show">Late or no-show</option>
+                        <option value="vehicle_issue">Vehicle issue</option>
+                        <option value="contact_issue">Contact / communication issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Describe what happened</label>
+                    <textarea id="report-description" placeholder="Provide as much detail as possible — date, time, and what occurred." style="width: 100%; height: 110px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family:'Inter', sans-serif; resize: none; font-size:14px; outline:none; transition: border-color 0.2s;" required></textarea>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeReportModal()" style="margin: 0;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="margin: 0; background: #ef4444; border: none; box-shadow: none;">Submit Report</button>
                 </div>
             </form>
         </div>
@@ -293,6 +349,7 @@
     <script>
         let currentUser = null;
         let allRidesCache = [];
+        let verifiedDrivers = new Set();
 
         window.toggleSidebar = function() {
             document.getElementById('sidebar').classList.toggle('open');
@@ -320,8 +377,15 @@
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
-            // Cache rides for modal use
+            // Cache rides + verified drivers for display
             allRidesCache = await Vogyr.getAllRides();
+            verifiedDrivers = await Vogyr.getVerifiedDriverIds();
+
+            // Minor request toggle
+            document.getElementById('modal-is-minor').addEventListener('change', function() {
+                document.getElementById('modal-minor-fields').style.display = this.checked ? 'block' : 'none';
+                document.getElementById('modal-parent-consent').required = this.checked;
+            });
 
             // Auto-retrieve pending landing page searches
             const pendingSearch = sessionStorage.getItem('vogyr_search_pending');
@@ -356,18 +420,59 @@
                 const id = document.getElementById('modal-ride-id').value;
                 const pickup = document.getElementById('modal-pickup').value;
                 const message = document.getElementById('modal-message').value;
+                const isMinor = document.getElementById('modal-is-minor').checked;
+                const riderCount = parseInt(document.getElementById('modal-rider-count').value) || 1;
 
-                const res = await Vogyr.requestRide(id, pickup, message);
+                const res = await Vogyr.requestRide(id, pickup, message, { isMinor, riderCount });
 
                 if (res.success) {
-                    VogyrFx.showToast('Ride request sent to driver! You will be notified once accepted.', 'success');
+                    VogyrFx.showToast(
+                        res.request.parent_approval_status === 'pending'
+                            ? 'Ride request sent to driver! As a parent you will approve the driver before finalizing.'
+                            : 'Ride request sent to driver! You will be notified once accepted.',
+                        'success'
+                    );
                     closeRequestModal();
                     setTimeout(() => { window.location.href = 'matches.html'; }, 1000);
                 } else {
                     VogyrFx.showToast(res.message, 'error');
                 }
             });
+
+            // Report form submit
+            document.getElementById('report-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button[type="submit"]');
+                btn.classList.add('is-loading');
+                const res = await Vogyr.submitReport({
+                    subjectId: document.getElementById('report-subject-id').value,
+                    subjectName: document.getElementById('report-subject-name').value,
+                    rideId: document.getElementById('report-ride-id').value,
+                    category: document.getElementById('report-category').value,
+                    description: document.getElementById('report-description').value
+                });
+                btn.classList.remove('is-loading');
+                if (res.success) {
+                    VogyrFx.showToast('Report submitted. Our safety team will follow up.', 'success');
+                    closeReportModal();
+                    this.reset();
+                } else {
+                    VogyrFx.showToast(res.message, 'error');
+                }
+            });
         })();
+
+        window.openReportModal = function(subjectId, subjectName, rideId) {
+            document.getElementById('report-subject-id').value = subjectId || '';
+            document.getElementById('report-subject-name').value = subjectName || '';
+            document.getElementById('report-ride-id').value = rideId || '';
+            document.getElementById('report-description').value = '';
+            document.getElementById('report-modal').classList.add('active');
+        };
+
+        window.closeReportModal = function() {
+            document.getElementById('report-modal').classList.remove('active');
+        };
 
         async function executeSearch(params) {
             const results = await Vogyr.findRides(params);
@@ -393,12 +498,16 @@
                 card.className = 'ride-card';
                 card.dataset.rideId = ride.id;
                 card.dataset.defaultPickup = params.pickup || '';
+                const isVerified = verifiedDrivers.has(ride.driver_id);
+                const verifiedBadge = isVerified
+                    ? `<span class="verified-chip" title="License & insurance verified">✓ Verified Driver</span>`
+                    : `<span class="verified-chip muted" title="Driver verification pending">Pending Verification</span>`;
                 card.innerHTML = `
                     <div class="ride-card-header">
                         <div class="ride-card-driver">
                             <img src="${esc(ride.driver_avatar || '')}" alt="Driver" class="ride-card-avatar">
                             <div>
-                                <div class="ride-card-name">${esc(ride.driver_name || 'Driver')}</div>
+                                <div class="ride-card-name">${esc(ride.driver_name || 'Driver')} ${verifiedBadge}</div>
                                 <div style="font-size:11px; color:#64748b;">${esc(ride.club || '')}</div>
                             </div>
                         </div>
@@ -422,6 +531,7 @@
                         <span>Departs: ${esc(ride.time || '')}</span>
                         <button class="request-match-btn" style="background:var(--primary); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer;">Request Match</button>
                     </div>
+                    <button class="report-driver-btn" data-driver-id="${esc(ride.driver_id)}" data-driver-name="${esc(ride.driver_name || '')}" data-ride-id="${esc(ride.id)}" style="margin-top:10px; background:none; border:none; color:#94a3b8; font-size:11px; font-weight:700; cursor:pointer; text-decoration:underline;">Report safety concern</button>
                 `;
                 container.appendChild(card);
             });
@@ -430,6 +540,12 @@
                 btn.addEventListener('click', (e) => {
                     const card = e.target.closest('.ride-card');
                     openRequestModal(card.dataset.rideId, card.dataset.defaultPickup);
+                });
+            });
+            container.querySelectorAll('.report-driver-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const b = e.target.closest('.report-driver-btn');
+                    window.openReportModal(b.dataset.driverId, b.dataset.driverName, b.dataset.rideId);
                 });
             });
         }

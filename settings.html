@@ -246,6 +246,115 @@
                             </div>
                         </div>
 
+                        <!-- Driver Verification -->
+                        <div class="settings-card">
+                            <h3>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                Driver Verification (License & Insurance)
+                            </h3>
+
+                            <div class="verif-status-banner" id="verif-status-banner" style="display:none;"></div>
+
+                            <form id="verification-form">
+                                <div class="form-group">
+                                    <label>Full Legal Name</label>
+                                    <input type="text" id="verif-name" placeholder="Name as it appears on your license" required>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Driver's License Number</label>
+                                        <input type="text" id="verif-license" placeholder="e.g., WDL-123-456-789" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>License Issuing State</label>
+                                        <input type="text" id="verif-license-state" placeholder="e.g., WA" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>License Expiry Date</label>
+                                        <input type="date" id="verif-license-exp" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Insurance Provider</label>
+                                        <input type="text" id="verif-insurance" placeholder="e.g., State Farm" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Insurance Policy Number</label>
+                                        <input type="text" id="verif-insurance-policy" placeholder="Policy #" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Insurance Expiry Date</label>
+                                        <input type="date" id="verif-insurance-exp" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Vehicle Make & Model</label>
+                                        <input type="text" id="verif-vehicle-make" placeholder="e.g., Tesla Model Y">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>License Plate</label>
+                                        <input type="text" id="verif-vehicle-plate" placeholder="e.g., PBL-GO">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="checkbox-line">
+                                        <input type="checkbox" id="verif-bg-consent" required>
+                                        <span>I consent to a background check for the safety of minor passengers.</span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="background:#17309e; border:none; width:100%; box-shadow:none;">Submit Verification Info</button>
+                            </form>
+                        </div>
+
+                        <!-- Trusted Contacts -->
+                        <div class="settings-card">
+                            <h3>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                Trusted Contacts (Emergency)
+                            </h3>
+                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
+                                These contacts can be reached if your child's ride is late or needs help.
+                            </p>
+
+                            <div class="tc-list" id="tc-list">
+                                <p style="font-size:13px; color:var(--text-muted);">No trusted contacts added yet.</p>
+                            </div>
+
+                            <form id="tc-form" style="margin-top:16px;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Contact Name</label>
+                                        <input type="text" id="tc-name" placeholder="e.g., Grandma Maria" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Phone</label>
+                                        <input type="tel" id="tc-phone" placeholder="(425) 555-0100" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Relationship</label>
+                                    <select id="tc-relationship">
+                                        <option value="Grandparent">Grandparent</option>
+                                        <option value="Guardian">Guardian</option>
+                                        <option value="Coach">Coach</option>
+                                        <option value="Neighbor">Neighbor</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-secondary" style="width:100%; margin:0;">Add Trusted Contact</button>
+                            </form>
+                        </div>
+
                         <!-- Match Preferences -->
                         <div class="settings-card">
                             <h3>
@@ -388,6 +497,135 @@
                         VogyrFx.showToast('Profile photo updated! Save changes to persist.', 'info');
                     };
                     reader.readAsDataURL(file);
+                }
+            });
+
+            // ── Driver Verification ──
+            const esc = (s) => Vogyr.escapeHtml(s);
+            const verif = await Vogyr.getMyVerification();
+            const verifBanner = document.getElementById('verif-status-banner');
+
+            function renderVerifBanner(v) {
+                if (!v) { verifBanner.style.display = 'none'; return; }
+                const statusMap = {
+                    pending: { label: 'Pending Review', color: '#b45309', bg: '#fef3c7', icon: '⏳' },
+                    verified: { label: 'Verified', color: '#047857', bg: '#d1fae5', icon: '✅' },
+                    rejected: { label: 'Needs Correction', color: '#b91c1c', bg: '#fee2e2', icon: '⚠️' }
+                };
+                const s = statusMap[v.status] || statusMap.pending;
+                verifBanner.style.display = 'block';
+                verifBanner.style.background = s.bg;
+                verifBanner.style.color = s.color;
+                verifBanner.innerHTML = `${s.icon} <strong>${s.label}</strong> — submitted ${v.updated_at ? new Date(v.updated_at).toLocaleDateString() : ''}. ${
+                    v.status === 'verified' ? 'You are cleared to transport minors.'
+                    : v.status === 'rejected' ? 'Please correct your details below and resubmit.'
+                    : 'Our safety team reviews submissions, usually within 24–48 hours.'}`;
+            }
+            renderVerifBanner(verif);
+
+            if (verif) {
+                document.getElementById('verif-name').value = verif.full_legal_name || '';
+                document.getElementById('verif-license').value = verif.license_number || '';
+                document.getElementById('verif-license-state').value = verif.license_state || '';
+                document.getElementById('verif-license-exp').value = verif.license_expiry || '';
+                document.getElementById('verif-insurance').value = verif.insurance_provider || '';
+                document.getElementById('verif-insurance-policy').value = verif.insurance_policy_number || '';
+                document.getElementById('verif-insurance-exp').value = verif.insurance_expiry || '';
+                document.getElementById('verif-vehicle-make').value = verif.vehicle_make_model || (currentUser.vehicle ? currentUser.vehicle.make : '');
+                document.getElementById('verif-vehicle-plate').value = verif.vehicle_plate || (currentUser.vehicle ? currentUser.vehicle.plate : '');
+                document.getElementById('verif-bg-consent').checked = verif.background_consent;
+            } else if (currentUser.vehicle) {
+                document.getElementById('verif-vehicle-make').value = currentUser.vehicle.make || '';
+                document.getElementById('verif-vehicle-plate').value = currentUser.vehicle.plate || '';
+            }
+
+            document.getElementById('verification-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const expiry = (id) => document.getElementById(id).value;
+                if (expiry('verif-license-exp') && new Date(expiry('verif-license-exp')) < new Date()) {
+                    VogyrFx.showToast('Your license appears to be expired. Please correct it.', 'error');
+                    return;
+                }
+                if (expiry('verif-insurance-exp') && new Date(expiry('verif-insurance-exp')) < new Date()) {
+                    VogyrFx.showToast('Your insurance appears to be expired. Please correct it.', 'error');
+                    return;
+                }
+                const btn = this.querySelector('button[type="submit"]');
+                btn.classList.add('is-loading');
+                const res = await Vogyr.submitVerification({
+                    fullLegalName: document.getElementById('verif-name').value,
+                    licenseNumber: document.getElementById('verif-license').value,
+                    licenseState: document.getElementById('verif-license-state').value,
+                    licenseExpiry: expiry('verif-license-exp') || null,
+                    insuranceProvider: document.getElementById('verif-insurance').value,
+                    insurancePolicyNumber: document.getElementById('verif-insurance-policy').value,
+                    insuranceExpiry: expiry('verif-insurance-exp') || null,
+                    vehicleMakeModel: document.getElementById('verif-vehicle-make').value,
+                    vehiclePlate: document.getElementById('verif-vehicle-plate').value,
+                    backgroundConsent: document.getElementById('verif-bg-consent').checked
+                });
+                btn.classList.remove('is-loading');
+                if (res.success) {
+                    VogyrFx.showToast('Verification info submitted! Our safety team will review it.', 'success');
+                    renderVerifBanner(res.verification);
+                } else {
+                    VogyrFx.showToast(res.message, 'error');
+                }
+            });
+
+            // ── Trusted Contacts ──
+            async function renderTrustedContacts() {
+                const list = document.getElementById('tc-list');
+                const contacts = await Vogyr.getTrustedContacts();
+                if (contacts.length === 0) {
+                    list.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">No trusted contacts added yet.</p>';
+                    return;
+                }
+                list.innerHTML = '';
+                contacts.forEach(c => {
+                    const item = document.createElement('div');
+                    item.className = 'tc-item';
+                    item.innerHTML = `
+                        <div class="tc-avatar">${esc(c.name.charAt(0).toUpperCase())}</div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:13px; font-weight:800; color:var(--text-dark);">${esc(c.name)}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">${esc(c.relationship || '')} · ${esc(c.phone)}</div>
+                        </div>
+                        <button class="tc-remove-btn" data-id="${esc(c.id)}" aria-label="Remove contact">✕</button>
+                    `;
+                    list.appendChild(item);
+                });
+                list.querySelectorAll('.tc-remove-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const confirmed = await VogyrFx.confirm('Remove this trusted contact?');
+                        if (!confirmed) return;
+                        const res = await Vogyr.removeTrustedContact(btn.dataset.id);
+                        if (res.success) {
+                            VogyrFx.showToast('Trusted contact removed.', 'info');
+                            renderTrustedContacts();
+                        } else {
+                            VogyrFx.showToast(res.message, 'error');
+                        }
+                    });
+                });
+            }
+            await renderTrustedContacts();
+
+            document.getElementById('tc-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const name = document.getElementById('tc-name').value;
+                const phone = document.getElementById('tc-phone').value;
+                if (!/^[\d\s\-\(\)\+\.]{7,20}$/.test(phone)) {
+                    VogyrFx.showToast('Please enter a valid phone number.', 'error');
+                    return;
+                }
+                const res = await Vogyr.addTrustedContact(name, phone, document.getElementById('tc-relationship').value);
+                if (res.success) {
+                    this.reset();
+                    VogyrFx.showToast('Trusted contact added!', 'success');
+                    renderTrustedContacts();
+                } else {
+                    VogyrFx.showToast(res.message, 'error');
                 }
             });
 

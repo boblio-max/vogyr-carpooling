@@ -4,6 +4,36 @@ All notable changes to this project are documented here. Dates are in YYYY-MM-DD
 
 ## [Unreleased]
 
+### Added — Coach Dashboard & Academy Management
+
+- **Coach Dashboard (`coach.html`)**. Staff-only overview: 7 stat cards, today's practice panel, attendance doughnut + weekly bar charts (Chart.js), and real-time notifications/requests/attendance/practices. Non-staff are redirected to `dashboard.html`.
+- **Practice management (`practice.html`)**. Schedule practices (date, time, location, team), view today's expected/confirmed/waiting/absent/driver/pending summary with an estimated attendance % bar, toggle per-player attendance (Yes/No/Pending), export `.ics` for the practice, and set the attendance-alert threshold.
+- **Team roster (`roster.html`)**. Searchable, filterable roster with player, attendance, assigned ride, assigned driver, emergency contact, and parent columns. Add/edit/remove players; linked to attendance and ride data via `getRosterView`.
+- **Ride management (`rides.html`)**. Active requests table (rider, destination, date/time, driver, status) with Reassign and Cancel actions plus a Ride History tab. Reassign moves an accepted/pending request to another available ride with atomic seat handling.
+- **Statistics (`analytics.html`)**. Attendance by week and by month (bar charts), ride completion doughnut, average volunteer drivers per practice, total rides coordinated, and a most-active-drivers leaderboard.
+- **Academy admin (`academy.html`)**. Admin-only page for club settings (name + attendance-alert threshold via `academy_settings`) and role management (`getCoaches` / `setUserRole`). Non-admins are redirected.
+- **Player RSVP widget** on `dashboard.html`. Members linked to a player on the roster see today's practice with Yes / No / Maybe buttons (`setMyAttendance`). Staff see the Coach Tools sidebar section (Coach Dashboard, Today's Practice, Team Roster, Ride Management, Statistics, and Academy for admins).
+- **Ride-flow ↔ attendance sync.** `requestRide` records a pending attendance entry and notifies coaches ("ride needed"); `acceptRequest` marks the player attending; `declineRequest` reverts to pending; `cancelTrip` notifies coaches of a driver cancellation. Existing driver decisions are never overridden.
+- **Coach alerts.** `_maybeSendAttendanceAlert` notifies coaches when confirmed attendance drops below the configured threshold; **calendar sync** extended with practice `.ics` exports.
+- **New migration** `scripts/migrations/004_academy_management.sql` — creates `players`, `practices`, `attendance`, `academy_settings`, adds coach/admin read+update RLS on `requests` and `rides` within a club, staff+self policies for the new tables, and Realtime publications. Run in the Supabase SQL editor.
+- **New pages/styles**: `coach.html`, `practice.html`, `roster.html`, `rides.html`, `analytics.html`, `academy.html`, and `academy.css` (staff action cards, attendance summary, status badges, attendance switch, charts grid, driver leaderboard, coach rows, reassign modal).
+
+### Added — Youth-Safety Feature Set
+
+- **Parent approval for rides.** Requests for minors are flagged (`parent_approval_status`), the requesting parent must consent in the request modal, and the driver's acceptance is only finalized after the parent approves the specific driver on the Matches page. Drivers cannot start a trip until approval is recorded.
+- **Driver verification.** New `driver_verifications` table stores license, insurance, vehicle, and background-consent details. Settings page has a full verification form with status banner (pending / verified / needs correction). Verified drivers get a "✓ Verified Driver" chip across search results, previews, and the dashboard.
+- **Live trip status.** New `trips` table tracks scheduled → en route → arrived → completed / cancelled. Drivers control status from a Live Trip modal; the dashboard shows an "Live Trips" panel that updates in real time via Supabase Realtime.
+- **Check-in / check-out confirmation.** New `trip_events` table records who checked in/out at pickup/dropoff. Drivers and parents both confirm, building an auditable log shown inside the Live Trip modal.
+- **Trusted contacts.** New `trusted_contacts` table + management UI in Settings (add / remove emergency contacts).
+- **Report system.** New `reports` table + report modal on search results and matches. Categories cover unsafe driving, inappropriate behavior, no-show, vehicle issues, and more.
+- **Route optimization.** Nearest-neighbor pickup ordering for multiple players, with a "Open Optimized Route in Google Maps" directions link (multi-waypoint, no API key required).
+- **AI ride matching improvements.** Smart matches now exclude already-requested rides more reliably and surface verified drivers; results show verification state.
+- **Google Maps integration.** Key-free Google Maps directions/search links everywhere; optional `GOOGLE_MAPS_API_KEY` in `config.template.js` enables an embedded map in the Live Trip modal.
+- **Weather alerts.** Uses the free Open-Meteo API (no key) to surface weather advisories for a ride's destination + date on the offer form, Live Trip modal, and search.
+- **Calendar sync.** "Add to Calendar" buttons on Matches download a `.ics` file for accepted rides.
+- **New migration** `scripts/migrations/003_safety_features.sql` (run in Supabase SQL editor) — creates the new tables, adds `rides.status` and the parent-approval columns on `requests`, enables RLS + Realtime.
+- **Bug fix (`dashboard.html`)**: missing `</script>` tag before the Vercel analytics snippet (pre-existing) is now closed.
+
 ### Security
 - **Removed hardcoded Supabase anon key** from `supabase.js`. The key was previously committed in plaintext and must be considered compromised — rotate it in the Supabase dashboard (Settings → API → Roll anon key).
 - **New config pattern**: Supabase credentials now live in `config.js` (loaded before `supabase.js`) via `window.__VOGYR_CONFIG__`. `config.js` must be added to `.gitignore`. `config.template.js` is the safe placeholder that ships with the repo.

@@ -14,6 +14,7 @@
     <title>Vogyr - Member Dashboard</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="academy.css">
 </head>
 <body class="dashboard-body">
 
@@ -91,6 +92,67 @@
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                     </svg>
                     <span>Feedback</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label" id="coach-sidebar-label" style="display: none;">Coach Tools</div>
+        <ul class="sidebar-menu" id="coach-sidebar-menu" style="display: none;">
+            <li class="sidebar-item">
+                <a href="coach.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21V7"/>
+                        <path d="M12 21a9 9 0 0 0 9-9v-2a9 9 0 0 0-9-9 9 9 0 0 0-9 9v2a9 9 0 0 0 9 9z"/>
+                    </svg>
+                    <span>Coach Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="practice.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span>Today's Practice</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="roster.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                    </svg>
+                    <span>Team Roster</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="rides.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 3h15v13H1z"/>
+                        <path d="M16 8h4l3 3v5h-7V8z"/>
+                        <circle cx="5.5" cy="18.5" r="2.5"/>
+                        <circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                    <span>Ride Management</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="analytics.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"/>
+                        <line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                    <span>Statistics</span>
+                </a>
+            </li>
+            <li class="sidebar-item" id="sidebar-academy-link" style="display: none;">
+                <a href="academy.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+                        <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+                    </svg>
+                    <span>Academy</span>
                 </a>
             </li>
         </ul>
@@ -228,6 +290,17 @@
                         </div>
                     </div>
 
+                    <!-- Active trips -->
+                    <div class="dashboard-panel-card">
+                        <div class="panel-header">
+                            <h3>Live Trips</h3>
+                            <a href="matches.html" class="panel-link">Manage</a>
+                        </div>
+                        <div class="match-card-list" id="active-trips-container">
+                            <p style="color: var(--text-muted); font-size: 14px;">No active trips right now. Live trip tracking appears here when a carpool is underway.</p>
+                        </div>
+                    </div>
+
                     <!-- Smart matches -->
                     <div class="dashboard-panel-card">
                         <div class="panel-header">
@@ -243,7 +316,18 @@
 
                 <!-- RIGHT COLUMN -->
                 <div class="right-col">
-                    
+
+                    <!-- My Practice RSVP -->
+                    <div class="dashboard-panel-card" id="practice-rsvp-card" style="display: none;">
+                        <div class="panel-header">
+                            <h3>Next Practice</h3>
+                            <a href="practice.html" class="panel-link">View</a>
+                        </div>
+                        <div id="practice-rsvp-body">
+                            <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">Loading...</p>
+                        </div>
+                    </div>
+
                     <!-- Pending requests -->
                     <div class="dashboard-panel-card">
                         <div class="panel-header">
@@ -281,6 +365,7 @@
     <script>
         let notifChannel = null;
         let requestsChannel = null;
+        let tripChannel = null;
 
         function formatDateUS(dateStr) {
             if (!dateStr) return '';
@@ -341,6 +426,12 @@
             sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
+
+            // Verified driver badge
+            const verification = await Vogyr.getMyVerification();
+            if (verification && verification.status === 'verified') {
+                document.getElementById('sidebar-role').textContent = `${currentUser.role} · ✓ Verified Driver`;
+            }
 
             // Render Header Badges
             const clubText = document.getElementById('user-club-badge');
@@ -407,6 +498,39 @@
                 badge.style.display = 'flex';
                 document.querySelector('.notification-bell-btn').classList.add('has-unread');
             }
+
+            // Render Active Trips
+            async function renderActiveTrips() {
+                const container = document.getElementById('active-trips-container');
+                const esc = (s) => Vogyr.escapeHtml(s);
+                const activeTrips = await Vogyr.getActiveTrips();
+                if (activeTrips.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">No active trips right now. Live trip tracking appears here when a carpool is underway.</p>';
+                    return;
+                }
+                container.innerHTML = '';
+                const statusLabel = { scheduled: 'Scheduled', en_route: 'En Route', arrived: 'Arrived' };
+                activeTrips.forEach(t => {
+                    const ride = t.rides || {};
+                    const item = document.createElement('div');
+                    item.className = 'request-item';
+                    item.innerHTML = `
+                        <div class="request-user-info">
+                            <div style="width:34px; height:34px; border-radius:50%; background:#17309e; color:white; display:flex; align-items:center; justify-content:center; font-size:15px;">🚗</div>
+                            <div>
+                                <div style="font-size:13px; font-weight:700;">${esc(ride.destination || 'Trip')}</div>
+                                <div style="font-size:11px; color:#64748b;">${formatDateUS(ride.date)} · ${esc(ride.time)}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <span class="trip-status-pill ${esc(t.status)}">${esc(statusLabel[t.status] || t.status)}</span>
+                            <a href="matches.html" style="font-size:11px; font-weight:800; color:var(--primary); text-decoration:none;">View →</a>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+            await renderActiveTrips();
 
             // Render Smart Recommendations
             const recs = await Vogyr.findSmartMatches();
@@ -508,6 +632,59 @@
                 });
             }
 
+            // ── Staff sidebar links ─────────────────────────────
+            if (Vogyr.isStaffRole(currentUser.role)) {
+                document.getElementById('coach-sidebar-label').style.display = '';
+                document.getElementById('coach-sidebar-menu').style.display = '';
+                if (currentUser.role === 'admin') document.getElementById('sidebar-academy-link').style.display = '';
+            }
+
+            // ── My Practice RSVP widget ─────────────────────────
+            (async function renderPracticeRsvp() {
+                const practiceStatus = await Vogyr.getMyPracticeStatus();
+                const card = document.getElementById('practice-rsvp-card');
+                if (!practiceStatus || !practiceStatus.practice) return;
+                card.style.display = '';
+
+                const body = document.getElementById('practice-rsvp-body');
+                const p = practiceStatus.practice;
+                const status = practiceStatus.status || 'pending';
+                const isStaff = Vogyr.isStaffRole(currentUser.role);
+                const playerName = practiceStatus.player ? practiceStatus.player.full_name : (currentUser.role === 'parent' ? 'your child' : 'you');
+
+                const dateLabel = p.date ? new Date(p.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : '';
+                const timeLabel = p.time || '';
+
+                body.innerHTML = `
+                    <div style="font-size:15px; font-weight:800; margin-bottom:4px;">${esc(dateLabel)}</div>
+                    <div style="font-size:12px; color:#64748b; margin-bottom:10px;">${esc(timeLabel)} · ${esc(p.location || '')}</div>
+                    ${isStaff ? '' : `
+                        <div style="font-size:12px; color:#64748b; margin-bottom:10px;">RSVP for ${esc(playerName)}</div>
+                        <div class="att-switch" style="max-width:220px;">
+                            <button class="att-option ${status === 'attending' ? 'active-attending' : ''}" data-att="attending" style="color:#10b981;">Yes</button>
+                            <button class="att-option ${status === 'not_attending' ? 'active-not' : ''}" data-att="not_attending" style="color:#ef4444;">No</button>
+                            <button class="att-option ${status === 'pending' ? 'active-pending' : ''}" data-att="pending" style="color:#f59e0b;">Maybe</button>
+                        </div>
+                    `}
+                `;
+
+                body.querySelectorAll('.att-option').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const value = btn.dataset.att;
+                        const res = await Vogyr.setMyAttendance(p.date, value);
+                        if (res && res.success) {
+                            body.querySelectorAll('.att-option').forEach(b => b.className = 'att-option');
+                            if (value === 'attending') btn.className = 'att-option active-attending';
+                            else if (value === 'not_attending') btn.className = 'att-option active-not';
+                            else btn.className = 'att-option active-pending';
+                            VogyrFx.showToast('RSVP updated!', 'success');
+                        } else {
+                            VogyrFx.showToast((res && res.message) || 'Could not update RSVP.', 'error');
+                        }
+                    });
+                });
+            })();
+
             // Render Timeline
             const timelineContainer = document.getElementById('timeline-container');
             if (notifs.length > 0) {
@@ -553,6 +730,11 @@
                 }
             });
 
+            // Trips: refresh the live trips panel in real-time
+            tripChannel = Vogyr.subscribeToTrips(async () => {
+                await renderActiveTrips();
+            });
+
         })();
 
         function renderIncomingRequestsList(incoming, esc) {
@@ -594,7 +776,9 @@
         window.addEventListener('beforeunload', () => {
             if (notifChannel) { Vogyr.unsubscribeFromNotifications(notifChannel); notifChannel = null; }
             if (requestsChannel) { Vogyr.unsubscribeFromRequests(requestsChannel); requestsChannel = null; }
+            if (tripChannel) { Vogyr.unsubscribeFromTrips(tripChannel); tripChannel = null; }
         });
+    </script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>

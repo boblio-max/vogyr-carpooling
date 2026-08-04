@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vogyr Team Roster — manage players, attendance, and ride assignments.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Vogyr - Team Roster</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="academy.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Dashboard</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Find a Ride</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="offer-ride.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Offer a Ride</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="matches.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>My Matches</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Coach Tools</div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="coach.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V7"/><path d="M12 21a9 9 0 0 0 9-9v-2a9 9 0 0 0-9-9 9 9 0 0 0-9 9v2a9 9 0 0 0 9 9z"/></svg><span>Coach Dashboard</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="practice.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Today's Practice</span></a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="roster.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Team Roster</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="rides.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Ride Management</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="analytics.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Statistics</span></a>
+            </li>
+            <li class="sidebar-item" id="sidebar-academy-link" style="display:none;">
+                <a href="academy.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span>Academy</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Coach</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+        <header class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Team Roster</h1>
+                    <p>Players, attendance, drivers, and emergency contacts</p>
+                </div>
+            </div>
+
+            <div class="dashboard-header-actions">
+                <div class="academy-badge">
+                    <span id="club-badge-icon">🏆</span>
+                    <span id="user-club-badge">No Club</span>
+                </div>
+                <button class="btn btn-primary" id="add-player-btn" style="padding:9px 16px; font-size:13px;">+ Add Player</button>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <input type="search" id="roster-search" placeholder="Search by name, parent, or emergency contact...">
+                <select id="roster-team-filter">
+                    <option value="All">All Teams</option>
+                </select>
+                <select id="roster-attendance-filter">
+                    <option value="All">All Attendance</option>
+                    <option value="attending">Attending</option>
+                    <option value="not_attending">Not Attending</option>
+                    <option value="pending">Pending</option>
+                </select>
+                <select id="roster-ride-filter">
+                    <option value="All">All Ride Status</option>
+                    <option value="none">No Ride</option>
+                    <option value="accepted">Ride Confirmed</option>
+                    <option value="pending">Ride Requested</option>
+                </select>
+                <input type="date" id="roster-date" value="">
+            </div>
+
+            <!-- Roster table -->
+            <div class="academy-table-wrap">
+                <table class="academy-table">
+                    <thead>
+                        <tr>
+                            <th>Player Name</th>
+                            <th>Attendance</th>
+                            <th>Ride Status</th>
+                            <th>Assigned Driver</th>
+                            <th>Emergency Contact</th>
+                            <th>Parent Name</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roster-tbody">
+                        <tr><td colspan="7"><div class="academy-empty">Loading...</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="text-align:center; color:#94a3b8; font-size:13px;" id="roster-count"></div>
+
+        </div>
+    </main>
+
+    <!-- Add / Edit player modal -->
+    <div class="modal-overlay" id="player-modal" style="display:none;">
+        <div class="modal" style="max-width:480px;">
+            <h3 id="player-modal-title" style="font-size:20px; font-weight:800; color:var(--text-dark); margin-bottom:18px;">Add Player</h3>
+            <div class="form-group">
+                <label>Player Name</label>
+                <input type="text" id="player-name" required placeholder="e.g., Maya Chen">
+            </div>
+            <div class="form-group">
+                <label>Team</label>
+                <input type="text" id="player-team" placeholder="e.g., U12">
+            </div>
+            <div class="form-group">
+                <label>Parent Name</label>
+                <input type="text" id="player-parent" placeholder="e.g., Lisa Chen">
+            </div>
+            <div class="form-group">
+                <label>Emergency Contact (phone)</label>
+                <input type="text" id="player-emergency" placeholder="e.g., (555) 123-4567">
+            </div>
+            <div class="form-group">
+                <label>Link to Vogyr account (email, optional)</label>
+                <input type="email" id="player-email" placeholder="player@example.com">
+                <p style="font-size:11px; color:#94a3b8; margin-top:4px;">Links this player to an academy member so attendance syncs automatically from ride requests.</p>
+            </div>
+            <div style="display:flex; gap:12px; margin-top:18px;">
+                <button class="btn btn-primary" id="player-save" style="flex:1;">Save Player</button>
+                <button class="btn btn-secondary" id="player-cancel" style="background:#f1f5f9; border:none;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        let currentUser = null;
+        let rosterRows = [];
+        let editingPlayerId = null;
+
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatDateUS(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+        window.handleLogout = async function() {
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
+            }
+        };
+
+        function attBadge(status) {
+            if (status === 'attending') return '<span class="status-badge attending">Attending</span>';
+            if (status === 'not_attending') return '<span class="status-badge not_attending">Not Attending</span>';
+            return '<span class="status-badge pending">Pending</span>';
+        }
+
+        function rideBadge(status) {
+            if (!status || status === 'none') return '<span class="status-badge none">No Ride</span>';
+            if (status === 'accepted') return '<span class="status-badge accepted">Confirmed</span>';
+            if (status === 'pending') return '<span class="status-badge pending">Requested</span>';
+            return `<span class="status-badge ${esc(status)}">${esc(status)}</span>`;
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById('roster-search').value || '').toLowerCase();
+            const team = document.getElementById('roster-team-filter').value;
+            const att = document.getElementById('roster-attendance-filter').value;
+            const ride = document.getElementById('roster-ride-filter').value;
+
+            const filtered = rosterRows.filter(r => {
+                if (team !== 'All' && r.team !== team) return false;
+                if (att !== 'All' && r.attendance !== att) return false;
+                if (ride === 'none' && !(r.rideStatus === 'none' || !r.rideStatus)) return false;
+                if (ride === 'accepted' && r.rideStatus !== 'accepted') return false;
+                if (ride === 'pending' && r.rideStatus !== 'pending') return false;
+                if (q) {
+                    const hay = `${r.name} ${r.parentName} ${r.emergencyContact}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+            renderTable(filtered);
+        }
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('roster-tbody');
+            document.getElementById('roster-count').textContent = `${rows.length} player${rows.length === 1 ? '' : 's'}`;
+            tbody.innerHTML = '';
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="academy-empty">No players match your filters.</div></td></tr>';
+                return;
+            }
+            rows.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><div class="cell-primary">${esc(r.name)}</div><div style="font-size:11px; color:#64748b;">${esc(r.team || '')}</div></td>
+                    <td>${attBadge(r.attendance)}</td>
+                    <td>${rideBadge(r.rideStatus)}<div style="font-size:11px; color:#64748b; margin-top:3px;">${esc(r.rideDestination || '')}</div></td>
+                    <td style="font-size:12px;">${esc(r.assignedDriver || '—')}</td>
+                    <td style="font-size:12px;">${esc(r.emergencyContact || '—')}</td>
+                    <td style="font-size:12px;">${esc(r.parentName || '—')}</td>
+                    <td>
+                        <button class="btn-edit-player" data-id="${esc(r.id)}" style="padding:6px 12px; background:var(--primary-light); color:var(--primary); border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Edit</button>
+                        <button class="btn-remove-player" data-id="${esc(r.id)}" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer; margin-left:6px;">Remove</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+            tbody.querySelectorAll('.btn-edit-player').forEach(btn => {
+                btn.addEventListener('click', () => openPlayerModal(rows.find(r => r.id === btn.dataset.id)));
+            });
+            tbody.querySelectorAll('.btn-remove-player').forEach(btn => {
+                btn.addEventListener('click', () => removePlayer(btn.dataset.id));
+            });
+        }
+
+        function openPlayerModal(player) {
+            editingPlayerId = player ? player.id : null;
+            document.getElementById('player-modal-title').textContent = player ? 'Edit Player' : 'Add Player';
+            document.getElementById('player-name').value = player ? player.name : '';
+            document.getElementById('player-team').value = player ? player.team : '';
+            document.getElementById('player-parent').value = player ? player.parentName : '';
+            document.getElementById('player-emergency').value = player ? player.emergencyContact : '';
+            document.getElementById('player-email').value = '';
+            document.getElementById('player-modal').style.display = 'flex';
+        }
+
+        async function removePlayer(id) {
+            const confirmed = await VogyrFx.confirm('Remove this player from the roster? Their attendance records will be deleted.');
+            if (!confirmed) return;
+            const res = await Vogyr.removePlayer(id);
+            if (res.success) {
+                VogyrFx.showToast('Player removed.', 'success');
+                loadRoster();
+            } else {
+                VogyrFx.showToast(res.message, 'error');
+            }
+        }
+
+        async function loadRoster() {
+            const date = document.getElementById('roster-date').value || todayStr();
+            const view = await Vogyr.getRosterView(date);
+            const players = await Vogyr.getPlayers({ activeOnly: true });
+
+            const teams = new Set(players.map(p => p.team).filter(Boolean));
+            const teamSel = document.getElementById('roster-team-filter');
+            teamSel.innerHTML = '<option value="All">All Teams</option>';
+            teams.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                teamSel.appendChild(opt);
+            });
+
+            rosterRows = view.rows || [];
+            applyFilters();
+        }
+
+        (async function init() {
+            currentUser = await Vogyr.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
+            if (!Vogyr.isStaffRole(currentUser.role)) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            window.esc = (s) => Vogyr.escapeHtml(s);
+            const esc = window.esc;
+
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
+            if (currentUser.role === 'admin') document.getElementById('sidebar-academy-link').style.display = '';
+
+            const clubText = document.getElementById('user-club-badge');
+            clubText.textContent = currentUser.club || 'No Club Affiliation';
+            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏏';
+            else if (currentUser.club && /soccer/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '⚽';
+            else if (currentUser.club && /baseball/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '⚾';
+            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏀';
+            else document.getElementById('club-badge-icon').textContent = '🏆';
+
+            document.getElementById('roster-date').value = todayStr();
+            ['roster-search', 'roster-team-filter', 'roster-attendance-filter', 'roster-ride-filter', 'roster-date'].forEach(id => {
+                document.getElementById(id).addEventListener('input', applyFilters);
+                document.getElementById(id).addEventListener('change', loadRoster);
+            });
+
+            document.getElementById('add-player-btn').addEventListener('click', () => openPlayerModal(null));
+            document.getElementById('player-cancel').addEventListener('click', () => {
+                document.getElementById('player-modal').style.display = 'none';
+            });
+            document.getElementById('player-modal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) e.currentTarget.style.display = 'none';
+            });
+            document.getElementById('player-save').addEventListener('click', async () => {
+                const name = document.getElementById('player-name').value.trim();
+                if (!name) {
+                    VogyrFx.showToast('Player name is required.', 'error');
+                    return;
+                }
+                if (editingPlayerId) {
+                    const res = await Vogyr.updatePlayer(editingPlayerId, {
+                        name,
+                        team: document.getElementById('player-team').value.trim(),
+                        parent_name: document.getElementById('player-parent').value.trim(),
+                        emergency_contact: document.getElementById('player-emergency').value.trim()
+                    });
+                    if (res.success) {
+                        VogyrFx.showToast('Player updated.', 'success');
+                        document.getElementById('player-modal').style.display = 'none';
+                        loadRoster();
+                    } else VogyrFx.showToast(res.message, 'error');
+                } else {
+                    const res = await Vogyr.addPlayer({
+                        name,
+                        team: document.getElementById('player-team').value.trim(),
+                        parentName: document.getElementById('player-parent').value.trim(),
+                        emergencyContact: document.getElementById('player-emergency').value.trim(),
+                        userEmail: document.getElementById('player-email').value.trim()
+                    });
+                    if (res.success) {
+                        VogyrFx.showToast('Player added to roster.', 'success');
+                        document.getElementById('player-modal').style.display = 'none';
+                        loadRoster();
+                    } else VogyrFx.showToast(res.message, 'error');
+                }
+            });
+
+            await loadRoster();
+        })();
+    </script>
+<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>
+window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

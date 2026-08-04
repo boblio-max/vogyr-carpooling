@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vogyr Academy Management — club settings, coaches, and roster management.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Vogyr - Academy</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="academy.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Dashboard</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Find a Ride</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="offer-ride.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Offer a Ride</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="matches.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>My Matches</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Coach Tools</div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="coach.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V7"/><path d="M12 21a9 9 0 0 0 9-9v-2a9 9 0 0 0-9-9 9 9 0 0 0-9 9v2a9 9 0 0 0 9 9z"/></svg><span>Coach Dashboard</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="practice.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Today's Practice</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="roster.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Team Roster</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="rides.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Ride Management</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="analytics.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Statistics</span></a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="academy.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span>Academy</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Admin</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+        <header class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Academy Management</h1>
+                    <p>Club settings, coaches, and role management</p>
+                </div>
+            </div>
+
+            <div class="dashboard-header-actions">
+                <div class="academy-badge">
+                    <span id="club-badge-icon">🏆</span>
+                    <span id="user-club-badge">No Club</span>
+                </div>
+                <button class="notification-bell-btn" onclick="markAllNotificationsRead()" aria-label="Notifications">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <div class="notification-badge" id="notif-badge" style="display: none;">0</div>
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+
+            <!-- Key stats -->
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="stat-value" id="stat-players">0</div><div class="stat-label">Players</div></div></div>
+                <div class="stat-card"><div class="stat-icon green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div><div><div class="stat-value" id="stat-rides">0</div><div class="stat-label">Rides Coordinated</div></div></div>
+                <div class="stat-card"><div class="stat-icon red"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="stat-value" id="stat-practices">0</div><div class="stat-label">Practices Held</div></div></div>
+                <div class="stat-card"><div class="stat-icon amber"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V7"/><path d="M12 21a9 9 0 0 0 9-9v-2a9 9 0 0 0-9-9 9 9 0 0 0-9 9v2a9 9 0 0 0 9 9z"/></svg></div><div><div class="stat-value" id="stat-avg">0</div><div class="stat-label">Avg Attendance</div></div></div>
+            </div>
+
+            <!-- Coaches & Settings -->
+            <div class="chart-grid">
+
+                <!-- Coaches -->
+                <div class="chart-card">
+                    <h3>Coaches &amp; Roles</h3>
+                    <div id="coaches-list"><div class="academy-empty">Loading...</div></div>
+                    <div class="chart-card-footer">
+                        <p class="academy-hint">Admins can promote or demote coaches here.</p>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="chart-card">
+                    <h3>Club Settings</h3>
+                    <form id="settings-form" class="academy-form">
+                        <div class="form-group">
+                            <label for="setting-club">Club / Academy Name</label>
+                            <input type="text" id="setting-club" placeholder="e.g. Sunset Valley Cricket Academy">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-threshold">Attendance Alert Threshold (%)</label>
+                            <input type="number" id="setting-threshold" min="0" max="100" step="1" placeholder="60">
+                            <p class="academy-hint">Coaches are alerted when confirmed attendance is below this %.</p>
+                        </div>
+                        <button type="submit" class="btn-primary btn-block">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Coach add hint -->
+            <div class="academy-note">
+                <p><strong>Need to add a coach?</strong> Ask the coach to sign up on the <a href="signup.html">Sign Up</a> page and select "Coach or Sports Academy Representative". You can then adjust their role here.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        let notifChannel = null;
+
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+        window.handleLogout = async function() {
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
+            }
+        };
+        window.markAllNotificationsRead = async function() {
+            await Vogyr.markNotificationsRead();
+            const b = document.getElementById('notif-badge');
+            if (b) b.style.display = 'none';
+            document.querySelector('.notification-bell-btn').classList.remove('has-unread');
+            VogyrFx.showToast('Notifications marked as read.', 'info');
+        };
+
+        function renderCoaches(coaches) {
+            const list = document.getElementById('coaches-list');
+            list.innerHTML = '';
+            if (!coaches || coaches.length === 0) {
+                list.innerHTML = '<div class="academy-empty">No coaches yet. Coaches can sign up with the "Coach / Admin" role.</div>';
+                return;
+            }
+            coaches.forEach(coach => {
+                const row = document.createElement('div');
+                row.className = 'coach-row';
+                row.innerHTML = `
+                    <img src="${esc(coach.avatar || Vogyr.DEFAULT_AVATAR)}" alt="" class="coach-avatar">
+                    <div class="coach-info">
+                        <div class="coach-name">${esc(coach.full_name || coach.email)}</div>
+                        <div class="coach-meta">${esc(coach.email || '')}</div>
+                    </div>
+                    <select class="role-select" data-coach-id="${coach.id}" aria-label="Role for ${esc(coach.full_name || coach.email)}">
+                        <option value="coach" ${coach.role === 'coach' ? 'selected' : ''}>Coach</option>
+                        <option value="admin" ${coach.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        <option value="parent" ${coach.role === 'parent' ? 'selected' : ''}>Parent</option>
+                        <option value="rider" ${coach.role === 'rider' ? 'selected' : ''}>Rider</option>
+                        <option value="driver" ${coach.role === 'driver' ? 'selected' : ''}>Driver</option>
+                    </select>`;
+                list.appendChild(row);
+                row.querySelector('.role-select').addEventListener('change', async (e) => {
+                    const role = e.target.value;
+                    const confirmed = await VogyrFx.confirm(`Change role of ${coach.full_name || coach.email} to "${role}"?`);
+                    if (!confirmed) {
+                        e.target.value = coach.role;
+                        return;
+                    }
+                    const ok = await Vogyr.setUserRole(coach.id, role);
+                    if (ok) {
+                        coach.role = role;
+                        VogyrFx.showToast(`Role updated to ${role}.`, 'success');
+                    } else {
+                        e.target.value = coach.role;
+                        VogyrFx.showToast('Could not update role.', 'error');
+                    }
+                });
+            });
+        }
+
+        (async function init() {
+            const currentUser = await Vogyr.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
+            if (currentUser.role !== 'admin') {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            window.esc = (s) => Vogyr.escapeHtml(s);
+            const esc = window.esc;
+
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
+
+            const clubText = document.getElementById('user-club-badge');
+            clubText.textContent = currentUser.club || 'No Club Affiliation';
+            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏏';
+            else if (currentUser.club && /soccer/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '⚽';
+            else if (currentUser.club && /baseball/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '⚾';
+            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏀';
+            else document.getElementById('club-badge-icon').textContent = '🏆';
+
+            const notifs = await Vogyr.getNotifications();
+            const unreadCount = notifs.filter(n => !n.read).length;
+            if (unreadCount > 0) {
+                const badge = document.getElementById('notif-badge');
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+                document.querySelector('.notification-bell-btn').classList.add('has-unread');
+            }
+
+            const [stats, coaches] = await Promise.all([
+                Vogyr.getAcademyStats(),
+                Vogyr.getCoaches()
+            ]);
+            if (stats) {
+                document.getElementById('stat-players').textContent = stats.totalPlayers;
+                document.getElementById('stat-rides').textContent = stats.ridesCoordinated;
+                document.getElementById('stat-practices').textContent = stats.totalPractices;
+                document.getElementById('stat-avg').textContent = stats.avgAttendance + '%';
+            }
+            renderCoaches(coaches);
+
+            const settings = await Vogyr.getAcademySettings();
+            document.getElementById('setting-club').value = settings?.club || currentUser.club || '';
+            document.getElementById('setting-threshold').value = settings?.attendance_alert_threshold || 60;
+
+            notifChannel = Vogyr.subscribeToNotifications((payload) => {
+                if (payload.eventType === 'INSERT' && payload.new.user_id === currentUser.id) {
+                    const b = document.getElementById('notif-badge');
+                    const cur = parseInt(b.textContent) || 0;
+                    b.textContent = cur + 1;
+                    b.style.display = 'flex';
+                    document.querySelector('.notification-bell-btn').classList.add('has-unread');
+                }
+            });
+
+            document.getElementById('settings-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const club = document.getElementById('setting-club').value.trim();
+                const threshold = parseInt(document.getElementById('setting-threshold').value) || 60;
+                const ok = await Vogyr.updateAcademySettings({ club, attendance_alert_threshold: threshold });
+                if (ok) {
+                    VogyrFx.showToast('Settings saved.', 'success');
+                    if (club) {
+                        clubText.textContent = club;
+                    }
+                } else {
+                    VogyrFx.showToast('Could not save settings.', 'error');
+                }
+            });
+        })();
+
+        window.addEventListener('beforeunload', () => {
+            if (notifChannel) { Vogyr.unsubscribeFromNotifications(notifChannel); notifChannel = null; }
+        });
+    </script>
+<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>
+window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

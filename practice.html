@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vogyr Practice Overview — track attendance and transportation for today's practice.">
+    <meta name="theme-color" content="#17309e">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Vogyr - Practice Attendance</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="academy.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="logo.png" alt="Vogyr Logo" style="width:32px; height:32px; object-fit:contain;">
+            <span>Vogyr</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="dashboard.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="find-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span>Find a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="offer-ride.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Offer a Ride</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="matches.html">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span>My Matches</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Coach Tools</div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="coach.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V7"/><path d="M12 21a9 9 0 0 0 9-9v-2a9 9 0 0 0-9-9 9 9 0 0 0-9 9v2a9 9 0 0 0 9 9z"/></svg><span>Coach Dashboard</span></a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="practice.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Today's Practice</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="roster.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Team Roster</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="rides.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Ride Management</span></a>
+            </li>
+            <li class="sidebar-item">
+                <a href="analytics.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Statistics</span></a>
+            </li>
+            <li class="sidebar-item" id="sidebar-academy-link" style="display:none;">
+                <a href="academy.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span>Academy</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user">
+            <img src="" alt="Avatar" class="sidebar-user-avatar" id="sidebar-avatar">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebar-name">Loading...</div>
+                <div class="sidebar-user-role" id="sidebar-role">Coach</div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="handleLogout()" aria-label="Log Out">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+        <header class="dashboard-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="dashboard-title">
+                    <h1>Practice Attendance</h1>
+                    <p>Confirm who's attending and who still needs a ride</p>
+                </div>
+            </div>
+
+            <div class="dashboard-header-actions">
+                <div class="academy-badge">
+                    <span id="club-badge-icon">🏆</span>
+                    <span id="user-club-badge">No Club</span>
+                </div>
+                <button class="notification-bell-btn" onclick="markAllNotificationsRead()" aria-label="Notifications">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <div class="notification-badge" id="notif-badge" style="display: none;">0</div>
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+
+            <!-- Date selector -->
+            <div class="filter-bar">
+                <input type="date" id="practice-date" value="">
+                <button class="btn btn-primary" id="practice-date-go" style="padding:9px 18px;">Load Practice</button>
+                <button class="btn btn-secondary" id="practice-new-btn" style="padding:9px 18px; background:#f1f5f9; border:none;">+ Schedule Practice</button>
+            </div>
+
+            <!-- Practice overview -->
+            <div class="dashboard-panel-card">
+                <div class="panel-header">
+                    <h3 id="practice-title-heading">Today's Practice</h3>
+                    <span class="panel-link" id="practice-export" style="display:none; cursor:pointer;">📅 Add to Calendar</span>
+                </div>
+                <div id="practice-overview">
+                    <p style="color: var(--text-muted); font-size: 14px;">Loading...</p>
+                </div>
+            </div>
+
+            <!-- Attendance list -->
+            <div class="dashboard-panel-card" id="attendance-panel">
+                <div class="panel-header">
+                    <h3>Player Attendance</h3>
+                    <span style="font-size:12px; color:#94a3b8;" id="attendance-count-hint"></span>
+                </div>
+                <div class="academy-table-wrap">
+                    <table class="academy-table">
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>Ride Status</th>
+                                <th>Assigned Driver</th>
+                                <th>Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-tbody">
+                            <tr><td colspan="4"><div class="academy-empty">Loading...</div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alert settings -->
+            <div class="dashboard-panel-card">
+                <div class="panel-header">
+                    <h3>Attendance Alerts</h3>
+                </div>
+                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+                    <label style="font-size:13px; color:#475569; font-weight:600;">Alert coaches when expected attendance drops below</label>
+                    <select id="threshold-select" style="padding:9px 12px; border:1px solid #e2e8f0; border-radius:10px; font-size:13px; background:white;">
+                        <option value="50">50%</option>
+                        <option value="60">60%</option>
+                        <option value="70">70%</option>
+                        <option value="80">80%</option>
+                        <option value="90">90%</option>
+                    </select>
+                    <button class="btn btn-primary" id="threshold-save" style="padding:9px 18px;">Save</button>
+                </div>
+                <p style="font-size:12px; color:#94a3b8; margin-top:12px;">Coaches are notified automatically when a ride request has no driver, a player changes attendance, or a driver cancels.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        let notifChannel = null;
+        let attChannel = null;
+        let practiceChannel = null;
+        let currentUser = null;
+
+        function formatDateUS(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        window.toggleSidebar = function() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        };
+        window.handleLogout = async function() {
+            const confirmed = await VogyrFx.confirm('Are you sure you want to log out?');
+            if (confirmed) {
+                VogyrFx.showLoading(true);
+                Vogyr.logout();
+            }
+        };
+        window.markAllNotificationsRead = async function() {
+            await Vogyr.markNotificationsRead();
+            const b = document.getElementById('notif-badge');
+            if (b) b.style.display = 'none';
+            document.querySelector('.notification-bell-btn').classList.remove('has-unread');
+            VogyrFx.showToast('Notifications marked as read.', 'info');
+        };
+
+        async function loadPractice(dateStr) {
+            const date = dateStr || document.getElementById('practice-date').value || todayStr();
+            document.getElementById('practice-date').value = date;
+            const practices = await Vogyr.getPractices({ date });
+            const practice = practices[0] || null;
+
+            const heading = document.getElementById('practice-title-heading');
+            const overview = document.getElementById('practice-overview');
+            const exportBtn = document.getElementById('practice-export');
+
+            if (!practice) {
+                heading.textContent = `Practice for ${formatDateUS(date)}`;
+                overview.innerHTML = `
+                    <div class="academy-empty">
+                        <div style="font-size:34px; margin-bottom:8px;">📅</div>
+                        No practice scheduled for ${formatDateUS(date)}. Schedule one to start taking attendance.
+                    </div>`;
+                exportBtn.style.display = 'none';
+                renderAttendanceList([], date);
+                return;
+            }
+
+            heading.textContent = practice.title || 'Practice';
+            exportBtn.style.display = '';
+            exportBtn.onclick = () => Vogyr.downloadICS({
+                title: practice.title || 'Practice',
+                startDate: practice.date,
+                startTime: practice.time || '00:00',
+                endTime: practice.time || '23:59',
+                location: practice.location || '',
+                description: 'Vogyr practice'
+            });
+
+            const stats = await Vogyr.getCoachDashboardStats(date);
+            overview.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                    <div>
+                        <div style="font-size:18px; font-weight:800; color:var(--text-dark);">${esc(practice.title || 'Practice')}</div>
+                        <div style="font-size:13px; color:#64748b; margin-top:4px;">${formatDateUS(practice.date)} · ${esc(practice.time || 'TBD')} ${practice.location ? '· ' + esc(practice.location) : ''} ${practice.team ? '· ' + esc(practice.team) : ''}</div>
+                    </div>
+                    <div style="font-size:24px; font-weight:800; color:${stats.attendancePercent >= 70 ? '#10b981' : stats.attendancePercent >= 40 ? '#92400e' : '#ef4444'};">${stats.attendancePercent}%</div>
+                </div>
+                <div class="attendance-summary-grid">
+                    <div class="att-summary-card"><div class="att-num">${stats.totalPlayers}</div><div class="att-label">Expected Players</div></div>
+                    <div class="att-summary-card ok"><div class="att-num">${stats.confirmed}</div><div class="att-label">✅ Confirmed</div></div>
+                    <div class="att-summary-card warn"><div class="att-num">${stats.withoutTransport}</div><div class="att-label">🚗 Waiting For Ride</div></div>
+                    <div class="att-summary-card bad"><div class="att-num">${stats.absent}</div><div class="att-label">❌ Absent</div></div>
+                    <div class="att-summary-card"><div class="att-num">${stats.volunteerDrivers}</div><div class="att-label">Volunteer Drivers</div></div>
+                    <div class="att-summary-card warn"><div class="att-num">${stats.pendingRequests}</div><div class="att-label">Ride Requests Waiting</div></div>
+                </div>
+                <div class="attendance-bar"><div style="width:${Math.min(100, stats.attendancePercent)}%;"></div></div>
+                <div style="font-size:12px; color:#64748b; font-weight:700;">Estimated Attendance: ${stats.attendancePercent}%</div>`;
+
+            await renderAttendanceList(practice.id, date);
+        }
+
+        async function renderAttendanceList(practiceId, date) {
+            const tbody = document.getElementById('attendance-tbody');
+            const hint = document.getElementById('attendance-count-hint');
+
+            const roster = await Vogyr.getRosterView(date);
+            const rows = roster.rows || [];
+            if (!practiceId) {
+                hint.textContent = '';
+                tbody.innerHTML = `<tr><td colspan="4"><div class="academy-empty">Schedule a practice to record attendance.</div></td></tr>`;
+                return;
+            }
+            const attendance = await Vogyr.getAttendance(practiceId);
+            const attByPlayer = {};
+            attendance.forEach(a => { attByPlayer[a.player_id] = a.status; });
+            const players = await Vogyr.getPlayers({ activeOnly: true });
+
+            hint.textContent = `${rows.length} players`;
+            tbody.innerHTML = '';
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4"><div class="academy-empty">No players on the roster yet. Add players in Team Roster.</div></td></tr>`;
+                return;
+            }
+
+            const rideByPlayer = {};
+            rows.forEach(r => {
+                if (r.id) rideByPlayer[r.id] = r;
+            });
+
+            players.forEach(p => {
+                const rideInfo = rideByPlayer[p.id] || {};
+                const att = attByPlayer[p.id] || 'pending';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight:700; color:var(--text-dark);">${esc(p.name)}</div>
+                        <div style="font-size:11px; color:#64748b;">${esc(p.team || '')}</div>
+                    </td>
+                    <td>
+                        ${renderRideBadge(rideInfo.rideStatus)}
+                        <div style="font-size:11px; color:#64748b; margin-top:3px;">${esc(rideInfo.rideDestination || '')}</div>
+                    </td>
+                    <td style="font-size:12px;">${esc(rideInfo.assignedDriver || '—')}</td>
+                    <td>
+                        <div class="att-switch" data-player-id="${esc(p.id)}" data-practice-id="${esc(practiceId)}">
+                            <button data-val="attending" class="${att === 'attending' ? 'active-attending' : ''}">Yes</button>
+                            <button data-val="not_attending" class="${att === 'not_attending' ? 'active-not' : ''}">No</button>
+                            <button data-val="pending" class="${att === 'pending' ? 'active-pending' : ''}">Pending</button>
+                        </div>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('.att-switch button').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const sw = e.currentTarget.parentElement;
+                    const playerId = sw.dataset.playerId;
+                    const practiceId2 = sw.dataset.practiceId;
+                    const val = e.currentTarget.dataset.val;
+                    const res = await Vogyr.setAttendance(practiceId2, playerId, val);
+                    if (res.success) {
+                        VogyrFx.showToast('Attendance updated.', 'success');
+                        sw.querySelectorAll('button').forEach(b => b.className = '');
+                        if (val === 'attending') e.currentTarget.className = 'active-attending';
+                        else if (val === 'not_attending') e.currentTarget.className = 'active-not';
+                        else e.currentTarget.className = 'active-pending';
+                        loadPractice(document.getElementById('practice-date').value);
+                    } else {
+                        VogyrFx.showToast(res.message, 'error');
+                    }
+                });
+            });
+        }
+
+        function renderRideBadge(status) {
+            if (!status || status === 'none') return `<span class="status-badge none">No Ride</span>`;
+            return `<span class="status-badge ${esc(status)}">${esc(status)}</span>`;
+        }
+
+        function showScheduleForm() {
+            const overview = document.getElementById('practice-overview');
+            overview.innerHTML = `
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:20px; max-width:560px;">
+                    <div style="font-size:15px; font-weight:800; color:var(--text-dark); margin-bottom:14px;">Schedule Practice</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group"><label>Title</label><input type="text" id="new-practice-title" value="Team Practice"></div>
+                        <div class="form-group"><label>Team</label><input type="text" id="new-practice-team" value="${esc(currentUser.team || '')}"></div>
+                        <div class="form-group"><label>Time</label><input type="time" id="new-practice-time" value="16:00"></div>
+                        <div class="form-group"><label>Location</label><input type="text" id="new-practice-location" placeholder="Facility / field"></div>
+                    </div>
+                    <button class="btn btn-primary" id="new-practice-save" style="margin-top:12px;">Save Practice</button>
+                    <button class="btn btn-secondary" id="new-practice-cancel" style="margin-top:12px; background:#f1f5f9; border:none;">Cancel</button>
+                </div>`;
+            document.getElementById('new-practice-save').addEventListener('click', async () => {
+                const date = document.getElementById('practice-date').value || todayStr();
+                const res = await Vogyr.addPractice({
+                    title: document.getElementById('new-practice-title').value || 'Team Practice',
+                    team: document.getElementById('new-practice-team').value,
+                    time: document.getElementById('new-practice-time').value,
+                    location: document.getElementById('new-practice-location').value,
+                    date
+                });
+                if (res.success) {
+                    VogyrFx.showToast('Practice scheduled!', 'success');
+                    loadPractice(date);
+                } else {
+                    VogyrFx.showToast(res.message, 'error');
+                }
+            });
+            document.getElementById('new-practice-cancel').addEventListener('click', () => loadPractice(document.getElementById('practice-date').value));
+        }
+
+        (async function init() {
+            currentUser = await Vogyr.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'welcome.html';
+                return;
+            }
+            if (!Vogyr.isStaffRole(currentUser.role)) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            window.esc = (s) => Vogyr.escapeHtml(s);
+            const esc = window.esc;
+
+            document.getElementById('sidebar-avatar').src = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
+            document.getElementById('sidebar-name').textContent = currentUser.fullName;
+            document.getElementById('sidebar-role').textContent = currentUser.role;
+            if (currentUser.role === 'admin') document.getElementById('sidebar-academy-link').style.display = '';
+
+            const clubText = document.getElementById('user-club-badge');
+            clubText.textContent = currentUser.club || 'No Club Affiliation';
+            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏏';
+            else if (currentUser.club && /soccer/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '⚽';
+            else if (currentUser.club && /baseball/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '⚾';
+            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏀';
+            else document.getElementById('club-badge-icon').textContent = '🏆';
+
+            const notifs = await Vogyr.getNotifications();
+            const unreadCount = notifs.filter(n => !n.read).length;
+            if (unreadCount > 0) {
+                const badge = document.getElementById('notif-badge');
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+                document.querySelector('.notification-bell-btn').classList.add('has-unread');
+            }
+
+            document.getElementById('practice-date').value = todayStr();
+            document.getElementById('practice-date-go').addEventListener('click', () => loadPractice(document.getElementById('practice-date').value));
+            document.getElementById('practice-new-btn').addEventListener('click', showScheduleForm);
+
+            const settings = await Vogyr.getAcademySettings();
+            if (settings && settings.attendance_alert_threshold != null) {
+                document.getElementById('threshold-select').value = settings.attendance_alert_threshold;
+            }
+            document.getElementById('threshold-save').addEventListener('click', async () => {
+                const res = await Vogyr.updateAcademySettings({
+                    attendanceAlertThreshold: parseInt(document.getElementById('threshold-select').value)
+                });
+                if (res.success) VogyrFx.showToast('Alert threshold saved.', 'success');
+                else VogyrFx.showToast(res.message, 'error');
+            });
+
+            await loadPractice(todayStr());
+
+            notifChannel = Vogyr.subscribeToNotifications((payload) => {
+                if (payload.eventType === 'INSERT' && payload.new.user_id === currentUser.id) {
+                    const b = document.getElementById('notif-badge');
+                    const cur = parseInt(b.textContent) || 0;
+                    b.textContent = cur + 1;
+                    b.style.display = 'flex';
+                    document.querySelector('.notification-bell-btn').classList.add('has-unread');
+                }
+            });
+            attChannel = Vogyr.subscribeToAttendance(() => loadPractice(document.getElementById('practice-date').value));
+            practiceChannel = Vogyr.subscribeToPractices(() => loadPractice(document.getElementById('practice-date').value));
+        })();
+
+        window.addEventListener('beforeunload', () => {
+            if (notifChannel) { Vogyr.unsubscribeFromNotifications(notifChannel); notifChannel = null; }
+            if (attChannel) { Vogyr.unsubscribeFromAttendance(attChannel); attChannel = null; }
+            if (practiceChannel) { Vogyr.unsubscribeFromPractices(practiceChannel); practiceChannel = null; }
+        });
+    </script>
+<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>
+window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

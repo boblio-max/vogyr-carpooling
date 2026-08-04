@@ -169,6 +169,12 @@
                 <a href="settings.html">Verify Vehicle</a>
             </div>
 
+            <!-- Alert bar if driver not verified -->
+            <div class="alert-setup-bar" id="verification-alert-bar" style="display: none; background:#fffbeb; border-color:#fde68a; color:#92400e;">
+                <span id="verification-alert-text">⚠️ Parents prefer verified drivers. Complete your license &amp; insurance verification to increase match requests.</span>
+                <a href="settings.html">Complete Verification</a>
+            </div>
+
             <div class="offer-grid">
                 
                 <!-- LEFT FORM COLUMN -->
@@ -239,13 +245,15 @@
                 <!-- RIGHT PREVIEW COLUMN (STUNNING MICRO-INTERACTIVE FX) -->
                 <div class="preview-pane">
                     <h3 style="font-size: 18px; font-weight: 800; color: var(--primary-dark);">Live Card Preview</h3>
-                    
+
+                    <div id="weather-alert-box" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:14px 18px; font-size:13px; font-weight:600; color:#92400e; line-height:1.5;"></div>
+
                     <div class="ride-card" style="background: white; border: 1.5px solid var(--primary); box-shadow: 0 10px 25px rgba(23, 48, 158, 0.06);">
                         <div class="ride-card-header">
                             <div class="ride-card-driver">
                                 <img src="" alt="Avatar" class="ride-card-avatar" id="prev-avatar">
                                 <div>
-                                    <div class="ride-card-name" id="prev-name">Driver Name</div>
+                                    <div class="ride-card-name" id="prev-name">Driver Name <span id="prev-verified-chip" class="verified-chip muted">Pending Verification</span></div>
                                     <div style="font-size:11px; color:#64748b;" id="prev-club">Academy Club</div>
                                 </div>
                             </div>
@@ -298,6 +306,7 @@
         };
 
         (async function init() {
+            const esc = (s) => Vogyr.escapeHtml(s);
             currentUser = await Vogyr.getCurrentUser();
             if (!currentUser) {
                 window.location.href = 'welcome.html';
@@ -315,6 +324,34 @@
             if (!currentUser.vehicle) {
                 document.getElementById('vehicle-alert-bar').style.display = 'flex';
             }
+
+            // Driver verification banner + preview chip
+            const verification = await Vogyr.getMyVerification();
+            const verifChip = document.getElementById('prev-verified-chip');
+            if (verification && verification.status === 'verified') {
+                verifChip.textContent = '✓ Verified Driver';
+                verifChip.className = 'verified-chip';
+            } else {
+                document.getElementById('verification-alert-bar').style.display = 'flex';
+                const vText = document.getElementById('verification-alert-text');
+                vText.textContent = verification && verification.status === 'pending'
+                    ? '⏳ Your license & insurance verification is under review. Until approved, parents may be less likely to match with you.'
+                    : '⚠️ Parents prefer verified drivers. Complete your license & insurance verification to increase match requests.';
+            }
+
+            // Weather alerts for the selected destination + date
+            async function checkWeather() {
+                const dest = document.getElementById('offer-dest').value;
+                const date = document.getElementById('offer-date').value;
+                const box = document.getElementById('weather-alert-box');
+                if (!dest || !date) { box.style.display = 'none'; return; }
+                const alert = await Vogyr.getWeatherAlert(dest, date);
+                if (!alert) { box.style.display = 'none'; return; }
+                box.innerHTML = `${alert.level === 'severe' ? '🔴' : '🟡'} <strong>Weather alert for ${esc(alert.date)}:</strong> ${esc(alert.message)}. Consider informing riders and adjusting departure time.`;
+                box.style.display = 'block';
+            }
+            document.getElementById('offer-dest').addEventListener('change', checkWeather);
+            document.getElementById('offer-date').addEventListener('change', checkWeather);
 
             // Prefill forms
             const offerClubSelect = document.getElementById('offer-club');
