@@ -187,7 +187,8 @@ const Vogyr = (function () {
         let query = supabaseClient
             .from('rides')
             .select('*')
-            .gt('seats_available', 0);
+            .gt('seats_available', 0)
+            .or('status.is.null,status.neq.cancelled');
 
         if (searchParams.date) query = query.eq('date', searchParams.date);
         if (searchParams.destination) query = query.ilike('destination', `%${searchParams.destination}%`);
@@ -275,7 +276,7 @@ const Vogyr = (function () {
 
         const { data: req } = await supabaseClient
             .from('requests')
-            .select('rider_id, status, parent_approval_status')
+            .select('rider_id, status, parent_approval_status, ride_id')
             .eq('id', requestId)
             .single();
 
@@ -614,7 +615,8 @@ const Vogyr = (function () {
                 .from('rides')
                 .select('*')
                 .gt('seats_available', 0)
-                .neq('driver_id', currentUser.id);
+                .neq('driver_id', currentUser.id)
+                .or('status.is.null,status.neq.cancelled');
 
             if (currentUser.club) {
                 ridesQuery = ridesQuery.ilike('club', `%${currentUser.club}%`);
@@ -654,7 +656,8 @@ const Vogyr = (function () {
         let query = supabaseClient
             .from('rides')
             .select('*')
-            .gt('seats_available', 0);
+            .gt('seats_available', 0)
+            .or('status.is.null,status.neq.cancelled');
 
         if (team && team !== 'Any') {
             query = query.ilike('team', `%${team}%`);
@@ -786,6 +789,15 @@ const Vogyr = (function () {
         if (!trip) return { success: false, message: 'Trip not found. Only the driver can start it.' };
         if (trip.status === 'completed' || trip.status === 'cancelled') {
             return { success: false, message: 'This trip is already finished.' };
+        }
+        const { data: pendingApprovals } = await supabaseClient
+            .from('requests')
+            .select('id')
+            .eq('ride_id', rideId)
+            .eq('status', 'accepted')
+            .eq('parent_approval_status', 'pending');
+        if ((pendingApprovals || []).length > 0) {
+            return { success: false, message: 'Waiting for parent approval before this trip can start.' };
         }
         const { error } = await supabaseClient
             .from('trips')
