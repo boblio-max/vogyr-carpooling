@@ -1,2 +1,2 @@
 # Vogyr production redirects
-/*    /404.html    404
+# Vercel handles 404s via vercel.json; this file is intentionally empty
