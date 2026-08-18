@@ -651,7 +651,7 @@
                 const p = practiceStatus.practice;
                 const status = practiceStatus.status || 'pending';
                 const isStaff = Vogyr.isStaffRole(currentUser.role);
-                const playerName = practiceStatus.player ? practiceStatus.player.full_name : (currentUser.role === 'parent' ? 'your child' : 'you');
+                const playerName = currentUser.fullName || (currentUser.role === 'parent' ? 'your child' : 'you');
 
                 const dateLabel = p.date ? new Date(p.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : '';
                 const timeLabel = p.time || '';

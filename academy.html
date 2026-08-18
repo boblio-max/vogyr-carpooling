@@ -207,7 +207,7 @@
                         return;
                     }
                     const ok = await Vogyr.setUserRole(coach.id, role);
-                    if (ok) {
+                    if (ok && ok.success) {
                         coach.role = role;
                         VogyrFx.showToast(`Role updated to ${role}.`, 'success');
                     } else {
@@ -260,8 +260,11 @@
             if (stats) {
                 document.getElementById('stat-players').textContent = stats.totalPlayers;
                 document.getElementById('stat-rides').textContent = stats.ridesCoordinated;
-                document.getElementById('stat-practices').textContent = stats.totalPractices;
-                document.getElementById('stat-avg').textContent = stats.avgAttendance + '%';
+                document.getElementById('stat-practices').textContent = stats.upcomingPractices;
+                const avgAtt = stats.attendanceTrend && stats.attendanceTrend.length
+                    ? Math.round(stats.attendanceTrend.reduce((s, d) => s + d.count, 0) / stats.attendanceTrend.length)
+                    : 0;
+                document.getElementById('stat-avg').textContent = avgAtt + '%';
             }
             renderCoaches(coaches);
 
@@ -283,8 +286,8 @@
                 e.preventDefault();
                 const club = document.getElementById('setting-club').value.trim();
                 const threshold = parseInt(document.getElementById('setting-threshold').value) || 60;
-                const ok = await Vogyr.updateAcademySettings({ club, attendance_alert_threshold: threshold });
-                if (ok) {
+                const ok = await Vogyr.updateAcademySettings({ club, attendanceAlertThreshold: threshold });
+                if (ok && ok.success) {
                     VogyrFx.showToast('Settings saved.', 'success');
                     if (club) {
                         clubText.textContent = club;

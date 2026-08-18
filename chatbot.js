@@ -130,6 +130,8 @@
             { phrase: 'Settings', url: 'settings.html' },
             { phrase: 'About Us', url: 'about.html' },
             { phrase: 'Statistics', url: 'analytics.html' },
+            { phrase: 'Academy', url: 'academy.html' },
+            { phrase: 'Roster', url: 'roster.html' },
             { phrase: 'Home', url: 'index.html' }
         ].sort(function (a, b) { return b.phrase.length - a.phrase.length; });
 
