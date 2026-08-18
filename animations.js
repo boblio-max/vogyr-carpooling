@@ -49,6 +49,14 @@ const VogyrFx = (function() {
     function init3DTilt() {
         const tiltCards = document.querySelectorAll('.tilt-card, [data-tilt]');
 
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+            tiltCards.forEach(card => {
+                card.style.transform = 'none';
+                card.style.transition = 'none';
+            });
+            return;
+        }
+
         tiltCards.forEach(card => {
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();

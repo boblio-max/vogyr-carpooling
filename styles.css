@@ -1362,6 +1362,15 @@ footer {
 }
 
 /* Mobile-friendly toasts */
+@media (max-width: 768px) {
+    .tilt-card {
+        transform: none !important;
+    }
+    .tilt-card .card-glare {
+        display: none;
+    }
+}
+
 #vogyr-toast-container {
     right: 16px;
     bottom: 16px;

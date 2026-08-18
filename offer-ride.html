@@ -182,11 +182,6 @@
                     <form id="offer-ride-details-form">
                         
                         <div class="form-group">
-                            <label for="offer-start">Starting Location / Area</label>
-                            <input type="text" id="offer-start" placeholder="e.g., Redmond Town Center" required>
-                        </div>
-
-                        <div class="form-group">
                             <label for="offer-dest">Destination Sports Complex</label>
                             <select id="offer-dest" required data-destinations>
                                 <option value="" disabled selected>Select destination</option>
@@ -195,25 +190,6 @@
                                 <option value="MLC Academy">MLC Academy</option>
                                 <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
                             </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="offer-club">Squad Academy Affiliation</label>
-                            <select id="offer-club" required>
-                                <option value="" disabled selected>Select squad club</option>
-                                <option value="Pacific Batting Lanes"> Pacific Batting Lanes</option>
-                                <option value="Redmond Cow Corner"> Redmond Cow Corner</option>
-                                <option value="MLC Academy"> MLC Academy</option>
-                                <option value="North Creek Sports Field 1"> North Creek Sports Field 1</option>
-                                <option value="North Creek Sports Field 2"> North Creek Sports Field 2</option>
-                                <option value="Woodinville Sports Field"> Woodinville Sports Field</option>
-                                <option value="Thunderbolts Cricket Academy"> Thunderbolts Cricket Academy</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="offer-team">Squad / Team Name</label>
-                            <input type="text" id="offer-team" placeholder="e.g., U15 Thunderbolts">
                         </div>
 
                         <div class="form-row">
@@ -254,16 +230,11 @@
                                 <img src="" alt="Avatar" class="ride-card-avatar" id="prev-avatar">
                                 <div>
                                     <div class="ride-card-name" id="prev-name">Driver Name <span id="prev-verified-chip" class="verified-chip muted">Pending Verification</span></div>
-                                    <div style="font-size:11px; color:#64748b;" id="prev-club">Academy Club</div>
                                 </div>
                             </div>
                             <div class="ride-card-seats" id="prev-seats">3 seats left</div>
                         </div>
                         <div class="ride-card-route">
-                            <div class="route-node">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
-                                <span id="prev-start">Starting Location</span>
-                            </div>
                             <div class="route-node destination">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
                                 <span id="prev-dest">Destination Sports Complex</span>
@@ -355,15 +326,6 @@
             document.getElementById('offer-date').addEventListener('change', checkWeather);
 
             // Prefill forms
-            const offerClubSelect = document.getElementById('offer-club');
-            const knownOfferClubs = Array.from(offerClubSelect.options).map(o => o.value).filter(Boolean);
-            if (currentUser.club && knownOfferClubs.includes(currentUser.club)) {
-                offerClubSelect.value = currentUser.club;
-            }
-            if (currentUser.team) {
-                document.getElementById('offer-team').value = currentUser.team;
-            }
-
             const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
             document.getElementById('offer-vehicle').value = prefillVehicle;
 
@@ -371,7 +333,6 @@
             const pendingOffer = sessionStorage.getItem('vogyr_offer_pending');
             if (pendingOffer) {
                 const offer = JSON.parse(pendingOffer);
-                document.getElementById('offer-start').value = offer.startLocation;
                 document.getElementById('offer-dest').value = offer.destination;
                 document.getElementById('offer-seats').value = offer.seats;
                 document.getElementById('offer-time').value = offer.time;
@@ -387,11 +348,10 @@
             document.getElementById('prev-name').textContent = currentUser.fullName;
 
             // Listeners for live preview updates
-            ['offer-start', 'offer-dest', 'offer-club', 'offer-team', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
+            ['offer-dest', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
                 const el = document.getElementById(id);
                 const evt = el.tagName === 'SELECT' ? 'change' : 'input';
                 el.addEventListener(evt, updatePreviewCard);
-                // Also listen to 'input' for text fields so it updates as the user types
                 if (el.tagName !== 'SELECT') el.addEventListener('input', updatePreviewCard);
             });
 
@@ -401,17 +361,14 @@
             document.getElementById('offer-ride-details-form').addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const btn = this.querySelector('button[type="submit"]');
-                const startLocation = document.getElementById('offer-start').value;
                 const destination = document.getElementById('offer-dest').value;
-                const club = document.getElementById('offer-club').value;
-                const team = document.getElementById('offer-team').value;
                 const date = document.getElementById('offer-date').value;
                 const time = document.getElementById('offer-time').value;
                 const seats = document.getElementById('offer-seats').value;
                 const vehicleInfo = document.getElementById('offer-vehicle').value;
 
                 btn.classList.add('is-loading');
-                const res = await Vogyr.offerRide({ startLocation, destination, date, time, seats, club, team, vehicleInfo });
+                const res = await Vogyr.offerRide({ destination, date, time, seats, vehicleInfo });
                 btn.classList.remove('is-loading');
 
                 if (res.success) {
@@ -431,17 +388,13 @@
         }
 
         function updatePreviewCard() {
-            const start = document.getElementById('offer-start').value || 'Starting Neighborhood';
             const dest = document.getElementById('offer-dest').value || 'Destination Sports Complex';
-            const club = document.getElementById('offer-club').value || (currentUser && currentUser.club) || 'Academy Affiliated';
             const date = formatDateUS(document.getElementById('offer-date').value);
             const time = document.getElementById('offer-time').value || '00:00';
             const seats = document.getElementById('offer-seats').value || '3';
             const vehicle = document.getElementById('offer-vehicle').value || 'Tesla Model Y';
 
-            document.getElementById('prev-start').textContent = start;
             document.getElementById('prev-dest').textContent = dest;
-            document.getElementById('prev-club').textContent = club;
             document.getElementById('prev-date').textContent = date;
             document.getElementById('prev-time').textContent = time;
             document.getElementById('prev-seats').textContent = `${seats} seats left`;

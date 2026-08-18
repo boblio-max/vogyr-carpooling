@@ -730,6 +730,15 @@ body.dashboard-body {
     .dashboard-panel-card {
         padding: 24px;
     }
+    .offer-grid {
+        grid-template-columns: 1fr;
+    }
+    .preview-pane {
+        position: static;
+    }
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 480px) {

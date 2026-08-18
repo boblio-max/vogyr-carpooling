@@ -198,41 +198,18 @@
                 <!-- Search Form -->
                 <div class="search-form-card">
                     <form id="search-rides-form">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="search-dest">Destination Facility</label>
-                                <select id="search-dest" required data-destinations>
-                                    <option value="" disabled selected>Select destination</option>
-                                    <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
-                                    <option value="Redmond Cow Corner">Redmond Cow Corner</option>
-                                    <option value="MLC Academy">MLC Academy</option>
-                                    <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="search-club">Filter by Sports Club</label>
-                                <select id="search-club">
-                                    <option value="Any">All Clubs</option>
-                                    <option value="Pacific Batting Lanes">Pacific Batting Lanes</option>
-                                    <option value="Redmond Cow Corner">Redmond Cow Corner</option>
-                                    <option value="MLC Academy">MLC Academy</option>
-                                    <option value="North Creek Sports Field 1">North Creek Sports Field 1</option>
-                                    <option value="North Creek Sports Field 2">North Creek Sports Field 2</option>
-                                    <option value="Woodinville Sports Field">Woodinville Sports Field</option>
-                                    <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
-                                </select>
-                            </div>
+                        <div class="form-group">
+                            <label for="search-dest">Destination Facility</label>
+                            <select id="search-dest" required data-destinations>
+                                <option value="" disabled selected>Select destination</option>
+                                <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
+                                <option value="Redmond Cow Corner">Redmond Cow Corner</option>
+                                <option value="MLC Academy">MLC Academy</option>
+                                <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
+                            </select>
                         </div>
 
                         <div class="form-row">
-                            <div class="form-group">
-                                <label for="search-pickup">Preferred Pickup Neighborhood</label>
-                                <input type="text" id="search-pickup" placeholder="e.g., Bothell, Redmond, or Kirkland" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="search-team">Squad / Team Name</label>
-                                <input type="text" id="search-team" placeholder="e.g., U15 Thunderbolts">
-                            </div>
                             <div class="form-group">
                                 <label for="search-date">Date</label>
                                 <input type="date" id="search-date" required>
@@ -396,11 +373,10 @@
             if (pendingSearch) {
                 const search = JSON.parse(pendingSearch);
                 document.getElementById('search-dest').value = search.destination;
-                document.getElementById('search-pickup').value = search.pickup;
                 document.getElementById('search-date').value = search.date;
                 document.getElementById('search-time').value = search.time;
                 sessionStorage.removeItem('vogyr_search_pending');
-                await executeSearch({ ...search, club: currentUser.club || 'Any' });
+                await executeSearch({ ...search });
             }
 
             // Form Submit
@@ -408,13 +384,10 @@
                 e.preventDefault();
                 const btn = this.querySelector('button[type="submit"]');
                 const destination = document.getElementById('search-dest').value;
-                const club = document.getElementById('search-club').value;
-                const team = document.getElementById('search-team').value;
-                const pickup = document.getElementById('search-pickup').value;
                 const date = document.getElementById('search-date').value;
                 const time = document.getElementById('search-time').value;
                 btn.classList.add('is-loading');
-                await executeSearch({ destination, club, team, pickup, date, time });
+                await executeSearch({ destination, date, time });
                 btn.classList.remove('is-loading');
             });
 
