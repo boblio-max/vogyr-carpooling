@@ -349,6 +349,19 @@
                         </div>
                     </div>
 
+                    <!-- Admin: Trust Review Panel (admin only) -->
+                    <div class="dashboard-panel-card" id="admin-trust-panel" style="display:none;">
+                        <div class="panel-header">
+                            <h3>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                Trust Reviews
+                            </h3>
+                        </div>
+                        <div id="admin-trust-list">
+                            <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">Loading...</p>
+                        </div>
+                    </div>
+
                 </div>
 
             </div>
@@ -772,6 +785,95 @@
                 btn.addEventListener('click', (e) => window.handleDecline(e.target.dataset.requestId));
             });
         }
+
+        // ── Admin Trust Review Panel ──────────────────────────
+        (async function() {
+            const esc = (s) => Vogyr.escapeHtml(s);
+            const currentUser = await Vogyr.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const panel = document.getElementById('admin-trust-panel');
+            const list = document.getElementById('admin-trust-list');
+            panel.style.display = '';
+
+            const scores = await Vogyr.getAllTrustScores();
+            const pending = scores.filter(s => s.trust_level !== 'trusted' || s.admin_review_status === 'pending');
+
+            if (pending.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">All users are trusted. No reviews pending.</p>';
+                return;
+            }
+
+            list.innerHTML = '';
+            pending.forEach(s => {
+                const u = s.users || {};
+                const levelColors = { trusted: '#10b981', unverified: '#f59e0b', untrusted: '#ef4444', flagged: '#dc2626' };
+                const color = levelColors[s.trust_level] || '#94a3b8';
+                const card = document.createElement('div');
+                card.style.cssText = 'padding:10px 12px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px; background:#f8fafc;';
+                card.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                        <div style="width:36px; height:36px; border-radius:50%; background:${color}20; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:${color};">${(u.fullName || '?').charAt(0)}</div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:13px; font-weight:700; color:var(--text-dark);">${esc(u.fullName || 'Unknown')}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">${esc(u.email || '')}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:16px; font-weight:800; color:${color};">${s.trust_score}</div>
+                            <div style="font-size:10px; font-weight:600; color:${color}; text-transform:uppercase;">${s.trust_level}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="trust-approve-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#dcfce7; color:#10b981; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Approve</button>
+                        <button class="trust-flag-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#fef3c7; color:#d97706; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Flag</button>
+                        <button class="trust-hide-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#fee2e2; color:#ef4444; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Hide</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            list.querySelectorAll('.trust-approve-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const uid = e.target.dataset.uid;
+                    const res = await Vogyr.updateTrustScoreManual(uid, 'trusted', '', 'approved');
+                    if (res.success) {
+                        VogyrFx.showToast('User approved and visible.', 'success');
+                        setTimeout(() => window.location.reload(), 1000);
+                    } else {
+                        VogyrFx.showToast(res.message, 'error');
+                    }
+                });
+            });
+            list.querySelectorAll('.trust-flag-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const uid = e.target.dataset.uid;
+                    const note = prompt('Reason for flagging this user:');
+                    if (note === null) return;
+                    const res = await Vogyr.updateTrustScoreManual(uid, 'unverified', note, 'pending');
+                    if (res.success) {
+                        VogyrFx.showToast('User flagged for review.', 'info');
+                        setTimeout(() => window.location.reload(), 1000);
+                    } else {
+                        VogyrFx.showToast(res.message, 'error');
+                    }
+                });
+            });
+            list.querySelectorAll('.trust-hide-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const uid = e.target.dataset.uid;
+                    const confirmed = await VogyrFx.confirm('Hide this user from all other users?');
+                    if (!confirmed) return;
+                    const note = prompt('Reason for hiding this user:');
+                    if (note === null) return;
+                    const res = await Vogyr.updateTrustScoreManual(uid, 'flagged', note, 'rejected');
+                    if (res.success) {
+                        VogyrFx.showToast('User hidden from all other users.', 'success');
+                        setTimeout(() => window.location.reload(), 1000);
+                    } else {
+                        VogyrFx.showToast(res.message, 'error');
+                    }
+                });
+            });
+        })();
 
         // Cleanup realtime subscriptions on page unload
         window.addEventListener('beforeunload', () => {

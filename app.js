@@ -181,6 +181,30 @@ const Vogyr = (function () {
         return { success: true, ride: data };
     }
 
+    // ── Trust-based visibility helpers ──────────────────────────
+
+    async function _getUntrustedDriverIds() {
+        try {
+            const { data } = await supabaseClient
+                .from('user_trust_scores')
+                .select('user_id')
+                .in('trust_level', ['untrusted', 'flagged']);
+            return new Set((data || []).map(r => r.user_id));
+        } catch (err) {
+            return new Set();
+        }
+    }
+
+    async function _filterVisibleRides(rides) {
+        const blocked = await _getUntrustedDriverIds();
+        return (rides || []).filter(r => !blocked.has(r.driver_id));
+    }
+
+    async function _filterVisibleRequests(requests) {
+        const blocked = await _getUntrustedDriverIds();
+        return (requests || []).filter(r => !blocked.has(r.rider_id) && !blocked.has(r.driver_id));
+    }
+
     async function findRides(searchParams) {
         const { data: { user } } = await supabaseClient.auth.getUser();
 
@@ -202,17 +226,17 @@ const Vogyr = (function () {
 
         const { data, error } = await query;
         if (error) return [];
-        return data || [];
+        return await _filterVisibleRides(data);
     }
 
     async function getAllRides() {
         const { data } = await supabaseClient.from('rides').select('*');
-        return data || [];
+        return await _filterVisibleRides(data);
     }
 
     async function getAllRequests() {
         const { data } = await supabaseClient.from('requests').select('*');
-        return data || [];
+        return await _filterVisibleRequests(data);
     }
 
     async function requestRide(rideId, pickupLocation, message, options) {
@@ -633,7 +657,8 @@ const Vogyr = (function () {
                 .eq('status', 'pending');
 
             const pendingIds = new Set((pendingRequests || []).map(r => r.ride_id));
-            return rides.filter(r => !pendingIds.has(r.id));
+            const visibleRides = await _filterVisibleRides(rides);
+            return visibleRides.filter(r => !pendingIds.has(r.id));
         }
 
         if (currentUser.role === 'driver' || currentUser.role === 'coach') {
@@ -665,9 +690,8 @@ const Vogyr = (function () {
 
         const { data, error } = await query;
         if (error) return [];
-        return data || [];
+        return await _filterVisibleRides(data);
     }
-
     // ============================================================
     // YOUTH-SAFETY FEATURE SET
     // ============================================================
@@ -1009,6 +1033,320 @@ const Vogyr = (function () {
             .eq('reporter_id', user.id)
             .order('created_at', { ascending: false });
         return data || [];
+    }
+
+    // ============================================================
+    // USER TRUST SCORING SYSTEM
+    // ============================================================
+
+    async function getMyTrustScore() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return null;
+        const { data, error } = await supabaseClient
+            .from('user_trust_scores')
+            .select('*')
+            .eq('user_id', user.id)
+            .maybeSingle();
+        if (error || !data) return null;
+        return data;
+    }
+
+    async function getTrustScore(userId) {
+        if (!userId) return null;
+        const { data, error } = await supabaseClient
+            .from('user_trust_scores')
+            .select('user_id, trust_level, trust_score, email_verified, phone_verified, profile_complete, id_document_uploaded, id_document_verified, admin_review_status, flagged_reasons, verified_at')
+            .eq('user_id', userId)
+            .maybeSingle();
+        if (error || !data) return null;
+        return data;
+    }
+
+    async function calculateTrustScore(userId) {
+        if (!userId) return { success: false, message: 'No user specified.' };
+
+        const { data: profile } = await supabaseClient
+            .from('users')
+            .select('*')
+            .eq('id', userId)
+            .single();
+        if (!profile) return { success: false, message: 'Profile not found.' };
+
+        const { data: existing } = await supabaseClient
+            .from('user_trust_scores')
+            .select('*')
+            .eq('user_id', userId)
+            .maybeSingle();
+
+        let score = 0;
+
+        // Email verified (+20)
+        const emailVerified = !!(profile.email && profile.email.length > 0);
+        if (emailVerified) score += 20;
+
+        // Phone verified (+15)
+        const phoneVerified = !!(profile.phone && profile.phone.length > 0);
+        if (phoneVerified) score += 15;
+
+        // Profile complete (+15): fullName, phone, address, club
+        const profileComplete = !!(
+            profile.fullName && profile.fullName.length > 0 &&
+            profile.phone && profile.phone.length > 0 &&
+            profile.address && profile.address.length > 0 &&
+            profile.club && profile.club.length > 0
+        );
+        if (profileComplete) score += 15;
+
+        // ID document uploaded (+15)
+        const docUploaded = existing ? existing.id_document_uploaded : false;
+        if (docUploaded) score += 15;
+
+        // Account age > 7 days (+10)
+        const accountAge = profile.created_at ? (Date.now() - new Date(profile.created_at).getTime()) / (1000 * 60 * 60 * 24) : 0;
+        if (accountAge > 7) score += 10;
+
+        // No reports filed against user (+10)
+        const { count: reportCount } = await supabaseClient
+            .from('reports')
+            .select('id', { count: 'exact', head: true })
+            .eq('subject_id', userId);
+        if ((reportCount || 0) === 0) score += 10;
+
+        // At least 1 completed ride (+15)
+        const { count: rideCount } = await supabaseClient
+            .from('rides')
+            .select('id', { count: 'exact', head: true })
+            .or(`driver_id.eq.${userId},rider_id.eq.${userId}`)
+            .eq('status', 'completed');
+        if ((rideCount || 0) > 0) score += 15;
+
+        score = Math.min(score, 100);
+
+        // Determine trust level
+        let trustLevel = 'unverified';
+        if (score >= 70) trustLevel = 'trusted';
+        else if (score < 40) trustLevel = 'untrusted';
+
+        // Admin override
+        if (existing && existing.admin_review_status === 'rejected') {
+            trustLevel = 'flagged';
+        }
+
+        const updateData = {
+            user_id: userId,
+            trust_score: score,
+            trust_level: trustLevel,
+            email_verified: emailVerified,
+            phone_verified: phoneVerified,
+            profile_complete: profileComplete,
+            id_document_uploaded: docUploaded,
+            updated_at: new Date().toISOString()
+        };
+
+        if (existing) {
+            const { error } = await supabaseClient
+                .from('user_trust_scores')
+                .update(updateData)
+                .eq('user_id', userId);
+            if (error) return { success: false, message: error.message };
+        } else {
+            updateData.created_at = new Date().toISOString();
+            const { error } = await supabaseClient
+                .from('user_trust_scores')
+                .insert(updateData);
+            if (error) return { success: false, message: error.message };
+        }
+
+        // If user dropped to untrusted or flagged, notify admins
+        if (trustLevel === 'untrusted' || trustLevel === 'flagged') {
+            await _notifyAdminsOfFlaggedUser(userId, trustLevel, score);
+        }
+
+        return { success: true, score, trustLevel };
+    }
+
+    async function _notifyAdminsOfFlaggedUser(userId, trustLevel, score) {
+        try {
+            const { data: profile } = await supabaseClient
+                .from('users')
+                .select('fullName, club')
+                .eq('id', userId)
+                .single();
+            if (!profile) return;
+
+            const reason = trustLevel === 'flagged' ? 'flagged by admin' : 'low trust score';
+            const message = `${profile.fullName} has been ${reason}. Trust score: ${score}/100. Review in the admin dashboard.`;
+
+            const { data: admins } = await supabaseClient
+                .from('users')
+                .select('id')
+                .eq('role', 'admin')
+                .eq('club', profile.club || '');
+
+            for (const admin of (admins || [])) {
+                await addNotification(admin.id, 'trust_alert', message, null);
+            }
+        } catch (err) {
+            console.warn('notifyAdminsOfFlaggedUser failed:', err);
+        }
+    }
+
+    async function updateTrustScoreManual(userId, trustLevel, adminNote, adminReviewStatus) {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return { success: false, message: 'Not authenticated.' };
+
+        const { data: profile } = await supabaseClient
+            .from('users')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+        if (!profile || profile.role !== 'admin') {
+            return { success: false, message: 'Only admins can manually update trust scores.' };
+        }
+
+        const updateData = {
+            updated_at: new Date().toISOString()
+        };
+        if (trustLevel) updateData.trust_level = trustLevel;
+        if (adminNote !== undefined) updateData.admin_note = adminNote;
+        if (adminReviewStatus) updateData.admin_review_status = adminReviewStatus;
+
+        const { error } = await supabaseClient
+            .from('user_trust_scores')
+            .update(updateData)
+            .eq('user_id', userId);
+        if (error) return { success: false, message: error.message };
+
+        return { success: true };
+    }
+
+    async function uploadVerificationDoc(docType, fileUrl, fileName) {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return { success: false, message: 'Not authenticated.' };
+
+        const { data, error } = await supabaseClient
+            .from('verification_docs')
+            .insert({
+                user_id: user.id,
+                doc_type: docType,
+                file_url: fileUrl,
+                file_name: fileName || ''
+            })
+            .select()
+            .single();
+        if (error) return { success: false, message: error.message };
+
+        // Update trust score to reflect document upload
+        await supabaseClient
+            .from('user_trust_scores')
+            .update({ id_document_uploaded: true })
+            .eq('user_id', user.id);
+
+        // Recalculate score
+        await calculateTrustScore(user.id);
+
+        return { success: true, doc: data };
+    }
+
+    async function getMyVerificationDocs() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return [];
+        const { data } = await supabaseClient
+            .from('verification_docs')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('uploaded_at', { ascending: false });
+        return data || [];
+    }
+
+    async function getPendingVerifications() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return [];
+
+        const { data: profile } = await supabaseClient
+            .from('users')
+            .select('role, club')
+            .eq('id', user.id)
+            .single();
+        if (!profile || profile.role !== 'admin') return [];
+
+        const { data } = await supabaseClient
+            .from('verification_docs')
+            .select('*, users!inner(id, fullName, email, club)')
+            .eq('review_status', 'pending')
+            .eq('users.club', profile.club || '');
+        return data || [];
+    }
+
+    async function reviewVerificationDoc(docId, reviewStatus, reviewNote) {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return { success: false, message: 'Not authenticated.' };
+
+        const { data: profile } = await supabaseClient
+            .from('users')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+        if (!profile || profile.role !== 'admin') {
+            return { success: false, message: 'Only admins can review documents.' };
+        }
+
+        const { data: doc, error: docErr } = await supabaseClient
+            .from('verification_docs')
+            .select('user_id')
+            .eq('id', docId)
+            .single();
+        if (docErr || !doc) return { success: false, message: 'Document not found.' };
+
+        const { error } = await supabaseClient
+            .from('verification_docs')
+            .update({
+                review_status: reviewStatus,
+                review_note: reviewNote || '',
+                reviewed_at: new Date().toISOString(),
+                reviewed_by: user.id
+            })
+            .eq('id', docId);
+        if (error) return { success: false, message: error.message };
+
+        // Update trust score
+        const isVerified = reviewStatus === 'approved';
+        await supabaseClient
+            .from('user_trust_scores')
+            .update({
+                id_document_verified: isVerified,
+                id_document_uploaded: true,
+                admin_review_status: isVerified ? 'approved' : 'rejected',
+                admin_note: reviewNote || ''
+            })
+            .eq('user_id', doc.user_id);
+
+        await calculateTrustScore(doc.user_id);
+
+        return { success: true };
+    }
+
+    async function getAllTrustScores() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return [];
+
+        const { data: profile } = await supabaseClient
+            .from('users')
+            .select('role, club')
+            .eq('id', user.id)
+            .single();
+        if (!profile || profile.role !== 'admin') return [];
+
+        const { data } = await supabaseClient
+            .from('user_trust_scores')
+            .select('*, users!inner(id, fullName, email, club, role)')
+            .eq('users.club', profile.club || '')
+            .order('trust_score', { ascending: true });
+        return data || [];
+    }
+
+    function isUserVisible(trustLevel) {
+        return !trustLevel || trustLevel === 'trusted' || trustLevel === 'unverified';
     }
 
     // ── Route optimization & Google Maps ──────────────────────
@@ -2081,6 +2419,16 @@ const Vogyr = (function () {
         unsubscribeFromPractices,
         subscribeToAttendance,
         unsubscribeFromAttendance,
+        getMyTrustScore,
+        getTrustScore,
+        calculateTrustScore,
+        updateTrustScoreManual,
+        uploadVerificationDoc,
+        getMyVerificationDocs,
+        getPendingVerifications,
+        reviewVerificationDoc,
+        getAllTrustScores,
+        isUserVisible,
         escapeHtml
     };
 })();

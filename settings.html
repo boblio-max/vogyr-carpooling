@@ -383,6 +383,41 @@
                             </div>
                         </div>
 
+                        <!-- Trust & Identity Verification -->
+                        <div class="settings-card" id="trust-score-card">
+                            <h3>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                Trust & Identity Verification
+                            </h3>
+                            <div id="trust-score-display" style="margin-bottom:16px;">
+                                <p style="font-size:13px; color:var(--text-muted);">Loading trust score...</p>
+                            </div>
+                            <div id="trust-upload-section">
+                                <p style="font-size:13px; color:#475569; margin-bottom:12px; line-height:1.5;">
+                                    Upload a photo of your driver's license or insurance card to increase your trust score. This helps keep our community safe.
+                                </p>
+                                <div class="form-group">
+                                    <label>Document Type</label>
+                                    <select id="trust-doc-type">
+                                        <option value="drivers_license">Driver's License</option>
+                                        <option value="insurance_card">Insurance Card</option>
+                                        <option value="other">Other ID Document</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label style="cursor:pointer; display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border:2px dashed #d1d5db; border-radius:12px; width:100%; text-align:center; justify-content:center; background:#f9fafb; transition:border-color .2s;" id="trust-file-label">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <span id="trust-file-text">Choose a file (JPEG, PNG, PDF)</span>
+                                        <input type="file" id="trust-file-input" style="display:none;" accept="image/jpeg,image/png,application/pdf">
+                                    </label>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="trust-upload-btn" style="width:100%; margin-top:8px; opacity:0.5; pointer-events:none;">
+                                    Upload Document
+                                </button>
+                            </div>
+                            <div id="trust-docs-list" style="margin-top:16px;"></div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary" style="background:#10b981; border:none; box-shadow:0 4px 15px rgba(16,185,129,0.25); width:100%;">Save Settings Changes</button>
                     </form>
                 </div>
@@ -681,6 +716,115 @@
                     VogyrFx.showToast(res.message, 'error');
                 }
             });
+
+            // ── Trust Score & Document Upload ──────────────────────
+            {
+                const display = document.getElementById('trust-score-display');
+                const fileInput = document.getElementById('trust-file-input');
+                const fileText = document.getElementById('trust-file-text');
+                const uploadBtn = document.getElementById('trust-upload-btn');
+                const docsList = document.getElementById('trust-docs-list');
+                let selectedFile = null;
+
+                const ts = await Vogyr.getMyTrustScore();
+                if (ts) {
+                    const levelColors = { trusted: '#10b981', unverified: '#f59e0b', untrusted: '#ef4444', flagged: '#dc2626' };
+                    const levelLabels = { trusted: 'Trusted', unverified: 'Unverified', untrusted: 'Untrusted', flagged: 'Flagged' };
+                    const color = levelColors[ts.trust_level] || '#94a3b8';
+                    const label = levelLabels[ts.trust_level] || ts.trust_level;
+                    display.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:16px; margin-bottom:12px;">
+                            <div style="position:relative; width:64px; height:64px;">
+                                <svg width="64" height="64" viewBox="0 0 36 36">
+                                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none" stroke="${color}" stroke-width="3"
+                                        stroke-dasharray="${ts.trust_score}, 100"
+                                        stroke-linecap="round" style="transition:stroke-dasharray .6s ease;"/>
+                                </svg>
+                                <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; color:${color};">${ts.trust_score}</span>
+                            </div>
+                            <div>
+                                <div style="font-size:14px; font-weight:700; color:var(--text-dark);">Trust Score: <span style="color:${color};">${label}</span></div>
+                                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${ts.trust_score}/100 points</div>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:#475569;">
+                            <div>${ts.email_verified ? '&#9989;' : '&#11036;'} Email verified</div>
+                            <div>${ts.phone_verified ? '&#9989;' : '&#11036;'} Phone verified</div>
+                            <div>${ts.profile_complete ? '&#9989;' : '&#11036;'} Profile complete</div>
+                            <div>${ts.id_document_uploaded ? '&#9989;' : '&#11036;'} ID uploaded</div>
+                        </div>
+                        ${ts.admin_note ? `<div style="margin-top:10px; padding:8px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; font-size:12px; color:#991b1b;"><strong>Admin note:</strong> ${esc(ts.admin_note)}</div>` : ''}
+                    `;
+                } else {
+                    display.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">No trust score yet. Complete your profile to get started.</p>';
+                }
+
+                const docs = await Vogyr.getMyVerificationDocs();
+                if (docs.length > 0) {
+                    const statusColors = { pending: '#f59e0b', approved: '#10b981', rejected: '#ef4444' };
+                    docsList.innerHTML = '<p style="font-size:13px; font-weight:700; color:var(--text-dark); margin-bottom:8px;">Uploaded Documents</p>' +
+                        docs.map(d => `
+                            <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:12px;">
+                                <span style="font-size:16px;">&#128196;</span>
+                                <div style="flex:1; min-width:0;">
+                                    <div style="font-weight:600; color:var(--text-dark); text-transform:capitalize;">${d.doc_type.replace(/_/g, ' ')}</div>
+                                    <div style="color:var(--text-muted);">${d.file_name || 'Document'} &middot; Uploaded ${new Date(d.uploaded_at).toLocaleDateString()}</div>
+                                </div>
+                                <span style="padding:2px 8px; border-radius:20px; font-weight:600; color:white; background:${statusColors[d.review_status] || '#94a3b8'};">${d.review_status}</span>
+                            </div>
+                        `).join('');
+                }
+
+                fileInput.addEventListener('change', function(e) {
+                    selectedFile = e.target.files[0];
+                    if (selectedFile) {
+                        const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
+                        if (!allowed.includes(selectedFile.type)) {
+                            VogyrFx.showToast('Please select JPEG, PNG, or PDF.', 'error');
+                            selectedFile = null;
+                            return;
+                        }
+                        if (selectedFile.size > 10 * 1024 * 1024) {
+                            VogyrFx.showToast('File must be smaller than 10MB.', 'error');
+                            selectedFile = null;
+                            return;
+                        }
+                        fileText.textContent = selectedFile.name;
+                        uploadBtn.style.opacity = '1';
+                        uploadBtn.style.pointerEvents = 'auto';
+                    }
+                });
+
+                uploadBtn.addEventListener('click', async function() {
+                    if (!selectedFile) return;
+                    uploadBtn.classList.add('is-loading');
+                    uploadBtn.disabled = true;
+
+                    const reader = new FileReader();
+                    reader.onload = async function(ev) {
+                        const dataUrl = ev.target.result;
+                        const docType = document.getElementById('trust-doc-type').value;
+                        const res = await Vogyr.uploadVerificationDoc(docType, dataUrl, selectedFile.name);
+                        uploadBtn.classList.remove('is-loading');
+                        uploadBtn.disabled = false;
+                        if (res.success) {
+                            VogyrFx.showToast('Document uploaded! An admin will review it shortly.', 'success');
+                            selectedFile = null;
+                            fileText.textContent = 'Choose a file (JPEG, PNG, PDF)';
+                            uploadBtn.style.opacity = '0.5';
+                            uploadBtn.style.pointerEvents = 'none';
+                            fileInput.value = '';
+                            setTimeout(() => { window.location.reload(); }, 1500);
+                        } else {
+                            VogyrFx.showToast(res.message, 'error');
+                        }
+                    };
+                    reader.readAsDataURL(selectedFile);
+                });
+            }
         })();
 
     </script>
