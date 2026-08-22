@@ -200,6 +200,21 @@
                 <div class="search-form-card">
                     <form id="search-rides-form">
                         <div class="form-group">
+                            <label for="search-pickup-search">Pick-Up Location</label>
+                            <div class="dest-picker" data-picker="search-pickup">
+                                <div class="dest-search-wrap">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
+                                    <input type="text" id="search-pickup-search" placeholder="e.g., Bothell Park & Ride" autocomplete="off">
+                                    <button type="button" class="dest-clear-btn" aria-label="Clear">×</button>
+                                </div>
+                                <input type="hidden" id="search-pickup">
+                                <div id="search-pickup-map" class="dest-map" style="height:200px"></div>
+                                <div id="search-pickup-suggestions" class="dest-suggestions"></div>
+                                <div id="search-pickup-display" class="dest-selected-display"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label for="search-dest-search">Destination Facility</label>
                             <div class="dest-picker" data-picker="search-dest">
                                 <div class="dest-search-wrap">
@@ -373,26 +388,43 @@
                 document.getElementById('modal-parent-consent').required = this.checked;
             });
 
-            // Auto-retrieve pending landing page searches
+            // Auto-retrieve pending landing page searches – now includes pickup
             const pendingSearch = sessionStorage.getItem('vogyr_search_pending');
             if (pendingSearch) {
                 const search = JSON.parse(pendingSearch);
+                if (search.pickup) {
+                    document.getElementById('search-pickup').value = search.pickup;
+                    var ps = document.getElementById('search-pickup-search');
+                    if (ps) ps.value = search.pickup;
+                    document.getElementById('search-pickup').dispatchEvent(new Event('change', { bubbles: true }));
+                }
                 document.getElementById('search-dest').value = search.destination;
+                var ds = document.getElementById('search-dest-search');
+                if (ds && search.destination) ds.value = search.destination;
+                document.getElementById('search-dest').dispatchEvent(new Event('change', { bubbles: true }));
                 document.getElementById('search-date').value = search.date;
                 document.getElementById('search-time').value = search.time;
                 sessionStorage.removeItem('vogyr_search_pending');
                 await executeSearch({ ...search });
             }
 
-            // Form Submit
+            // Form Submit – now includes pickup
             document.getElementById('search-rides-form').addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const btn = this.querySelector('button[type="submit"]');
-                const destination = document.getElementById('search-dest').value;
+                var pickupSearch = document.getElementById('search-pickup-search');
+                var pickup = document.getElementById('search-pickup').value || (pickupSearch ? pickupSearch.value.trim() : '');
+                if (pickupSearch && pickupSearch.value.trim()) document.getElementById('search-pickup').value = pickupSearch.value.trim();
+                pickup = document.getElementById('search-pickup').value;
+                var destSearch = document.getElementById('search-dest-search');
+                var destination = document.getElementById('search-dest').value || (destSearch ? destSearch.value.trim() : '');
+                if (destSearch && destSearch.value.trim()) document.getElementById('search-dest').value = destSearch.value.trim();
+                destination = document.getElementById('search-dest').value;
+                if (!destination) { VogyrFx.showToast('Please select a destination.', 'error'); return; }
                 const date = document.getElementById('search-date').value;
                 const time = document.getElementById('search-time').value;
                 btn.classList.add('is-loading');
-                await executeSearch({ destination, date, time });
+                await executeSearch({ pickup, destination, date, time });
                 btn.classList.remove('is-loading');
             });
 

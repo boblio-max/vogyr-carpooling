@@ -183,6 +183,21 @@
                     <form id="offer-ride-details-form">
                         
                         <div class="form-group">
+                            <label for="offer-start-search">Starting Location</label>
+                            <div class="dest-picker" data-picker="offer-start">
+                                <div class="dest-search-wrap">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
+                                    <input type="text" id="offer-start-search" placeholder="Search North Bothell, Redmond…" autocomplete="off">
+                                    <button type="button" class="dest-clear-btn" aria-label="Clear">×</button>
+                                </div>
+                                <input type="hidden" id="offer-start" required>
+                                <div id="offer-start-map" class="dest-map" style="height:200px"></div>
+                                <div id="offer-start-suggestions" class="dest-suggestions"></div>
+                                <div id="offer-start-display" class="dest-selected-display"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label for="offer-dest-search">Destination Sports Complex</label>
                             <div class="dest-picker" data-picker="offer-dest">
                                 <div class="dest-search-wrap">
@@ -240,6 +255,10 @@
                             <div class="ride-card-seats" id="prev-seats">3 seats left</div>
                         </div>
                         <div class="ride-card-route">
+                            <div class="route-node">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/></svg>
+                                <span id="prev-start">Starting Location</span>
+                            </div>
                             <div class="route-node destination">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7c-4.5-4.5-6.7-7.9-6.7-10.2"/></svg>
                                 <span id="prev-dest">Destination Sports Complex</span>
@@ -334,11 +353,21 @@
             const prefillVehicle = currentUser.vehicle ? `${currentUser.vehicle.color} ${currentUser.vehicle.make} ${currentUser.vehicle.model}` : '';
             document.getElementById('offer-vehicle').value = prefillVehicle;
 
-            // Auto-retrieve landing page values
+            // Auto-retrieve landing page values – now includes starting location
             const pendingOffer = sessionStorage.getItem('vogyr_offer_pending');
             if (pendingOffer) {
                 const offer = JSON.parse(pendingOffer);
+                if (offer.startLocation) {
+                    document.getElementById('offer-start').value = offer.startLocation;
+                    var sSearch = document.getElementById('offer-start-search');
+                    if (sSearch) sSearch.value = offer.startLocation;
+                    // let picker sync via its interval, also dispatch
+                    document.getElementById('offer-start').dispatchEvent(new Event('change', { bubbles: true }));
+                }
                 document.getElementById('offer-dest').value = offer.destination;
+                var dSearch = document.getElementById('offer-dest-search');
+                if (dSearch && offer.destination) dSearch.value = offer.destination;
+                document.getElementById('offer-dest').dispatchEvent(new Event('change', { bubbles: true }));
                 document.getElementById('offer-seats').value = offer.seats;
                 document.getElementById('offer-time').value = offer.time;
                 document.getElementById('offer-date').value = offer.date;
@@ -352,28 +381,40 @@
             document.getElementById('prev-avatar').alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('prev-name').textContent = currentUser.fullName;
 
-            // Listeners for live preview updates
-            ['offer-dest', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle'].forEach(id => {
+            // Listeners for live preview updates – now includes start
+            ['offer-start', 'offer-dest', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle', 'offer-start-search', 'offer-dest-search'].forEach(id => {
                 const el = document.getElementById(id);
+                if (!el) return;
                 const evt = el.tagName === 'SELECT' ? 'change' : 'input';
                 el.addEventListener(evt, updatePreviewCard);
                 if (el.tagName !== 'SELECT') el.addEventListener('input', updatePreviewCard);
+                if (id === 'offer-start' || id === 'offer-dest') el.addEventListener('change', updatePreviewCard);
             });
 
             updatePreviewCard();
 
-            // Form Submit
+            // Form Submit – now includes starting location
             document.getElementById('offer-ride-details-form').addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const btn = this.querySelector('button[type="submit"]');
-                const destination = document.getElementById('offer-dest').value;
+                var startSearch = document.getElementById('offer-start-search');
+                var destSearch = document.getElementById('offer-dest-search');
+                var startLocation = document.getElementById('offer-start').value || (startSearch ? startSearch.value.trim() : '');
+                var destination = document.getElementById('offer-dest').value || (destSearch ? destSearch.value.trim() : '');
+                // sync hidden if user typed but didn't pick
+                if (startSearch && startSearch.value.trim()) document.getElementById('offer-start').value = startSearch.value.trim();
+                if (destSearch && destSearch.value.trim()) document.getElementById('offer-dest').value = destSearch.value.trim();
+                startLocation = document.getElementById('offer-start').value;
+                destination = document.getElementById('offer-dest').value;
+                if (!startLocation) { VogyrFx.showToast('Please enter your starting location.', 'error'); return; }
+                if (!destination) { VogyrFx.showToast('Please select a destination.', 'error'); return; }
                 const date = document.getElementById('offer-date').value;
                 const time = document.getElementById('offer-time').value;
                 const seats = document.getElementById('offer-seats').value;
                 const vehicleInfo = document.getElementById('offer-vehicle').value;
 
                 btn.classList.add('is-loading');
-                const res = await Vogyr.offerRide({ destination, date, time, seats, vehicleInfo });
+                const res = await Vogyr.offerRide({ startLocation, destination, date, time, seats, vehicleInfo });
                 btn.classList.remove('is-loading');
 
                 if (res.success) {
@@ -393,12 +434,19 @@
         }
 
         function updatePreviewCard() {
-            const dest = document.getElementById('offer-dest').value || 'Destination Sports Complex';
+            var startEl = document.getElementById('offer-start');
+            var startSearchEl = document.getElementById('offer-start-search');
+            var destEl = document.getElementById('offer-dest');
+            var destSearchEl = document.getElementById('offer-dest-search');
+            const start = (startEl && startEl.value) || (startSearchEl && startSearchEl.value) || 'Starting Location';
+            const dest = (destEl && destEl.value) || (destSearchEl && destSearchEl.value) || 'Destination Sports Complex';
             const date = formatDateUS(document.getElementById('offer-date').value);
             const time = document.getElementById('offer-time').value || '00:00';
             const seats = document.getElementById('offer-seats').value || '3';
             const vehicle = document.getElementById('offer-vehicle').value || 'Tesla Model Y';
 
+            var ps = document.getElementById('prev-start');
+            if (ps) ps.textContent = start;
             document.getElementById('prev-dest').textContent = dest;
             document.getElementById('prev-date').textContent = date;
             document.getElementById('prev-time').textContent = time;

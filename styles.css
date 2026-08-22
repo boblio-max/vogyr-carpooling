@@ -518,7 +518,7 @@ body.is-idle .hero-container {
 .navbar nav {
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: 36px;
 }
 
 .navbar nav a {
@@ -534,7 +534,7 @@ body.is-idle .hero-container {
 }
 
 .navbar .btn-secondary, .navbar .btn-primary {
-    padding: 10px 20px;
+    padding: 11px 24px;
     font-size: 14px;
     border-radius: 10px;
     width: auto;
