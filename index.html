@@ -73,10 +73,18 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="rider-dest">Destination Facility / Academy</label>
-                        <select id="rider-dest" required data-destinations>
-                            <option value="" disabled selected>Select destination</option>
-                        </select>
+                        <label for="rider-dest-search">Destination Facility / Academy</label>
+                        <div class="dest-picker compact" data-picker="rider-dest">
+                            <div class="dest-search-wrap">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                                <input type="text" id="rider-dest-search" placeholder="Search PBL, Marymoor…" autocomplete="off">
+                                <button type="button" class="dest-clear-btn" aria-label="Clear">×</button>
+                            </div>
+                            <input type="hidden" id="rider-dest" required>
+                            <div id="rider-dest-map" class="dest-map" style="height:180px"></div>
+                            <div id="rider-dest-suggestions" class="dest-suggestions"></div>
+                            <div id="rider-dest-display" class="dest-selected-display"></div>
+                        </div>
                     </div>
 
                     <div class="form-row">
@@ -107,10 +115,18 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="driver-dest">Destination Facility</label>
-                        <select id="driver-dest" required data-destinations>
-                            <option value="" disabled selected>Select destination</option>
-                        </select>
+                        <label for="driver-dest-search">Destination Facility</label>
+                        <div class="dest-picker compact" data-picker="driver-dest">
+                            <div class="dest-search-wrap">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                                <input type="text" id="driver-dest-search" placeholder="Search PBL, Marymoor…" autocomplete="off">
+                                <button type="button" class="dest-clear-btn" aria-label="Clear">×</button>
+                            </div>
+                            <input type="hidden" id="driver-dest" required>
+                            <div id="driver-dest-map" class="dest-map" style="height:180px"></div>
+                            <div id="driver-dest-suggestions" class="dest-suggestions"></div>
+                            <div id="driver-dest-display" class="dest-selected-display"></div>
+                        </div>
                     </div>
 
                     <div class="form-row">
@@ -489,81 +505,7 @@
             // Slightly zoomed control placement
             map.zoomControl.setPosition('bottomright');
 
-            const destinationCoords = {
-                'PBL Cricket Academy': [47.7553, -122.1455],
-                'Aldercrest': [47.7752, -122.3300],
-                'Bellingham': [48.7519, -122.4787],
-                'Eastlake High School - Youth Cricket (Eastlake)': [47.6008, -122.0880],
-                'Fairfield County Park - Field 1': [47.8690, -121.9550],
-                'Fairfield County Park - Field 2': [47.8695, -121.9540],
-                'Fairfield County Park - Field 3': [47.8685, -121.9560],
-                'Forsgren Park': [47.7829, -122.2502],
-                'Jefferson Park': [47.5815, -122.2977],
-                'John Deere Field': [45.5390, -122.4780],
-                'Kent Cricket Ground': [47.3833, -122.2344],
-                'Klahanie Park': [47.5627, -122.0330],
-                'Lake Sammamish State Park Cricket Field 1 (LSSF1)': [47.5547, -122.0699],
-                'Lake Sammamish State Park Cricket Field 2 (LSSF2)': [47.5557, -122.0689],
-                'Lynden Bender Field': [48.9466, -122.4525],
-                'Magnusson Park': [47.7047, -122.2564],
-                'Marymoor Park': [47.6580, -122.1210],
-                'Marymoor Soccer Field 5': [47.6550, -122.1150],
-                'Marymoor Soccer Field 6': [47.6560, -122.1170],
-                'Marysville Cricket Ground': [48.0518, -122.1771],
-                'McCollum Park': [47.8216, -122.2133],
-                'Monroe Marshal Field': [47.8550, -121.9700],
-                'North Robinswood Park': [47.6140, -122.1420],
-                'North Seatac Park': [47.4499, -122.2901],
-                'Oregon Cricket Ground': [45.5200, -122.6800],
-                'Pacific Raceways': [47.3366, -122.1820],
-                'Pullman': [46.7298, -117.1817],
-                'Ron Regis Park': [47.4814, -122.1420],
-                'Saint Edwards Park (St.Edwards)': [47.6780, -122.2580],
-                'Salem Cricket Ground': [44.9429, -123.0351],
-                'Sammamish State Park': [47.5547, -122.0699],
-                'Snoqualmie Cricket Ground': [47.5300, -121.8400],
-                'Snoqualmie Elementary School (SES)': [47.5316, -121.8230],
-                'Spokane Cricket Ground': [47.6588, -117.4260],
-                'Tollgate Farm Ground': [47.5000, -121.7886],
-                'Tukwila Ground': [47.4739, -122.2609],
-                'BCCG Oregon (BCCG)': [44.9429, -123.0351],
-                'Chief Kanim Middle School (CKMS)': [47.5620, -121.8920],
-                'Cougar Mountain Middle School (CMMS)': [47.5605, -122.1100],
-                'Eastlake High School 1&2 (EHS1&2)': [47.6008, -122.0880],
-                'Eastlake High School Field 3 (EHS3)': [47.6018, -122.0860],
-                'Forsgren Park (Forsgren)': [47.7829, -122.2502],
-                'Frank Wagner Elementary School (FWS)': [47.8520, -121.9810],
-                'Grass Lawn #2': [47.6802, -122.1410],
-                'Grasslawn #1': [47.6802, -122.1410],
-                'ICP Lower Soccer Ground': [47.5480, -122.0360],
-                'Ingraham High School (SPS)': [47.7250, -122.3320],
-                'Kentwood High School (KWHS)': [47.3867, -122.1260],
-                'Klahanie Cricket Ground (Klahanie)': [47.5627, -122.0330],
-                'Lake Sammamish State Park Cricket Field 3 (LSSF3)': [47.5567, -122.0679],
-                'Lindbergh High School Baseball Field (LHS)': [47.4820, -122.1640],
-                'Marymoor Ballfield #1 (Marymoor Soccer 5)': [47.6550, -122.1150],
-                'Marymoor Ballfield #2 (Marymoor Soccer 6)': [47.6560, -122.1170],
-                'Marymoor Cricket Ground (MCG)': [47.6580, -122.1210],
-                'McCollum (MCC)': [47.8216, -122.2133],
-                'MMF Ground 2': [47.8550, -121.9700],
-                'Monroe Fairfield Ground 1': [47.8690, -121.9550],
-                'Monroe Fairfield Ground 2': [47.8695, -121.9540],
-                'Monroe Fairfield Ground 3': [47.8685, -121.9560],
-                'Monroe High School Baseball (MHS2)': [47.8556, -121.9608],
-                'Monroe High School Football Stadium (MHS1)': [47.8566, -121.9628],
-                'Monroe Marshall Field (MMF)': [47.8550, -121.9700],
-                'Mt. Si High School': [47.5380, -121.8430],
-                'Park Place Middle School (PPMS)': [47.8735, -121.9940],
-                'PCC Rock Creek (PCC)': [45.5966, -122.8860],
-                'Perrigo Softball/Soccer Field #1 (Perrigo 1)': [47.6880, -122.1370],
-                'Perrigo Softball/Soccer Field #2 (Perrigo 2)': [47.6890, -122.1390],
-                'Robinswood Cricket Ground (Robinswood)': [47.6122, -122.1420],
-                'Sammamish State Park (SSP)': [47.5547, -122.0699],
-                'Snoqualmie Middle School (SMS)': [47.5240, -121.8300],
-                'Tollgate Farm Adult Ground': [47.5000, -121.7886],
-                'Tollgate Farm Youth Ground': [47.5012, -121.7860],
-                'Woodinville High School (WHS)': [47.7668, -122.1590]
-            };
+            const destinationCoords = window.VOGYR_DESTINATION_COORDS || {};
 
             function popupHtml(title, subtitle) {
                 return '<div style="min-width:150px"><div style="font-weight:800; color:#0f172a; font-size:13px; margin-bottom:2px;">' + title + '</div><div style="color:#64748b; font-size:11.5px;">' + (subtitle || 'Tap Find a Ride to match') + '</div></div>';
@@ -638,6 +580,7 @@
         else window.addEventListener('load', initMap);
     </script>
 <script src="destinations.js"></script>
+<script src="destination-picker.js"></script>
 <script>
 (function () {
     function buildCarousel() {

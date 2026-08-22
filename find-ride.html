@@ -12,6 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Vogyr - Find a Ride</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="dashboard.css">
     <style>
@@ -199,10 +200,18 @@
                 <div class="search-form-card">
                     <form id="search-rides-form">
                         <div class="form-group">
-                            <label for="search-dest">Destination Facility</label>
-                            <select id="search-dest" required data-destinations>
-                                <option value="" disabled selected>Select destination</option>
-                            </select>
+                            <label for="search-dest-search">Destination Facility</label>
+                            <div class="dest-picker" data-picker="search-dest">
+                                <div class="dest-search-wrap">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                                    <input type="text" id="search-dest-search" placeholder="Search PBL, Marymoor, Woodinville…" autocomplete="off">
+                                    <button type="button" class="dest-clear-btn" aria-label="Clear">×</button>
+                                </div>
+                                <input type="hidden" id="search-dest" required>
+                                <div id="search-dest-map" class="dest-map"></div>
+                                <div id="search-dest-suggestions" class="dest-suggestions"></div>
+                                <div id="search-dest-display" class="dest-selected-display"></div>
+                            </div>
                         </div>
 
                         <div class="form-row">
@@ -547,7 +556,9 @@
             document.getElementById('request-modal').classList.remove('active');
         }
     </script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="destinations.js"></script>
+<script src="destination-picker.js"></script>
 <script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
