@@ -1164,8 +1164,13 @@ body.is-idle .hero-container {
 .carousel-track {
     display: flex;
     gap: 60px;
-    animation: scrollTrack 30s linear infinite;
+    animation: scrollTrack 90s linear infinite;
     padding: 10px 0;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-track { animation-duration: 180s; }
 }
 
 .carousel-track:hover {
