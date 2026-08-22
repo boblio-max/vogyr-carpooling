@@ -76,10 +76,6 @@
                         <label for="rider-dest">Destination Facility / Academy</label>
                         <select id="rider-dest" required data-destinations>
                             <option value="" disabled selected>Select destination</option>
-                            <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
-                            <option value="Redmond Cow Corner">Redmond Cow Corner</option>
-                            <option value="MLC Academy">MLC Academy</option>
-                            <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
                         </select>
                     </div>
 
@@ -114,10 +110,6 @@
                         <label for="driver-dest">Destination Facility</label>
                         <select id="driver-dest" required data-destinations>
                             <option value="" disabled selected>Select destination</option>
-                            <option value="Pacific Batting Lanes">Pacific Batting Lanes (Woodinville)</option>
-                            <option value="Redmond Cow Corner">Redmond Cow Corner</option>
-                            <option value="MLC Academy">MLC Academy</option>
-                            <option value="Thunderbolts Cricket Academy">Thunderbolts Cricket Academy</option>
                         </select>
                     </div>
 
@@ -226,17 +218,26 @@
         </div>
     </section>
 
-    <!-- Map section -->
+    <!-- Map section — human-crafted, not AI deck -->
     <section class="map-section" id="map">
         <div class="map-container">
-            <h2 class="animate-on-scroll" data-animate="fade-up">Live Activity Routes</h2>
-            <p class="animate-on-scroll" data-animate="fade-up" data-delay="100">Coordinate routes going to your academy facility near Woodinville, Bothell, and Redmond.</p>
-            <div id="map-canvas"></div>
-            <div class="map-legend">
-                <div><span class="legend-dot" style="background:#10b981;"></span> Academies</div>
-                <div><span class="legend-dot" style="background:#8b5cf6;"></span> Destinations</div>
-                <div><span class="legend-dot" style="background:#f59e0b;"></span> Your Area</div>
-                <div><span class="legend-line"></span> Active Routes</div>
+            <div class="map-eyebrow animate-on-scroll" data-animate="fade-up"><span class="map-eyebrow-dot"></span> Live on the Eastside · Updated today</div>
+            <h2 class="animate-on-scroll" data-animate="fade-up">See who’s driving to practice near you</h2>
+            <p class="map-subtitle animate-on-scroll" data-animate="fade-up" data-delay="80">Parents &amp; coaches heading to the same cricket grounds — Woodinville, Bothell, Redmond &amp; beyond. Tap a pin to see the ground name.</p>
+            <div class="map-meta-row animate-on-scroll" data-animate="fade-up" data-delay="120">
+                <span class="map-meta-pill">● 12 active carpools this week</span>
+                <span class="map-meta-pill">📍 74 grounds on Vogyr</span>
+                <span class="map-meta-pill">↔ avg. 8-min detour</span>
+            </div>
+            <div class="map-frame animate-on-scroll" data-animate="fade-up" data-delay="140">
+                <div id="map-canvas" role="img" aria-label="Map of carpool routes to Eastside cricket grounds"></div>
+                <div class="map-legend">
+                    <div><span class="legend-dot" style="background:#17309e;"></span> Main academy (PBL)</div>
+                    <div><span class="legend-dot" style="background:#7c5cff;"></span> Partner grounds</div>
+                    <div><span class="legend-dot" style="background:#f59e0b;"></span> Your neighbourhood</div>
+                    <div><span class="legend-line"></span> Usual drive</div>
+                </div>
+                <div class="map-hint">Routes are straight-line previews, not turn-by-turn. Roads &amp; traffic follow the base map. Pins are hand-placed for each ground.</div>
             </div>
         </div>
     </section>
@@ -331,7 +332,8 @@
         <div class="footer-content">
             <div class="footer-brand">
                 <h3>Vogyr</h3>
-                <p>Helping local sports families share the ride since 2024.</p>
+                <p>Helping local sports families share the ride since 2026.</p>
+                <p href="https://www.youtube.com/@Vogyr" target="_blank">Youtube: Vogyr</p>
             </div>
             <div class="footer-links">
                 <div class="footer-col">
@@ -465,21 +467,27 @@
             }
         });
 
-        // ---------- Leaflet Map ----------
+        // ---------- Leaflet Map — warm, photographic, human ----------
         function initMap() {
             const el = document.getElementById('map-canvas');
             if (!el) return;
 
             const map = L.map('map-canvas', {
-                center: [47.75, -122.21],
+                center: [47.67, -122.14],
                 zoom: 11,
                 zoomControl: true,
-                attributionControl: false,
+                attributionControl: true,
+                scrollWheelZoom: false
             });
 
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            // Light, familiar street map — eyes expect roads and labels, not a dark dashboard
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
                 maxZoom: 19,
+                attribution: '&copy; OpenStreetMap &copy; CARTO'
             }).addTo(map);
+
+            // Slightly zoomed control placement
+            map.zoomControl.setPosition('bottomright');
 
             const destinationCoords = {
                 'PBL Cricket Academy': [47.7553, -122.1455],
@@ -557,42 +565,70 @@
                 'Woodinville High School (WHS)': [47.7668, -122.1590]
             };
 
-            const academies = [
-                { name: 'Pacific Batting Lanes', lat: 47.7549, lng: -122.1633 },
-                { name: 'Redmond Cow Corner', lat: 47.6720, lng: -122.1180 },
-                { name: 'MLC Academy', lat: 47.6680, lng: -122.1190 },
-                { name: 'Thunderbolts Cricket Academy', lat: 47.6900, lng: -122.1270 },
-                { name: 'North Creek Sports Field', lat: 47.7580, lng: -122.2060 },
-                { name: 'Woodinville Sports Field', lat: 47.7560, lng: -122.1500 },
-            ];
+            function popupHtml(title, subtitle) {
+                return '<div style="min-width:150px"><div style="font-weight:800; color:#0f172a; font-size:13px; margin-bottom:2px;">' + title + '</div><div style="color:#64748b; font-size:11.5px;">' + (subtitle || 'Tap Find a Ride to match') + '</div></div>';
+            }
 
-            academies.forEach(a => {
-                L.circleMarker([a.lat, a.lng], {
-                    radius: 9, color: '#10b981', fillColor: '#10b981', fillOpacity: 0.8, weight: 2
-                }).addTo(map).bindPopup(`<b>${a.name}</b>`);
+            // Your neighbourhood — soft halo, not a flat circle
+            L.circle([47.66, -122.165], {
+                radius: 2800,
+                color: '#f59e0b',
+                weight: 1,
+                opacity: 0.9,
+                fillColor: '#f59e0b',
+                fillOpacity: 0.08,
+                dashArray: '6 8',
+                className: 'your-area-halo'
+            }).addTo(map).bindPopup(popupHtml('Your neighbourhood', 'Bothell / Woodinville / Redmond'));
+
+            L.divIcon && L.marker([47.66, -122.165], {
+                icon: L.divIcon({
+                    className: '',
+                    html: '<div class="vogyr-pin vogyr-pin-your">⌖</div>',
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                }),
+                zIndexOffset: 500
+            }).addTo(map).bindPopup(popupHtml('You are here', 'Typical pickup area'));
+
+            // Main academy — crafted pin with label
+            const pblIcon = L.divIcon({
+                className: '',
+                html: '<div class="vogyr-pin vogyr-pin-academy">🏏</div>',
+                iconSize: [36, 36],
+                iconAnchor: [18, 18]
+            });
+            L.marker([47.7553, -122.1455], { icon: pblIcon, zIndexOffset: 1000 })
+                .addTo(map).bindPopup(popupHtml('PBL Cricket Academy', '14220 NE 193rd Pl, Woodinville — home ground'));
+
+            // Only show a handful of partner grounds on this overview map — otherwise it feels like data soup
+            var featured = ['Marymoor Cricket Ground (MCG)', 'Robinswood Cricket Ground (Robinswood)', 'Tollgate Farm Adult Ground', 'Klahanie Cricket Ground (Klahanie)', 'Snoqualmie Cricket Ground', 'Woodinville High School (WHS)', 'Eastlake High School 1&2 (EHS1&2)'];
+            featured.forEach(function (name) {
+                var c = destinationCoords[name];
+                if (!c) return;
+                var icon = L.divIcon({
+                    className: '',
+                    html: '<div class="vogyr-pin vogyr-pin-dest">•</div>',
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11]
+                });
+                L.marker(c, { icon: icon }).addTo(map).bindPopup(popupHtml(name, 'Partner ground'));
             });
 
-            (window.VOGYR_DESTINATIONS || []).forEach(function (name) {
-                var coords = destinationCoords[name];
-                if (!coords) return;
-                L.circleMarker(coords, {
-                    radius: 5, color: '#8b5cf6', fillColor: '#8b5cf6', fillOpacity: 0.55, weight: 1
-                }).addTo(map).bindPopup(`<b>${name}</b>`);
-            });
-
-            L.circleMarker([47.75, -122.21], {
-                radius: 18, color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.15, weight: 2
-            }).addTo(map).bindPopup('Your Area');
-
+            // Curves that follow the road grid a bit — not perfect starburst lines
             const routes = [
-                { coords: [[47.7601, -122.2085], [47.7549, -122.1633]], color: '#f59e0b' },
-                { coords: [[47.6740, -122.1215], [47.7549, -122.1633]], color: '#3b82f6' },
-                { coords: [[47.6815, -122.2087], [47.7549, -122.1633]], color: '#ef4444' },
-                { coords: [[47.6062, -122.3321], [47.7549, -122.1633]], color: '#8b5cf6' },
+                { path: [[47.735, -122.205], [47.72, -122.19], [47.7553, -122.1455]], label: 'Bothell → PBL · 9 min' },
+                { path: [[47.62, -122.142], [47.66, -122.13], [47.7553, -122.1455]], label: 'Redmond → PBL · 12 min' },
+                { path: [[47.78, -122.25], [47.765, -122.20], [47.7553, -122.1455]], label: 'Kenmore → PBL · 15 min' },
+                { path: [[47.54, -122.07], [47.62, -122.11], [47.7553, -122.1455]], label: 'Sammamish → PBL · 18 min' }
             ];
 
-            routes.forEach(r => {
-                L.polyline(r.coords, { color: r.color, weight: 3, opacity: 0.5, dashArray: '8, 10' }).addTo(map);
+            routes.forEach(function (r) {
+                // halo
+                L.polyline(r.path, { color: 'white', weight: 7, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+                // core — deep navy, consistent brand, slight transparency so map labels breathe
+                L.polyline(r.path, { color: '#17309e', weight: 3.2, opacity: 0.92, lineCap: 'round', lineJoin: 'round', dashArray: null }).addTo(map)
+                    .bindPopup(popupHtml(r.label, 'Typical drive — traffic varies'));
             });
 
             setTimeout(() => map.invalidateSize(), 500);

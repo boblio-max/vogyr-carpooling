@@ -74,21 +74,44 @@ window.VOGYR_DESTINATIONS = [
     "Woodinville High School (WHS)"
 ];
 
+window.VOGYR_DESTINATION_ADDRESSES = {
+    "PBL Cricket Academy": "14220 NE 193rd Pl, Woodinville, WA 98072"
+};
+
 (function () {
     function populate() {
         var dests = window.VOGYR_DESTINATIONS;
+        var addresses = window.VOGYR_DESTINATION_ADDRESSES || {};
         document.querySelectorAll('select[data-destinations]').forEach(function (select) {
-            var existing = {};
+            var isFilter = select.id === 'filter-dest';
+            var placeholder = select.querySelector('option[value=\"\"]');
+            var placeholderText = placeholder ? placeholder.textContent : (isFilter ? 'All Destinations' : 'Select destination');
+            // Keep only placeholder, remove any hardcoded destination options to avoid duplicates/stale entries
             select.querySelectorAll('option').forEach(function (opt) {
-                if (opt.value) existing[opt.value.trim()] = true;
+                if (opt.value !== '') opt.remove();
             });
-            dests.forEach(function (name) {
-                if (!existing[name]) {
-                    var opt = document.createElement('option');
-                    opt.value = name;
-                    opt.textContent = name;
-                    select.appendChild(opt);
+            // Re-ensure placeholder exists at top
+            if (!placeholder) {
+                placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                placeholder.textContent = placeholderText;
+                select.insertBefore(placeholder, select.firstChild);
+            } else {
+                placeholder.textContent = placeholderText;
+                if (!isFilter) {
+                    placeholder.disabled = true;
+                    placeholder.selected = true;
                 }
+            }
+            dests.forEach(function (name) {
+                var opt = document.createElement('option');
+                opt.value = name;
+                var addr = addresses[name];
+                opt.textContent = addr ? name + ' — ' + addr : name;
+                if (addr) opt.title = addr;
+                select.appendChild(opt);
             });
         });
     }
