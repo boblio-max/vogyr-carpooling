@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -536,7 +536,7 @@
                 }
             });
 
-            // â”€â”€ Driver Verification â”€â”€
+            // ── Driver Verification ──
             const esc = (s) => Vogyr.escapeHtml(s);
             const verif = await Vogyr.getMyVerification();
             const verifBanner = document.getElementById('verif-status-banner');
@@ -544,18 +544,18 @@
             function renderVerifBanner(v) {
                 if (!v) { verifBanner.style.display = 'none'; return; }
                 const statusMap = {
-                    pending: { label: 'Pending Review', color: '#b45309', bg: '#fef3c7', icon: 'â³' },
-                    verified: { label: 'Verified', color: '#047857', bg: '#d1fae5', icon: 'âœ…' },
-                    rejected: { label: 'Needs Correction', color: '#b91c1c', bg: '#fee2e2', icon: 'âš ï¸' }
+                    pending: { label: 'Pending Review', color: '#b45309', bg: '#fef3c7', icon: '⏳' },
+                    verified: { label: 'Verified', color: '#047857', bg: '#d1fae5', icon: '✅' },
+                    rejected: { label: 'Needs Correction', color: '#b91c1c', bg: '#fee2e2', icon: '⚠️' }
                 };
                 const s = statusMap[v.status] || statusMap.pending;
                 verifBanner.style.display = 'block';
                 verifBanner.style.background = s.bg;
                 verifBanner.style.color = s.color;
-                verifBanner.innerHTML = `${s.icon} <strong>${s.label}</strong> â€” submitted ${v.updated_at ? new Date(v.updated_at).toLocaleDateString() : ''}. ${
+                verifBanner.innerHTML = `${s.icon} <strong>${s.label}</strong> — submitted ${v.updated_at ? new Date(v.updated_at).toLocaleDateString() : ''}. ${
                     v.status === 'verified' ? 'You are cleared to transport minors.'
                     : v.status === 'rejected' ? 'Please correct your details below and resubmit.'
-                    : 'Our safety team reviews submissions, usually within 24â€“48 hours.'}`;
+                    : 'Our safety team reviews submissions, usually within 24–48 hours.'}`;
             }
             renderVerifBanner(verif);
 
@@ -609,7 +609,7 @@
                 }
             });
 
-            // â”€â”€ Trusted Contacts â”€â”€
+            // ── Trusted Contacts ──
             async function renderTrustedContacts() {
                 const list = document.getElementById('tc-list');
                 const contacts = await Vogyr.getTrustedContacts();
@@ -625,9 +625,9 @@
                         <div class="tc-avatar">${esc(c.name.charAt(0).toUpperCase())}</div>
                         <div style="flex:1; min-width:0;">
                             <div style="font-size:13px; font-weight:800; color:var(--text-dark);">${esc(c.name)}</div>
-                            <div style="font-size:11px; color:var(--text-muted);">${esc(c.relationship || '')} Â· ${esc(c.phone)}</div>
+                            <div style="font-size:11px; color:var(--text-muted);">${esc(c.relationship || '')} · ${esc(c.phone)}</div>
                         </div>
-                        <button class="tc-remove-btn" data-id="${esc(c.id)}" aria-label="Remove contact">âœ•</button>
+                        <button class="tc-remove-btn" data-id="${esc(c.id)}" aria-label="Remove contact">✕</button>
                     `;
                     list.appendChild(item);
                 });

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -261,7 +261,7 @@
 
             <!-- Squad header -->
             <div class="squad-header-card" id="squad-header">
-                <div class="squad-header-icon">ðŸ</div>
+                <div class="squad-header-icon">🏏</div>
                 <div class="squad-header-info">
                     <h2 id="squad-name-display">Your Squad</h2>
                     <p id="squad-subtitle">Loading squad rides...</p>
@@ -379,15 +379,15 @@
             // Set squad icon based on club
             const iconEl = document.querySelector('.squad-header-icon');
             if (currentUser.club && currentUser.club.toLowerCase().includes('batting')) {
-                iconEl.textContent = 'ðŸ';
+                iconEl.textContent = '🏏';
             } else if (currentUser.club && currentUser.club.toLowerCase().includes('soccer')) {
                 iconEl.textContent = 'âš½';
             } else if (currentUser.club && currentUser.club.toLowerCase().includes('baseball')) {
                 iconEl.textContent = 'âš¾';
             } else if (currentUser.club && currentUser.club.toLowerCase().includes('hoops')) {
-                iconEl.textContent = 'ðŸ€';
+                iconEl.textContent = '🏀';
             } else {
-                iconEl.textContent = 'ðŸ†';
+                iconEl.textContent = '🏆';
             }
 
             // Populate squad filter
@@ -504,7 +504,7 @@
                             <img src="${esc(ride.driver_avatar || '')}" alt="Driver" class="ride-card-avatar">
                             <div>
                                 <div class="ride-card-name">${esc(ride.driver_name || 'Driver')}</div>
-                                <div style="font-size:11px; color:#64748b;">${esc(ride.club || '')}${ride.team ? ' Â· ' + esc(ride.team) : ''}</div>
+                                <div style="font-size:11px; color:#64748b;">${esc(ride.club || '')}${ride.team ? ' · ' + esc(ride.team) : ''}</div>
                             </div>
                         </div>
                         <div class="ride-card-seats">${esc(ride.seats_available != null ? ride.seats_available : '?')} seats left</div>
@@ -520,7 +520,7 @@
                         </div>
                     </div>
                     <div style="font-size:13px; margin-bottom:12px; color:#475569;">
-                        ðŸš™ <strong>Vehicle:</strong> ${esc(ride.vehicle_info || '')}
+                        🚙 <strong>Vehicle:</strong> ${esc(ride.vehicle_info || '')}
                     </div>
                     <div class="ride-card-details">
                         <span>Date: ${formatDateUS(ride.date || '')}</span>

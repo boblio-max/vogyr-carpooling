@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Vogyr Team Roster â€” manage players, attendance, and ride assignments.">
+    <meta name="description" content="Vogyr Team Roster — manage players, attendance, and ride assignments.">
     <meta name="theme-color" content="#17309e">
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -89,7 +89,7 @@
 
             <div class="dashboard-header-actions">
                 <div class="academy-badge">
-                    <span id="club-badge-icon">ðŸ†</span>
+                    <span id="club-badge-icon">🏆</span>
                     <span id="user-club-badge">No Club</span>
                 </div>
                 <button class="btn btn-primary" id="add-player-btn" style="padding:9px 16px; font-size:13px;">+ Add Player</button>
@@ -258,9 +258,9 @@
                     <td><div class="cell-primary">${esc(r.name)}</div><div style="font-size:11px; color:#64748b;">${esc(r.team || '')}</div></td>
                     <td>${attBadge(r.attendance)}</td>
                     <td>${rideBadge(r.rideStatus)}<div style="font-size:11px; color:#64748b; margin-top:3px;">${esc(r.rideDestination || '')}</div></td>
-                    <td style="font-size:12px;">${esc(r.assignedDriver || 'â€”')}</td>
-                    <td style="font-size:12px;">${esc(r.emergencyContact || 'â€”')}</td>
-                    <td style="font-size:12px;">${esc(r.parentName || 'â€”')}</td>
+                    <td style="font-size:12px;">${esc(r.assignedDriver || '—')}</td>
+                    <td style="font-size:12px;">${esc(r.emergencyContact || '—')}</td>
+                    <td style="font-size:12px;">${esc(r.parentName || '—')}</td>
                     <td>
                         <button class="btn-edit-player" data-id="${esc(r.id)}" style="padding:6px 12px; background:var(--primary-light); color:var(--primary); border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Edit</button>
                         <button class="btn-remove-player" data-id="${esc(r.id)}" style="padding:6px 12px; background:#fee2e2; color:#ef4444; border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer; margin-left:6px;">Remove</button>
@@ -338,11 +338,11 @@
 
             const clubText = document.getElementById('user-club-badge');
             clubText.textContent = currentUser.club || 'No Club Affiliation';
-            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'ðŸ';
+            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏏';
             else if (currentUser.club && /soccer/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'âš½';
             else if (currentUser.club && /baseball/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'âš¾';
-            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'ðŸ€';
-            else document.getElementById('club-badge-icon').textContent = 'ðŸ†';
+            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏀';
+            else document.getElementById('club-badge-icon').textContent = '🏆';
 
             document.getElementById('roster-date').value = todayStr();
             ['roster-search', 'roster-team-filter', 'roster-attendance-filter', 'roster-ride-filter', 'roster-date'].forEach(id => {

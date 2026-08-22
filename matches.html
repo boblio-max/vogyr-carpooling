@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -464,7 +464,7 @@
                     <div style="font-weight:700; font-size:14px;" id="chat-name">Sarah Jenkins</div>
                     <div style="font-size:11px; opacity:0.8;" id="chat-status">Online</div>
                 </div>
-                <button onclick="closeChat()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">âœ•</button>
+                <button onclick="closeChat()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
             </header>
 
             <div class="chat-body" id="chat-messages-container">
@@ -488,9 +488,9 @@
     <div class="chat-overlay" id="trip-modal">
         <div class="chat-box" style="height:auto; max-height:92vh; background:#f8fafc; width:100%; max-width:560px;">
             <header class="chat-header" style="background:#17309e;">
-                <div style="font-weight:800; font-size:15px;">ðŸ›¡ï¸ Live Trip Control</div>
+                <div style="font-weight:800; font-size:15px;">🛡️ Live Trip Control</div>
                 <div style="flex-grow:1;"></div>
-                <button onclick="closeTripModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">âœ•</button>
+                <button onclick="closeTripModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
             </header>
             <div style="padding:22px; overflow-y:auto;" id="trip-modal-body">
                 <p style="color:var(--text-muted); font-size:13px;">Loading trip details...</p>
@@ -504,7 +504,7 @@
             <header class="chat-header" style="background:#ef4444;">
                 <div style="font-weight:800; font-size:15px;">Report a Safety Concern</div>
                 <div style="flex-grow:1;"></div>
-                <button onclick="closeReportModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">âœ•</button>
+                <button onclick="closeReportModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
             </header>
             <div style="padding:22px;">
                 <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Your report is private and reviewed by the Vogyr safety team.</p>
@@ -527,7 +527,7 @@
 
                     <div class="form-group">
                         <label>Describe what happened</label>
-                        <textarea id="report-description" required placeholder="Provide as much detail as possible â€” date, time, and what occurred." style="width:100%; height:110px; padding:12px; border:2px solid #e2e8f0; border-radius:10px; font-family:'Inter', sans-serif; resize:none; font-size:14px; outline:none;"></textarea>
+                        <textarea id="report-description" required placeholder="Provide as much detail as possible — date, time, and what occurred." style="width:100%; height:110px; padding:12px; border:2px solid #e2e8f0; border-radius:10px; font-family:'Inter', sans-serif; resize:none; font-size:14px; outline:none;"></textarea>
                     </div>
 
                     <div style="display:flex; gap:12px; margin-top:18px;">
@@ -661,7 +661,7 @@
                     if (req.parent_approval_status === 'pending') {
                         safetyBtn = `
                             <div class="approval-banner">
-                                ðŸ›¡ï¸ <strong>Parent approval required.</strong> The driver accepted your request. Approve the driver to finalize the match and enable live trip tracking.
+                                🛡️ <strong>Parent approval required.</strong> The driver accepted your request. Approve the driver to finalize the match and enable live trip tracking.
                             </div>
                             <div style="display:flex; gap:10px; margin-top:12px;">
                                 <button class="approve-driver-btn" data-request-id="${esc(req.id)}" style="flex:1; padding:10px; background:#10b981; color:white; border:none; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">Approve Driver</button>
@@ -670,7 +670,7 @@
                         `;
                     } else {
                         safetyBtn = `
-                            <button class="live-trip-btn" data-ride-id="${esc(req.ride_id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:14px; background:#17309e; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">ðŸ›¡ï¸ Live Trip Status & Check-in</button>
+                            <button class="live-trip-btn" data-ride-id="${esc(req.ride_id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:14px; background:#17309e; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">🛡️ Live Trip Status & Check-in</button>
                         `;
                     }
                     contactBtn = `
@@ -706,7 +706,7 @@
                         </div>
                     </div>
                     <div style="font-size:12px; color:#64748b; margin-top:8px;">
-                        ðŸš™ <strong>Vehicle:</strong> ${esc(req.rideDetails.vehicleInfo)}
+                        🚙 <strong>Vehicle:</strong> ${esc(req.rideDetails.vehicleInfo)}
                     </div>
                     <div style="font-size:11px; font-style:italic; background:#f1f5f9; padding:8px 12px; border-radius:8px; margin-top:10px; color:#475569;">
                         " ${esc(req.message || 'No message left.')} "
@@ -718,8 +718,8 @@
                     ${safetyBtn}
                     ${contactBtn}
                     <div style="display:flex; gap:10px; margin-top:10px;">
-                        <button class="calendar-export-btn" data-ride-id="${esc(req.ride_id)}" data-driving-side="false" style="flex:1; padding:8px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">ðŸ“… Add to Calendar</button>
-                        <button class="report-ride-btn" data-ride-id="${esc(req.ride_id)}" data-subject-id="${esc(req.rideDetails.driver_id || '')}" data-subject-name="${esc(req.rideDetails.driverName || '')}" style="flex:1; padding:8px; background:#f1f5f9; color:#ef4444; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">âš ï¸ Report</button>
+                        <button class="calendar-export-btn" data-ride-id="${esc(req.ride_id)}" data-driving-side="false" style="flex:1; padding:8px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">📅 Add to Calendar</button>
+                        <button class="report-ride-btn" data-ride-id="${esc(req.ride_id)}" data-subject-id="${esc(req.rideDetails.driver_id || '')}" data-subject-name="${esc(req.rideDetails.driverName || '')}" style="flex:1; padding:8px; background:#f1f5f9; color:#ef4444; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">⚠️ Report</button>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -808,10 +808,10 @@
                     `;
                 } else if (match.status === 'accepted') {
                     const approvalNote = match.parent_approval_status === 'pending'
-                        ? `<div style="font-size:11px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 12px; margin-top:10px;">â³ Awaiting parent approval before the trip can start.</div>`
+                        ? `<div style="font-size:11px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 12px; margin-top:10px;">⏳ Awaiting parent approval before the trip can start.</div>`
                         : '';
                     actionBtn = `
-                        <button class="live-trip-btn" data-ride-id="${esc(match.ride_id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:14px; background:#17309e; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">ðŸ›¡ï¸ Live Trip Status & Check-in</button>
+                        <button class="live-trip-btn" data-ride-id="${esc(match.ride_id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:14px; background:#17309e; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer;">🛡️ Live Trip Status & Check-in</button>
                         <button class="chat-open-btn" data-request-id="${esc(match.id)}" data-driving-side="true" style="width:100%; padding:10px; margin-top:10px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
                             Message Passenger
@@ -846,8 +846,8 @@
                     </div>
                     ${actionBtn}
                     <div style="display:flex; gap:10px; margin-top:10px;">
-                        <button class="calendar-export-btn" data-ride-id="${esc(match.ride_id)}" data-driving-side="true" style="flex:1; padding:8px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">ðŸ“… Add to Calendar</button>
-                        <button class="report-ride-btn" data-ride-id="${esc(match.ride_id)}" data-subject-id="${esc(match.rider_id || '')}" data-subject-name="${esc(match.rider_name || '')}" style="flex:1; padding:8px; background:#f1f5f9; color:#ef4444; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">âš ï¸ Report</button>
+                        <button class="calendar-export-btn" data-ride-id="${esc(match.ride_id)}" data-driving-side="true" style="flex:1; padding:8px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">📅 Add to Calendar</button>
+                        <button class="report-ride-btn" data-ride-id="${esc(match.ride_id)}" data-subject-id="${esc(match.rider_id || '')}" data-subject-name="${esc(match.rider_name || '')}" style="flex:1; padding:8px; background:#f1f5f9; color:#ef4444; border:none; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer;">⚠️ Report</button>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -944,7 +944,7 @@
             const container = document.getElementById('chat-messages-container');
             container.innerHTML = `
                 <div style="align-self:center; background:#d1f4cc; color:#1e3a8a; font-size:11px; padding:6px 12px; border-radius:10px; margin-bottom:8px; font-weight:700;">
-                    ðŸ”’ Direct coordination thread
+                    🔒 Direct coordination thread
                 </div>
             `;
 
@@ -981,7 +981,7 @@
 
             bubble.innerHTML = `
                 ${esc(msg.body)}
-                <span class="msg-time">${esc(timeStr)}${sentByMe ? ' Â· Sent' : ''}</span>
+                <span class="msg-time">${esc(timeStr)}${sentByMe ? ' · Sent' : ''}</span>
             `;
             container.appendChild(bubble);
             container.scrollTop = container.scrollHeight;
@@ -1017,7 +1017,7 @@
             }
         }
 
-        // â”€â”€ Parent approval of driver â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Parent approval of driver ────────────────────────────
 
         async function handleParentApproval(requestId, approved) {
             const res = await Vogyr.approveRideRequest(requestId, approved);
@@ -1035,7 +1035,7 @@
             }
         }
 
-        // â”€â”€ Live trip modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Live trip modal ──────────────────────────────────────
 
         let tripRide = null;
         let tripRecord = null;
@@ -1102,7 +1102,7 @@
                 <div class="trip-stepper">
                     ${steps.map((s, i) => `
                         <div class="trip-step ${i < statusIdx ? 'done' : i === statusIdx ? 'active' : ''}">
-                            <div class="dot">${i < statusIdx ? 'âœ“' : i + 1}</div>
+                            <div class="dot">${i < statusIdx ? '✓' : i + 1}</div>
                             ${i === 0 ? 'Scheduled' : i === 1 ? 'En Route' : i === 2 ? 'Arrived' : 'Complete'}
                         </div>
                     `).join('')}
@@ -1115,14 +1115,14 @@
             let actions = '';
             if (isDriver) {
                 if (anyPendingApproval) {
-                    actions += `<div class="approval-banner" style="margin-top:0;">â³ Waiting for parent approval. The trip can start once all parents approve you as driver.</div>`;
+                    actions += `<div class="approval-banner" style="margin-top:0;">⏳ Waiting for parent approval. The trip can start once all parents approve you as driver.</div>`;
                 }
                 if (status === 'scheduled' && !anyPendingApproval) {
-                    actions += `<div class="trip-actions"><button class="trip-btn primary" onclick="handleTripAction('start')">â–¶ Start Trip</button><button class="trip-btn red" onclick="handleTripAction('cancel')">âœ• Cancel</button></div>`;
+                    actions += `<div class="trip-actions"><button class="trip-btn primary" onclick="handleTripAction('start')">▶ Start Trip</button><button class="trip-btn red" onclick="handleTripAction('cancel')">✕ Cancel</button></div>`;
                 } else if (status === 'en_route') {
-                    actions += `<div class="trip-actions"><button class="trip-btn amber" onclick="handleTripAction('arrived')">ðŸ“ Mark Arrived</button><button class="trip-btn green" onclick="handleTripAction('complete')">âœ“ Complete Trip</button></div>`;
+                    actions += `<div class="trip-actions"><button class="trip-btn amber" onclick="handleTripAction('arrived')">📍 Mark Arrived</button><button class="trip-btn green" onclick="handleTripAction('complete')">✓ Complete Trip</button></div>`;
                 } else if (status === 'arrived') {
-                    actions += `<div class="trip-actions"><button class="trip-btn green" onclick="handleTripAction('complete')">âœ“ Complete Trip</button></div>`;
+                    actions += `<div class="trip-actions"><button class="trip-btn green" onclick="handleTripAction('complete')">✓ Complete Trip</button></div>`;
                 }
             }
 
@@ -1130,8 +1130,8 @@
                 const stage = status === 'arrived' ? 'dropoff' : 'pickup';
                 actions += `
                     <div class="trip-actions" style="margin-top:14px;">
-                        <button class="trip-btn green" onclick="handleCheckIn('${stage}')">âœ… Check-in (${stage})</button>
-                        <button class="trip-btn slate" onclick="handleCheckOut('${stage}')">ðŸ Check-out (${stage})</button>
+                        <button class="trip-btn green" onclick="handleCheckIn('${stage}')">✅ Check-in (${stage})</button>
+                        <button class="trip-btn slate" onclick="handleCheckOut('${stage}')">🏁 Check-out (${stage})</button>
                     </div>
                 `;
             }
@@ -1140,7 +1140,7 @@
             if (isDriver) {
                 routeBox = `
                     <div class="route-plan">
-                        <div style="font-weight:800; margin-bottom:4px;">ðŸ—ºï¸ Optimized Pickup Route</div>
+                        <div style="font-weight:800; margin-bottom:4px;">🗺️ Optimized Pickup Route</div>
                         <div style="font-size:11px; color:#475569;">Orders pickups from closest to farthest for efficient multiple-player pickup.</div>
                         <button class="trip-btn primary" style="width:100%; margin-top:10px;" onclick="handleOptimizeRoute()">Optimize Route & Open in Google Maps</button>
                         <div id="route-result"></div>
@@ -1153,7 +1153,7 @@
             if (embedSrc) {
                 mapBox = `<iframe src="${esc(embedSrc)}" style="width:100%; height:220px; border:0; border-radius:12px; margin-top:16px;" loading="lazy" allowfullscreen></iframe>`;
             } else {
-                mapBox = `<a class="trip-btn primary" style="text-decoration:none; text-align:center; display:block; margin-top:16px;" href="${esc(Vogyr.buildMapSearchUrl(tripRide.destination))}" target="_blank" rel="noopener">ðŸ—ºï¸ Open Destination in Google Maps</a>`;
+                mapBox = `<a class="trip-btn primary" style="text-decoration:none; text-align:center; display:block; margin-top:16px;" href="${esc(Vogyr.buildMapSearchUrl(tripRide.destination))}" target="_blank" rel="noopener">🗺️ Open Destination in Google Maps</a>`;
             }
 
             let logHtml = '<div class="trip-log"><div style="font-weight:800; font-size:13px; margin-bottom:6px;">Check-in / Check-out Log</div>';
@@ -1162,11 +1162,11 @@
             }
             tripEventsCache.forEach(evt => {
                 const time = evt.created_at ? new Date(evt.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                const icon = evt.event_type === 'check_in' ? 'âœ…' : 'ðŸ';
+                const icon = evt.event_type === 'check_in' ? '✅' : '🏁';
                 logHtml += `
                     <div class="trip-log-item">
                         <span>${icon}</span>
-                        <div><strong>${esc(evt.participant_name)}</strong> checked ${evt.event_type === 'check_in' ? 'in' : 'out'} at ${evt.event_stage}${evt.location ? ' Â· ' + esc(evt.location) : ''}</div>
+                        <div><strong>${esc(evt.participant_name)}</strong> checked ${evt.event_type === 'check_in' ? 'in' : 'out'} at ${evt.event_stage}${evt.location ? ' · ' + esc(evt.location) : ''}</div>
                         <div style="margin-left:auto; color:#94a3b8;">${esc(time)}</div>
                     </div>
                 `;
@@ -1176,17 +1176,17 @@
             let approvalStatus = '';
             if (!isDriver && tripRequests.length > 0) {
                 const pStatus = tripRequests[0].parent_approval_status;
-                if (pStatus === 'approved') approvalStatus = `<div class="approval-banner">ðŸ›¡ï¸ <strong>Parent approved.</strong> Live trip tracking is active for this ride.</div>`;
-                else if (pStatus === 'not_required') approvalStatus = `<div class="approval-banner">ðŸ›¡ï¸ This ride is flagged as not requiring parental approval.</div>`;
-                else if (pStatus === 'pending') approvalStatus = `<div class="approval-banner" style="background:#fffbeb; border-color:#fde68a; color:#92400e;">â³ <strong>Awaiting your approval.</strong> Go back and approve the driver to enable live trip tracking.</div>`;
-                else if (pStatus === 'denied') approvalStatus = `<div class="approval-banner" style="background:#fef2f2; border-color:#fecaca; color:#b91c1c;">ðŸš« <strong>Driver not approved.</strong> This match should not proceed.</div>`;
+                if (pStatus === 'approved') approvalStatus = `<div class="approval-banner">🛡️ <strong>Parent approved.</strong> Live trip tracking is active for this ride.</div>`;
+                else if (pStatus === 'not_required') approvalStatus = `<div class="approval-banner">🛡️ This ride is flagged as not requiring parental approval.</div>`;
+                else if (pStatus === 'pending') approvalStatus = `<div class="approval-banner" style="background:#fffbeb; border-color:#fde68a; color:#92400e;">⏳ <strong>Awaiting your approval.</strong> Go back and approve the driver to enable live trip tracking.</div>`;
+                else if (pStatus === 'denied') approvalStatus = `<div class="approval-banner" style="background:#fef2f2; border-color:#fecaca; color:#b91c1c;">🚫 <strong>Driver not approved.</strong> This match should not proceed.</div>`;
             }
 
             body.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                     <div>
                         <div style="font-weight:800; font-size:16px; color:var(--primary-dark);">${esc(tripRide.destination || 'Destination')}</div>
-                        <div style="font-size:12px; color:var(--text-muted);">${formatDateUS(tripRide.date)} Â· Departs ${esc(tripRide.time)}</div>
+                        <div style="font-size:12px; color:var(--text-muted);">${formatDateUS(tripRide.date)} · Departs ${esc(tripRide.time)}</div>
                     </div>
                     <div style="font-size:12px; font-weight:800; color:${status === 'completed' ? '#10b981' : status === 'cancelled' ? '#ef4444' : 'var(--primary)'}; text-transform:capitalize;">${esc(status)}</div>
                 </div>
@@ -1209,7 +1209,7 @@
             if (!alert) { box.innerHTML = ''; return; }
             box.innerHTML = `
                 <div style="background:${alert.level === 'severe' ? '#fef2f2' : '#fffbeb'}; border:1px solid ${alert.level === 'severe' ? '#fecaca' : '#fde68a'}; color:${alert.level === 'severe' ? '#b91c1c' : '#92400e'}; border-radius:12px; padding:12px 16px; font-size:13px; font-weight:600; margin-top:14px;">
-                    ${alert.level === 'severe' ? 'ðŸ”´' : 'ðŸŸ¡'} <strong>Weather alert:</strong> ${esc(alert.message)}
+                    ${alert.level === 'severe' ? '🔴' : '🟡'} <strong>Weather alert:</strong> ${esc(alert.message)}
                 </div>
             `;
         }
@@ -1269,7 +1269,7 @@
             if (!tripRide) return;
             const box = document.getElementById('route-result');
             const esc = (s) => Vogyr.escapeHtml(s);
-            box.innerHTML = '<div style="font-size:12px; color:#1e3a8a;">Optimizing pickup orderâ€¦</div>';
+            box.innerHTML = '<div style="font-size:12px; color:#1e3a8a;">Optimizing pickup order…</div>';
             const pickups = tripRequests.map(r => r.pickup_location || r.pickupLocation || '').filter(Boolean);
             if (pickups.length === 0) {
                 box.innerHTML = '<div style="font-size:12px; color:#1e3a8a;">No pickup locations recorded for accepted passengers yet.</div>';
@@ -1283,7 +1283,7 @@
             `;
         }
 
-        // â”€â”€ Calendar export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Calendar export ─────────────────────────────────────
 
         function addMinutesToTime(timeStr, mins) {
             if (!timeStr) return '23:59';
@@ -1304,13 +1304,13 @@
                 startDate: ride.date,
                 startTime: ride.time,
                 endTime: addMinutesToTime(ride.time, 90),
-                location: `${ride.start_location || ''} â†’ ${ride.destination}`,
+                location: `${ride.start_location || ''} → ${ride.destination}`,
                 description
             });
             VogyrFx.showToast('Calendar event downloaded. Open the .ics file to add it.', 'success');
         }
 
-        // â”€â”€ Reports â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── Reports ─────────────────────────────────────────────
 
         function openReportModal(subjectId, subjectName, rideId) {
             document.getElementById('report-subject-id').value = subjectId || '';

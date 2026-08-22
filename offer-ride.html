@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -165,13 +165,13 @@
             
             <!-- Alert bar if vehicle not verified -->
             <div class="alert-setup-bar" id="vehicle-alert-bar" style="display: none;">
-                <span>ðŸ’¡ You haven't added vehicle details yet. Add details to display safety checks to parents.</span>
+                <span>💡 You haven't added vehicle details yet. Add details to display safety checks to parents.</span>
                 <a href="settings.html">Verify Vehicle</a>
             </div>
 
             <!-- Alert bar if driver not verified -->
             <div class="alert-setup-bar" id="verification-alert-bar" style="display: none; background:#fffbeb; border-color:#fde68a; color:#92400e;">
-                <span id="verification-alert-text">âš ï¸ Parents prefer verified drivers. Complete your license &amp; insurance verification to increase match requests.</span>
+                <span id="verification-alert-text">⚠️ Parents prefer verified drivers. Complete your license &amp; insurance verification to increase match requests.</span>
                 <a href="settings.html">Complete Verification</a>
             </div>
 
@@ -237,7 +237,7 @@
                             </div>
                         </div>
                         <div style="font-size:13px; margin-bottom:12px; color:#475569;">
-                            ðŸš™ <strong>Vehicle:</strong> <span id="prev-vehicle">Tesla Model Y</span>
+                            🚙 <strong>Vehicle:</strong> <span id="prev-vehicle">Tesla Model Y</span>
                         </div>
                         <div class="ride-card-details">
                             <span>Date: <span id="prev-date">YYYY-MM-DD</span></span>
@@ -297,14 +297,14 @@
             const verification = await Vogyr.getMyVerification();
             const verifChip = document.getElementById('prev-verified-chip');
             if (verification && verification.status === 'verified') {
-                verifChip.textContent = 'âœ“ Verified Driver';
+                verifChip.textContent = '✓ Verified Driver';
                 verifChip.className = 'verified-chip';
             } else {
                 document.getElementById('verification-alert-bar').style.display = 'flex';
                 const vText = document.getElementById('verification-alert-text');
                 vText.textContent = verification && verification.status === 'pending'
-                    ? 'â³ Your license & insurance verification is under review. Until approved, parents may be less likely to match with you.'
-                    : 'âš ï¸ Parents prefer verified drivers. Complete your license & insurance verification to increase match requests.';
+                    ? '⏳ Your license & insurance verification is under review. Until approved, parents may be less likely to match with you.'
+                    : '⚠️ Parents prefer verified drivers. Complete your license & insurance verification to increase match requests.';
             }
 
             // Weather alerts for the selected destination + date
@@ -315,7 +315,7 @@
                 if (!dest || !date) { box.style.display = 'none'; return; }
                 const alert = await Vogyr.getWeatherAlert(dest, date);
                 if (!alert) { box.style.display = 'none'; return; }
-                box.innerHTML = `${alert.level === 'severe' ? 'ðŸ”´' : 'ðŸŸ¡'} <strong>Weather alert for ${esc(alert.date)}:</strong> ${esc(alert.message)}. Consider informing riders and adjusting departure time.`;
+                box.innerHTML = `${alert.level === 'severe' ? '🔴' : '🟡'} <strong>Weather alert for ${esc(alert.date)}:</strong> ${esc(alert.message)}. Consider informing riders and adjusting departure time.`;
                 box.style.display = 'block';
             }
             document.getElementById('offer-dest').addEventListener('change', checkWeather);

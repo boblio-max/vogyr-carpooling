@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Vogyr Ride Management â€” oversee all ride requests, reassign drivers, and cancel rides.">
+    <meta name="description" content="Vogyr Ride Management — oversee all ride requests, reassign drivers, and cancel rides.">
     <meta name="theme-color" content="#17309e">
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -89,7 +89,7 @@
 
             <div class="dashboard-header-actions">
                 <div class="academy-badge">
-                    <span id="club-badge-icon">ðŸ†</span>
+                    <span id="club-badge-icon">🏆</span>
                     <span id="user-club-badge">No Club</span>
                 </div>
                 <button class="notification-bell-btn" onclick="markAllNotificationsRead()" aria-label="Notifications">
@@ -226,7 +226,7 @@
                     <td><div class="cell-primary">${esc(req.rider_name || 'Rider')}</div><div style="font-size:11px; color:#64748b;">${req.rider_count ? req.rider_count + ' rider(s)' : ''}</div></td>
                     <td><div style="font-weight:600;">${esc(rd.destination || '')}</div><div style="font-size:11px; color:#64748b;">${esc(rd.startLocation || '')}</div></td>
                     <td style="font-size:12px;">${formatDateUS(rd.date)}<br>${esc(rd.time || '')}</td>
-                    <td style="font-size:12px;">${esc(rd.driverName || 'â€”')}</td>
+                    <td style="font-size:12px;">${esc(rd.driverName || '—')}</td>
                     <td>${statusBadge(req.status)}</td>
                     <td>
                         <button class="btn-reassign" data-request-id="${esc(req.id)}" data-rider="${esc(req.rider_name || '')}" style="padding:6px 12px; background:var(--primary-light); color:var(--primary); border:none; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer;">Reassign</button>
@@ -256,9 +256,9 @@
                 tr.innerHTML = `
                     <td><div class="cell-primary">${esc(ride.destination || '')}</div></td>
                     <td style="font-size:12px;">${formatDateUS(ride.date)}<br>${esc(ride.time || '')}</td>
-                    <td style="font-size:12px;">${esc(ride.driver_name || 'â€”')}</td>
+                    <td style="font-size:12px;">${esc(ride.driver_name || '—')}</td>
                     <td>${statusBadge(ride.status)}</td>
-                    <td style="font-size:12px;">${esc(ride.vehicle_info || 'â€”')}</td>`;
+                    <td style="font-size:12px;">${esc(ride.vehicle_info || '—')}</td>`;
                 tbody.appendChild(tr);
             });
         }
@@ -280,7 +280,7 @@
                 div.innerHTML = `
                     <div>
                         <div class="ro-driver">${esc(ride.driver_name || 'Driver')}</div>
-                        <div class="ro-meta">${formatDateUS(ride.date)} Â· ${esc(ride.time || '')} Â· ${esc(ride.destination || '')} Â· ${esc(ride.seats_available)} seats</div>
+                        <div class="ro-meta">${formatDateUS(ride.date)} · ${esc(ride.time || '')} · ${esc(ride.destination || '')} · ${esc(ride.seats_available)} seats</div>
                     </div>
                     <span style="font-size:11px; color:#17309e; font-weight:800;">Select</span>`;
                 div.addEventListener('click', () => {
@@ -326,11 +326,11 @@
 
             const clubText = document.getElementById('user-club-badge');
             clubText.textContent = currentUser.club || 'No Club Affiliation';
-            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'ðŸ';
+            if (currentUser.club && /batting/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏏';
             else if (currentUser.club && /soccer/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'âš½';
             else if (currentUser.club && /baseball/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'âš¾';
-            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = 'ðŸ€';
-            else document.getElementById('club-badge-icon').textContent = 'ðŸ†';
+            else if (currentUser.club && /hoops/i.test(currentUser.club)) document.getElementById('club-badge-icon').textContent = '🏀';
+            else document.getElementById('club-badge-icon').textContent = '🏆';
 
             const notifs = await Vogyr.getNotifications();
             const unreadCount = notifs.filter(n => !n.read).length;

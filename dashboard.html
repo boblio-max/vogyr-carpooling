@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Your Vogyr member dashboard â€” manage rides, matches, and activity.">
+    <meta name="description" content="Your Vogyr member dashboard — manage rides, matches, and activity.">
     <meta name="theme-color" content="#17309e">
     <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
@@ -194,7 +194,7 @@
             <div class="dashboard-header-actions">
                 <!-- Verified Club Badge -->
                 <div class="academy-badge">
-                    <span id="club-badge-icon">ðŸ</span>
+                    <span id="club-badge-icon">🏏</span>
                     <span id="user-club-badge">Pacific Batting Lanes</span>
                 </div>
 
@@ -444,7 +444,7 @@
             // Verified driver badge
             const verification = await Vogyr.getMyVerification();
             if (verification && verification.status === 'verified') {
-                document.getElementById('sidebar-role').textContent = `${currentUser.role} Â· âœ“ Verified Driver`;
+                document.getElementById('sidebar-role').textContent = `${currentUser.role} · ✓ Verified Driver`;
             }
 
             // Render Header Badges
@@ -452,15 +452,15 @@
             clubText.textContent = currentUser.club || 'No Club Affiliation';
             const clubIcon = document.getElementById('club-badge-icon');
             if (currentUser.club && currentUser.club.toLowerCase().includes('batting')) {
-                clubIcon.textContent = 'ðŸ';
+                clubIcon.textContent = '🏏';
             } else if (currentUser.club && currentUser.club.toLowerCase().includes('soccer')) {
                 clubIcon.textContent = 'âš½';
             } else if (currentUser.club && currentUser.club.toLowerCase().includes('baseball')) {
                 clubIcon.textContent = 'âš¾';
             } else if (currentUser.club && currentUser.club.toLowerCase().includes('hoops')) {
-                clubIcon.textContent = 'ðŸ€';
+                clubIcon.textContent = '🏀';
             } else {
-                clubIcon.textContent = 'ðŸ†';
+                clubIcon.textContent = '🏆';
             }
 
             document.getElementById('welcome-message').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
@@ -530,15 +530,15 @@
                     item.className = 'request-item';
                     item.innerHTML = `
                         <div class="request-user-info">
-                            <div style="width:34px; height:34px; border-radius:50%; background:#17309e; color:white; display:flex; align-items:center; justify-content:center; font-size:15px;">ðŸš—</div>
+                            <div style="width:34px; height:34px; border-radius:50%; background:#17309e; color:white; display:flex; align-items:center; justify-content:center; font-size:15px;">🚗</div>
                             <div>
                                 <div style="font-size:13px; font-weight:700;">${esc(ride.destination || 'Trip')}</div>
-                                <div style="font-size:11px; color:#64748b;">${formatDateUS(ride.date)} Â· ${esc(ride.time)}</div>
+                                <div style="font-size:11px; color:#64748b;">${formatDateUS(ride.date)} · ${esc(ride.time)}</div>
                             </div>
                         </div>
                         <div style="display:flex; gap:8px; align-items:center;">
                             <span class="trip-status-pill ${esc(t.status)}">${esc(statusLabel[t.status] || t.status)}</span>
-                            <a href="matches.html" style="font-size:11px; font-weight:800; color:var(--primary); text-decoration:none;">View â†’</a>
+                            <a href="matches.html" style="font-size:11px; font-weight:800; color:var(--primary); text-decoration:none;">View →</a>
                         </div>
                     `;
                     container.appendChild(item);
@@ -584,7 +584,7 @@
                             <div class="ride-card-details">
                                 <span>Date: ${formatDateUS(item.date || '')}</span>
                                 <span>Departs: ${esc(item.time || '')}</span>
-                                <a href="find-ride.html?rideId=${esc(item.id)}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details â†’</a>
+                                <a href="find-ride.html?rideId=${esc(item.id)}" style="color:var(--accent); font-weight:800; text-decoration:none;">Details →</a>
                             </div>
                         `;
                     } else {
@@ -606,7 +606,7 @@
                             <div class="ride-card-details">
                                 <span>Date: ${formatDateUS((item.rideDetails && item.rideDetails.date) || '')}</span>
                                 <span>Departs: ${esc((item.rideDetails && item.rideDetails.time) || '')}</span>
-                                <a href="matches.html" style="color:var(--accent); font-weight:800; text-decoration:none;">Review â†’</a>
+                                <a href="matches.html" style="color:var(--accent); font-weight:800; text-decoration:none;">Review →</a>
                             </div>
                         `;
                     }
@@ -646,14 +646,14 @@
                 });
             }
 
-            // â”€â”€ Staff sidebar links â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ── Staff sidebar links ─────────────────────────────
             if (Vogyr.isStaffRole(currentUser.role)) {
                 document.getElementById('coach-sidebar-label').style.display = '';
                 document.getElementById('coach-sidebar-menu').style.display = '';
                 if (currentUser.role === 'admin') document.getElementById('sidebar-academy-link').style.display = '';
             }
 
-            // â”€â”€ My Practice RSVP widget â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ── My Practice RSVP widget ─────────────────────────
             (async function renderPracticeRsvp() {
                 const practiceStatus = await Vogyr.getMyPracticeStatus();
                 const card = document.getElementById('practice-rsvp-card');
@@ -671,7 +671,7 @@
 
                 body.innerHTML = `
                     <div style="font-size:15px; font-weight:800; margin-bottom:4px;">${esc(dateLabel)}</div>
-                    <div style="font-size:12px; color:#64748b; margin-bottom:10px;">${esc(timeLabel)} Â· ${esc(p.location || '')}</div>
+                    <div style="font-size:12px; color:#64748b; margin-bottom:10px;">${esc(timeLabel)} · ${esc(p.location || '')}</div>
                     ${isStaff ? '' : `
                         <div style="font-size:12px; color:#64748b; margin-bottom:10px;">RSVP for ${esc(playerName)}</div>
                         <div class="att-switch" style="max-width:220px;">
@@ -718,7 +718,7 @@
                 });
             }
 
-            // â”€â”€ Realtime subscriptions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            // ── Realtime subscriptions ──────────────────────────
 
             // Notifications: update badge in real-time
             notifChannel = Vogyr.subscribeToNotifications((payload) => {

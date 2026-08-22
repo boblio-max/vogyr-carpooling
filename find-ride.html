@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -306,7 +306,7 @@
 
                 <div class="form-group">
                     <label>Describe what happened</label>
-                    <textarea id="report-description" placeholder="Provide as much detail as possible â€” date, time, and what occurred." style="width: 100%; height: 110px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family:'Inter', sans-serif; resize: none; font-size:14px; outline:none; transition: border-color 0.2s;" required></textarea>
+                    <textarea id="report-description" placeholder="Provide as much detail as possible — date, time, and what occurred." style="width: 100%; height: 110px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-family:'Inter', sans-serif; resize: none; font-size:14px; outline:none; transition: border-color 0.2s;" required></textarea>
                 </div>
 
                 <div style="display: flex; gap: 12px; margin-top: 24px;">
@@ -473,7 +473,7 @@
                 card.dataset.defaultPickup = params.pickup || '';
                 const isVerified = verifiedDrivers.has(ride.driver_id);
                 const verifiedBadge = isVerified
-                    ? `<span class="verified-chip" title="License & insurance verified">âœ“ Verified Driver</span>`
+                    ? `<span class="verified-chip" title="License & insurance verified">✓ Verified Driver</span>`
                     : `<span class="verified-chip muted" title="Driver verification pending">Pending Verification</span>`;
                 card.innerHTML = `
                     <div class="ride-card-header">
@@ -497,7 +497,7 @@
                         </div>
                     </div>
                     <div style="font-size:13px; margin-bottom:12px; color:#475569;">
-                        ðŸš™ <strong>Vehicle:</strong> ${esc(ride.vehicle_info || '')}
+                        🚙 <strong>Vehicle:</strong> ${esc(ride.vehicle_info || '')}
                     </div>
                     <div class="ride-card-details">
                         <span>Date: ${formatDateUS(ride.date || '')}</span>
