@@ -2300,6 +2300,22 @@ const Vogyr = (function () {
         return { success: true };
     }
 
+    // ── Admin bootstrap (invite-code claim) ───────────────────
+
+    async function claimAdmin(inviteCode) {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return { success: false, message: 'Please log in first.' };
+        const code = (inviteCode || '').trim();
+        if (!code) return { success: false, message: 'Invite code is required.' };
+
+        const { data, error } = await supabaseClient.rpc('vogyr_claim_admin', { invite_code: code });
+        if (error) return { success: false, message: error.message };
+        if (data === true) {
+            return { success: true };
+        }
+        return { success: false, message: 'Invalid invite code. The default code is VOGYR_ADMIN_2026 (or no admin must exist yet for bootstrap).' };
+    }
+
     function subscribeToPractices(onChange) {
         return supabaseClient
             .channel('academy-practices')
@@ -2419,6 +2435,7 @@ const Vogyr = (function () {
         unsubscribeFromPractices,
         subscribeToAttendance,
         unsubscribeFromAttendance,
+        claimAdmin,
         getMyTrustScore,
         getTrustScore,
         calculateTrustScore,

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vogyr Admin Setup — claim admin access with invite code.">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-color" content="#17309e">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2317309e'/><path d='M20 44V28l12-8 12 8v16H34V36H30v8z' fill='white' stroke='white' stroke-width='1.5'/></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <title>Vogyr - Admin Setup</title>
+</head>
+<body>
+    <div class="auth-container">
+        <a href="dashboard.html" class="back-btn" aria-label="Go Back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </a>
+        <div class="auth-card" style="max-width: 520px;">
+            <h2 class="auth-logo" style="font-size: 26px;">Admin Setup</h2>
+            <p class="auth-subtitle">Claim admin access for your academy</p>
+
+            <div id="status-box" style="width:100%; padding:14px 16px; border-radius:10px; font-size:13px; line-height:1.5; display:none; margin-bottom:16px;"></div>
+
+            <div id="already-admin" style="display:none; width:100%; text-align:center; padding:18px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; margin-bottom:16px;">
+                <div style="font-size:28px; margin-bottom:6px;">✓</div>
+                <div style="font-weight:800; color:#065f46; font-size:15px;">You are already an admin</div>
+                <p style="font-size:13px; color:#64748b; margin:8px 0 14px;">You can manage coaches and academy settings on the Academy page.</p>
+                <a href="academy.html" class="btn btn-primary" style="width:100%; text-align:center; text-decoration:none; display:block;">Go to Academy →</a>
+            </div>
+
+            <form id="admin-claim-form" style="width:100%;">
+                <div style="background:#eff6ff; border:1px solid #dbeafe; border-radius:10px; padding:12px 14px; margin-bottom:18px; font-size:13px; color:#1e40af; line-height:1.6;">
+                    <strong>How it works</strong><br>
+                    1. Log in with your Vogyr account.<br>
+                    2. Enter the invite code below.<br>
+                    3. Default code is <code style="background:white; padding:1px 6px; border-radius:4px; font-weight:700;">VOGYR_ADMIN_2026</code><br>
+                    4. If no admin exists yet, <em>any</em> code bootstraps the first admin.
+                </div>
+
+                <div class="form-group">
+                    <label>Invite Code</label>
+                    <input type="text" id="invite-code" placeholder="VOGYR_ADMIN_2026" required autocomplete="off">
+                    <p style="font-size:11px; color:#94a3b8; margin-top:6px;">Ask the project owner for the code. Change it in <code>007_admin_bootstrap.sql</code> for production.</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">Claim Admin Access</button>
+                <p style="font-size:11px; color:#94a3b8; text-align:center; margin-top:10px;">You must run <code>scripts/migrations/007_admin_bootstrap.sql</code> in Supabase first.</p>
+            </form>
+
+            <div style="width:100%; border-top:1px solid rgba(0,0,0,0.08); margin-top:22px; padding-top:16px; font-size:12px; color:#64748b; line-height:1.6;">
+                <strong>Alternative (SQL):</strong> in Supabase SQL Editor run:<br>
+                <code style="background:#f1f5f9; padding:6px 8px; border-radius:6px; display:block; margin-top:6px; font-size:11px; overflow:auto;">UPDATE users SET role = 'admin' WHERE email = 'your@email.com';</code>
+            </div>
+
+            <a href="dashboard.html" class="auth-link">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        function showStatus(msg, type) {
+            const box = document.getElementById('status-box');
+            box.style.display = 'block';
+            box.textContent = msg;
+            if (type === 'success') {
+                box.style.background = '#f0fdf4';
+                box.style.border = '1px solid #bbf7d0';
+                box.style.color = '#065f46';
+            } else if (type === 'error') {
+                box.style.background = '#fef2f2';
+                box.style.border = '1px solid #fecaca';
+                box.style.color = '#991b1b';
+            } else {
+                box.style.background = '#eff6ff';
+                box.style.border = '1px solid #dbeafe';
+                box.style.color = '#1e40af';
+            }
+        }
+
+        (async function init() {
+            const user = await Vogyr.getCurrentUser();
+            if (!user) {
+                showStatus('Please log in first. Redirecting to login…', 'error');
+                setTimeout(() => window.location.href = 'login.html?redirect=admin-setup.html', 1500);
+                return;
+            }
+            if (user.role === 'admin') {
+                document.getElementById('already-admin').style.display = 'block';
+                document.getElementById('admin-claim-form').style.display = 'none';
+                return;
+            }
+            document.getElementById('invite-code').focus();
+        })();
+
+        document.getElementById('admin-claim-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const code = document.getElementById('invite-code').value.trim();
+            if (!code) {
+                showStatus('Please enter the invite code.', 'error');
+                return;
+            }
+            btn.classList.add('is-loading');
+            btn.disabled = true;
+            try {
+                const res = await Vogyr.claimAdmin(code);
+                if (res.success) {
+                    showStatus('Success! You are now an admin. Redirecting…', 'success');
+                    if (window.VogyrFx) VogyrFx.showToast('Admin access granted!', 'success');
+                    setTimeout(() => window.location.href = 'academy.html', 1200);
+                } else {
+                    showStatus(res.message || 'Could not claim admin. Check the code or run migration 007.', 'error');
+                    if (window.VogyrFx) VogyrFx.showToast(res.message, 'error');
+                }
+            } catch (err) {
+                showStatus(err.message || 'Unexpected error.', 'error');
+            } finally {
+                btn.classList.remove('is-loading');
+                btn.disabled = false;
+            }
+        });
+    </script>
+    <script src="idle-animations.js"></script>
+</body>
+</html>

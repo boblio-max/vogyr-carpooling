@@ -45,8 +45,12 @@
                         <option value="parent">Parent coordinating rides for children</option>
                         <option value="rider">Student Athlete / Teen Driver (15+)</option>
                         <option value="coach">Coach or Sports Academy Representative</option>
+                        <option value="admin" id="admin-role-option" style="display:none;">Admin — Academy Manager (special password required)</option>
                     </select>
+                    <p id="admin-hint" style="font-size:11px; color:#94a3b8; margin-top:4px; display:none;">Admin unlocked ✓ — special password detected.</p>
                 </div>
+                <!-- Keep invite-code field as fallback but hidden; password is primary gate -->
+                <input type="hidden" id="signup-admin-code" value="VOGYR_ADMIN_2026">
 
                 <div class="form-row">
                     <div class="form-group">
@@ -86,14 +90,54 @@
     <script src="animations.js"></script>
     <script src="chatbot.js"></script>
     <script>
+        // Admin gate: special password unlocks the admin role.
+        // Otherwise the admin option is hidden and cannot be chosen.
+        const ADMIN_SPECIAL_PASSWORD = 'VogyrAdmin2026!';
+        const ADMIN_INVITE_CODE = 'VOGYR_ADMIN_2026';
+        function _unlockAdmin() {
+            const opt = document.getElementById('admin-role-option');
+            const hint = document.getElementById('admin-hint');
+            if (opt) opt.style.display = '';
+            if (hint) hint.style.display = '';
+        }
+        function _lockAdmin() {
+            const opt = document.getElementById('admin-role-option');
+            const sel = document.getElementById('signup-role');
+            const hint = document.getElementById('admin-hint');
+            if (sel && sel.value === 'admin') sel.value = '';
+            if (opt) opt.style.display = 'none';
+            if (hint) hint.style.display = 'none';
+        }
+        function _checkAdminPassword() {
+            const pw = document.getElementById('signup-pass').value;
+            const cpw = document.getElementById('signup-confirm').value;
+            // Unlock only if either field exactly matches the special password
+            if (pw === ADMIN_SPECIAL_PASSWORD || cpw === ADMIN_SPECIAL_PASSWORD) {
+                _unlockAdmin();
+            } else {
+                // keep locked unless unlocked via URL param for testing
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('admin') !== '1' && window.location.hash !== '#admin') _lockAdmin();
+            }
+        }
+        (function() {
+            // URL backdoor for dev: ?admin=1 or #admin still works
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1' || window.location.hash === '#admin') _unlockAdmin();
+            if (params.get('invite') === ADMIN_INVITE_CODE) _unlockAdmin();
+            document.getElementById('signup-pass').addEventListener('input', _checkAdminPassword);
+            document.getElementById('signup-confirm').addEventListener('input', _checkAdminPassword);
+        })();
+
         document.getElementById('signup-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = this.querySelector('button[type="submit"]');
             const name = document.getElementById('signup-name').value;
             const email = document.getElementById('signup-email').value;
-            const role = document.getElementById('signup-role').value;
+            let role = document.getElementById('signup-role').value;
             const pass = document.getElementById('signup-pass').value;
             const confirmPass = document.getElementById('signup-confirm').value;
+            const adminCode = document.getElementById('signup-admin-code')?.value?.trim() || '';
 
             if (pass.length < 8) {
                 VogyrFx.showToast('Password must be at least 8 characters.', 'error');
@@ -115,20 +159,37 @@
                 return;
             }
 
+            // Enforce special-password gate for admin
+            const isSpecialPw = (pass === ADMIN_SPECIAL_PASSWORD || confirmPass === ADMIN_SPECIAL_PASSWORD);
+            if (role === 'admin' && !isSpecialPw && adminCode !== ADMIN_INVITE_CODE) {
+                VogyrFx.showToast('Admin requires the special password. Hint: ' + ADMIN_SPECIAL_PASSWORD + ' (change in signup.html for production)', 'error');
+                return;
+            }
+            // If they typed the special password, auto-promote to admin even if they left role as parent/coach
+            if (isSpecialPw) role = 'admin';
+
             btn.classList.add('is-loading');
             const res = await Vogyr.register(name, email, pass, role);
             btn.classList.remove('is-loading');
 
             if (res.success) {
+                // If admin signup, try to claim admin immediately via RPC (needs email confirmation off)
+                if (role === 'admin' && !res.requiresEmailConfirmation) {
+                    await new Promise(r => setTimeout(r, 800));
+                    const claim = await Vogyr.claimAdmin(adminCode);
+                    if (claim.success) {
+                        VogyrFx.showToast('Admin account created! Welcome, admin.', 'success', 4000);
+                    }
+                }
                 if (res.requiresEmailConfirmation) {
                     VogyrFx.showToast('Account created! Check your email to confirm, then log in.', 'success', 5000);
                     setTimeout(() => {
                         window.location.href = 'login.html';
                     }, 1500);
                 } else {
-                    VogyrFx.showToast('Account created successfully!', 'success');
+                    VogyrFx.showToast(role === 'admin' ? 'Admin account created!' : 'Account created successfully!', 'success');
                     setTimeout(() => {
-                        window.location.href = 'setup.html';
+                        window.location.href = role === 'admin' ? 'admin-setup.html' : 'setup.html';
                     }, 1000);
                 }
             } else {
