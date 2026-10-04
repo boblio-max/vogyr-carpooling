@@ -1,24 +1,9 @@
 -- ============================================================
 -- Migration 007: Admin Bootstrap & Invite-Code Claim
---
--- PROBLEM: Signup only offers parent/rider/coach. There is no way
--- to create the first admin without direct SQL access. This
--- migration adds a secure, invite-code-gated way for any
--- authenticated user to claim the admin role.
---
--- ADDS:
---   * public.vogyr_is_admin(uid) — SECURITY DEFINER helper:
---     true if uid has role = 'admin' (any club)
---   * public.vogyr_claim_admin(invite_code text) — lets the caller
---     promote their own `users` row to admin if:
---       (a) invite_code = 'VOGYR_ADMIN_2026'  OR
---       (b) no admin exists yet (bootstrap)
---     Returns true on success, false otherwise.
---   * RLS fixes for user_trust_scores / verification_docs admin
---     policies that previously checked club='' (always failed).
---   * Adds 'admin' option to users.role CHECK constraint if missing.
---
--- RUN: paste into Supabase SQL Editor and hit Run. Idempotent.
+-- SUPERSEDED by 008_harden_security.sql — do NOT use the hardcoded
+-- code below for new installs. 008 replaces vogyr_claim_admin with
+-- a server-side settings-backed version and disables open bootstrap.
+-- Kept for history only.
 -- ============================================================
 
 -- ── Ensure role check includes 'admin' ───────────────────────

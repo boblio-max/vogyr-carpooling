@@ -11,17 +11,18 @@
 --
 --   3. That user logs out and logs back in — now sees Admin panel.
 --
--- Option B: Claim via app (no SQL needed, after migration 007)
---   1. Run scripts/migrations/007_admin_bootstrap.sql first.
+-- Option B: Claim via app (no SQL needed, after migration 008)
+--   1. Run scripts/migrations/008_harden_security.sql first.
 --   2. Log in, visit /admin-setup.html
---   3. Enter invite code: VOGYR_ADMIN_2026
+--   3. Enter the secret invite code from the project owner
+--      (never committed to git; rotate with vogyr_set_admin_code).
 --   4. On success you're redirected to /academy.html
 --
--- Option C: Bootstrap first user automatically
---   After 007, if NO admin exists, ANY authenticated user can call
---   vogyr_claim_admin('anything') and will be promoted. Use this
---   to bootstrap the very first admin, then change the code in 007
---   and re-run if you want to rotate it.
+-- Option C: Bootstrap first user (fresh install only)
+--   After 008, if NO admin exists AND no code has been set yet,
+--   the first authenticated caller of vogyr_claim_admin() becomes
+--   admin. Immediately set a real code afterwards:
+--     SELECT public.vogyr_set_admin_code('REPLACE-WITH-32-RANDOM-CHARS');
 --
 -- Verify admin exists:
 --   SELECT id, email, role, club FROM users WHERE role='admin';

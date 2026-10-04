@@ -4,23 +4,25 @@
  *
  * Usage:
  *   node scripts/make-admin.mjs --email admin@vogyr.app
- *   node scripts/make-admin.mjs --email someone@example.com --invite-code VOGYR_ADMIN_2026
+ *   node scripts/make-admin.mjs --email someone@example.com --invite-code <SECRET-FROM-OWNER>
  *
  * Requires:
  *   - config.js must exist (local Supabase URL + anon key), OR
  *   - env vars SUPABASE_URL and SUPABASE_ANON_KEY
  *   - user must exist (sign up first). This script logs in as the
  *     target user if --password is given, then calls the
- *     vogyr_claim_admin RPC (needs migration 007 applied).
+ *     vogyr_claim_admin RPC (needs migration 008 applied).
  *   - OR if you have SUPABASE_SERVICE_ROLE_KEY it will directly
  *     UPDATE users via the service role (bypasses RLS).
+ *   - Invite codes are secret and never committed to git. Ask the
+ *     project owner for the current code.
  *
  * Examples:
  *   # With service role (direct DB update, no password needed):
  *   SUPABASE_SERVICE_ROLE_KEY=xxx node scripts/make-admin.mjs --email admin@vogyr.app
  *
  *   # With password + invite code (uses anon client + RPC):
- *   node scripts/make-admin.mjs --email admin@vogyr.app --password s3cr3t --invite-code VOGYR_ADMIN_2026
+ *   node scripts/make-admin.mjs --email admin@vogyr.app --password s3cr3t --invite-code <SECRET-FROM-OWNER>
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -69,7 +71,7 @@ if (!email) {
   process.exit(1);
 }
 const password = args.password || null;
-const inviteCode = args['invite-code'] || 'VOGYR_ADMIN_2026';
+const inviteCode = args['invite-code'] || null;
 
 const { url, anon, service } = loadConfig();
 if (!url || !anon) {
@@ -96,10 +98,14 @@ if (!password) {
   console.log('Either:');
   console.log('  1) Set SUPABASE_SERVICE_ROLE_KEY and rerun, OR');
   console.log('  2) Provide --password so we can log in as that user and call vogyr_claim_admin:');
-  console.log('     node scripts/make-admin.mjs --email ' + email + ' --password <password> --invite-code ' + inviteCode);
+  console.log('     node scripts/make-admin.mjs --email ' + email + ' --password <password> --invite-code <SECRET-FROM-OWNER>');
   console.log('  3) Or just run in Supabase SQL Editor:');
   console.log("     UPDATE users SET role='admin' WHERE email='" + email + "';");
-  console.log('  4) Or log in in the browser and visit /admin-setup.html with code ' + inviteCode);
+  console.log('  4) Or log in in the browser and visit /admin-setup.html with the secret code from the owner.');
+  process.exit(1);
+}
+if (!inviteCode) {
+  console.error('Missing --invite-code. Ask the project owner for the current secret code (never committed to git).');
   process.exit(1);
 }
 
@@ -112,14 +118,13 @@ if (signInErr) {
 const { data, error } = await sb.rpc('vogyr_claim_admin', { invite_code: inviteCode });
 if (error) {
   console.error('RPC vogyr_claim_admin failed:', error.message);
-  console.log('Did you run scripts/migrations/007_admin_bootstrap.sql in Supabase SQL Editor?');
+  console.log('Did you run scripts/migrations/008_harden_security.sql in Supabase SQL Editor?');
   process.exit(1);
 }
 if (data === true) {
   console.log('✓ Admin claimed successfully for', email);
   console.log('  Log out and back in, then visit /academy.html');
 } else {
-  console.error('✗ Invalid invite code or already admin. Returned:', data);
-  console.log('  Default code is VOGYR_ADMIN_2026 (or any code if no admin exists yet).');
+  console.error('✗ Invalid invite code. Ask the owner for the current code.');
   process.exit(1);
 }

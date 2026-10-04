@@ -4,6 +4,38 @@ All notable changes to this project are documented here. Dates are in YYYY-MM-DD
 
 ## [Unreleased]
 
+### Security — audit remediation (2026-10-04)
+
+- **Anonymous ride PII closed.** Dropped `rides_select_public` / `trips_select_public`
+  (`USING (true)`) — `scripts/migrations/008_harden_security.sql` recreates them as
+  `TO authenticated` only. Unauthenticated callers with the public anon key can no
+  longer dump driver name/phone, pickup, destination, date/time, vehicle, club, avatar.
+- **Admin secrets removed from public JS.** `signup.html` no longer contains
+  `VogyrAdmin2026!` / `VOGYR_ADMIN_2026`, `?admin=1` / `#admin` / `?invite=` backdoors,
+  or auto-promotion via special password. Signup roles are whitelisted to
+  parent/rider/driver in `app.js register()`; admin/coach promotion requires
+  `setUserRole` (admin-only) or `claimAdmin` RPC. `admin-setup.html` no longer
+  displays the default code. `claimAdmin` error no longer leaks the expected code.
+- **Server-side authorization.** New SECURITY DEFINER RPCs (all `REVOKE FROM anon`,
+  `GRANT TO authenticated`): `vogyr_accept_request`, `vogyr_decline_request`,
+  `vogyr_parent_approval`, `vogyr_cancel_ride`, `vogyr_trip_transition`,
+  `vogyr_notify`, `vogyr_set_user_role`. Frontend calls RPC first, falls back to
+  legacy direct writes for pre-008 installs. `updateProfile` strips `admin`/`coach`
+  escalation and `id`/`email` tampering client-side; RLS `users_update_own`
+  `WITH CHECK (role IN (parent,rider,driver) OR admin)` enforces it in DB.
+- **Self-verify / self-escalation blocked.** `driver_verifications` trigger
+  `vogyr_force_reverify` resets non-admin status to `pending`; `user_trust_scores`
+  trigger `vogyr_protect_trust_scores` freezes score/level/admin flags for non-admins.
+- **Invite code server-side + rotation.** New `admin_settings` table (RLS deny-all,
+  SECURITY DEFINER only). `vogyr_claim_admin` now reads the expected code from
+  settings instead of a hardcoded constant; open bootstrap works once (no admin +
+  no code set), then a matching code is always required. Rotate with
+  `SELECT public.vogyr_set_admin_code('<32+ random chars>')` — never commit the code.
+- **Run:** apply `scripts/migrations/008_harden_security.sql` in Supabase SQL Editor,
+  then rotate the admin code and the Supabase anon key if it was ever committed.
+  `scripts/make-admin.mjs` and `scripts/seed-admin.sql` updated (no default code,
+  `--invite-code` required). Migration `007` marked superseded.
+
 ### Added — Coach Dashboard & Academy Management
 
 - **Coach Dashboard (`coach.html`)**. Staff-only overview: 7 stat cards, today's practice panel, attendance doughnut + weekly bar charts (Chart.js), and real-time notifications/requests/attendance/practices. Non-staff are redirected to `dashboard.html`.

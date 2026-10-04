@@ -35,19 +35,18 @@
                 <div style="background:#eff6ff; border:1px solid #dbeafe; border-radius:10px; padding:12px 14px; margin-bottom:18px; font-size:13px; color:#1e40af; line-height:1.6;">
                     <strong>How it works</strong><br>
                     1. Log in with your Vogyr account.<br>
-                    2. Enter the invite code below.<br>
-                    3. Default code is <code style="background:white; padding:1px 6px; border-radius:4px; font-weight:700;">VOGYR_ADMIN_2026</code><br>
-                    4. If no admin exists yet, <em>any</em> code bootstraps the first admin.
+                    2. Enter the invite code issued by the project owner.<br>
+                    3. Codes are secret and rotated — never share them publicly.
                 </div>
 
                 <div class="form-group">
                     <label>Invite Code</label>
-                    <input type="text" id="invite-code" placeholder="VOGYR_ADMIN_2026" required autocomplete="off">
-                    <p style="font-size:11px; color:#94a3b8; margin-top:6px;">Ask the project owner for the code. Change it in <code>007_admin_bootstrap.sql</code> for production.</p>
+                    <input type="text" id="invite-code" placeholder="Enter invite code" required autocomplete="off">
+                    <p style="font-size:11px; color:#94a3b8; margin-top:6px;">Ask the project owner for the code. It is stored server-side only.</p>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width:100%;">Claim Admin Access</button>
-                <p style="font-size:11px; color:#94a3b8; text-align:center; margin-top:10px;">You must run <code>scripts/migrations/007_admin_bootstrap.sql</code> in Supabase first.</p>
+                <p style="font-size:11px; color:#94a3b8; text-align:center; margin-top:10px;">Requires migration <code>008_harden_security.sql</code> applied in Supabase.</p>
             </form>
 
             <div style="width:100%; border-top:1px solid rgba(0,0,0,0.08); margin-top:22px; padding-top:16px; font-size:12px; color:#64748b; line-height:1.6;">
