@@ -2,6 +2,14 @@ const Vogyr = (function () {
 
     const DEFAULT_AVATAR = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjUwIiBmaWxsPSIjZTRlNGU3Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI0MCIgcj0iMTYiIGZpbGw9IiNhMWExYWEiLz48cGF0aCBkPSJNMjIgODJjMC0xNiAxMi41LTI4IDI4LTI4czI4IDEyIDI4IDI4IiBmaWxsPSIjYTExYWFhIi8+PC9zdmc+';
 
+    // Columns safe to expose to authenticated clients. Phone columns
+    // (users.phone, rides.driver_phone, requests.rider_phone) are NOT
+    // selectable; phones are read through vogyr_my_phone() and
+    // vogyr_get_request_contact().
+    const USER_SAFE_COLUMNS = 'id, fullName, email, role, address, club, avatar, vehicle, preferences, team';
+    const RIDE_SAFE_COLUMNS = 'id, driver_id, driver_name, driver_avatar, start_location, destination, date, time, seats, seats_available, club, vehicle_info, created_at, team, status';
+    const REQUEST_SAFE_COLUMNS = 'id, ride_id, driver_id, rider_id, rider_name, rider_avatar, pickup_location, message, status, created_at, parent_approval_status, parent_approved_at, rider_count';
+
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -12,25 +20,37 @@ const Vogyr = (function () {
             .replace(/'/g, '&#39;');
     }
 
+    async function _getMyPhone() {
+        try {
+            const { data } = await supabaseClient.rpc('vogyr_my_phone');
+            return typeof data === 'string' ? data : '';
+        } catch (_) {
+            return '';
+        }
+    }
+
     async function getCurrentUser() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return null;
 
         const { data: session } = await supabaseClient.auth.getSession();
         const isGoogleUser = user.app_metadata && user.app_metadata.provider === 'google';
+        void session;
 
         const { data, error } = await supabaseClient
             .from('users')
-            .select('*')
+            .select(USER_SAFE_COLUMNS)
             .eq('id', user.id)
             .single();
 
         if (error || !data) {
             if (!isGoogleUser) return null;
             const profile = await upsertGoogleUser(user);
+            if (profile) profile.phone = await _getMyPhone();
             return profile;
         }
 
+        data.phone = await _getMyPhone();
         return data;
     }
 
@@ -38,9 +58,18 @@ const Vogyr = (function () {
         const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
         const avatar = user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
 
+        // The auth.users trigger normally creates the profile. Only insert
+        // when it is missing; never overwrite an existing role/profile.
+        const { data: existing } = await supabaseClient
+            .from('users')
+            .select(USER_SAFE_COLUMNS)
+            .eq('id', user.id)
+            .maybeSingle();
+        if (existing) return existing;
+
         const { data, error } = await supabaseClient
             .from('users')
-            .upsert({
+            .insert({
                 id: user.id,
                 email: user.email,
                 fullName: fullName,
@@ -52,7 +81,7 @@ const Vogyr = (function () {
                 vehicle: null,
                 preferences: { maxDistance: 10, timeFlexibility: 15 }
             })
-            .select()
+            .select(USER_SAFE_COLUMNS)
             .single();
 
         if (error) {
@@ -167,7 +196,7 @@ const Vogyr = (function () {
 
         const { data: currentUser } = await supabaseClient
             .from('users')
-            .select('*')
+            .select(USER_SAFE_COLUMNS)
             .eq('id', user.id)
             .single();
         if (!currentUser) return { success: false, message: 'Profile not found. Please complete setup.' };
@@ -181,7 +210,6 @@ const Vogyr = (function () {
             driver_id: user.id,
             driver_name: currentUser.fullName,
             driver_avatar: currentUser.avatar || '',
-            driver_phone: currentUser.phone || '',
             start_location: rideData.startLocation,
             destination: rideData.destination,
             date: rideData.date,
@@ -191,7 +219,7 @@ const Vogyr = (function () {
             club: rideData.club || currentUser.club || '',
             team: rideData.team || currentUser.team || '',
             vehicle_info: vehicleInfo
-        }).select().single();
+        }).select(RIDE_SAFE_COLUMNS).single();
 
         if (error) return { success: false, message: error.message };
         return { success: true, ride: data };
@@ -226,7 +254,7 @@ const Vogyr = (function () {
 
         let query = supabaseClient
             .from('rides')
-            .select('*')
+            .select(RIDE_SAFE_COLUMNS)
             .gt('seats_available', 0)
             .or('status.is.null,status.neq.cancelled');
 
@@ -246,12 +274,12 @@ const Vogyr = (function () {
     }
 
     async function getAllRides() {
-        const { data } = await supabaseClient.from('rides').select('*');
+        const { data } = await supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS);
         return await _filterVisibleRides(data);
     }
 
     async function getAllRequests() {
-        const { data } = await supabaseClient.from('requests').select('*');
+        const { data } = await supabaseClient.from('requests').select(REQUEST_SAFE_COLUMNS);
         return await _filterVisibleRequests(data);
     }
 
@@ -265,7 +293,7 @@ const Vogyr = (function () {
 
         const { data: ride } = await supabaseClient
             .from('rides')
-            .select('*')
+            .select(RIDE_SAFE_COLUMNS)
             .eq('id', rideId)
             .single();
 
@@ -291,13 +319,12 @@ const Vogyr = (function () {
             rider_id: currentUser.id,
             rider_name: currentUser.fullName,
             rider_avatar: currentUser.avatar || '',
-            rider_phone: currentUser.phone || '',
             pickup_location: pickupLocation,
             message: message || '',
             status: 'pending',
             rider_count: riderCount,
             parent_approval_status: isMinor ? 'pending' : 'not_required'
-        }).select().single();
+        }).select(REQUEST_SAFE_COLUMNS).single();
 
         if (error) return { success: false, message: error.message };
 
@@ -314,183 +341,51 @@ const Vogyr = (function () {
         const currentUser = await getCurrentUser();
         if (!currentUser) return { success: false, message: 'Please log in.' };
 
-        // Prefer server-side RPC (migration 008) — DB is the authority.
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_parent_approval', {
                 req_id: requestId,
                 approved: !!approved
             });
-            if (!rpcErr && rpcData && rpcData.ok) {
-                return { success: true, parentApprovalStatus: approved ? 'approved' : 'denied' };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) {
+                return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
             }
-            if (!rpcErr && rpcData && rpcData.ok === false) {
-                return { success: false, message: rpcData.error || 'Not allowed.' };
-            }
-            // else fall through to legacy path (pre-008 installs)
-        } catch (_) { /* fallback below */ }
-
-        const { data: req } = await supabaseClient
-            .from('requests')
-            .select('rider_id, status, parent_approval_status, ride_id')
-            .eq('id', requestId)
-            .single();
-
-        if (!req) return { success: false, message: 'Request not found.' };
-        if (req.rider_id !== currentUser.id) {
-            return { success: false, message: 'Only the requesting parent can approve this driver.' };
+            return { success: true, parentApprovalStatus: approved ? 'approved' : 'denied' };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not update approval.' };
         }
-        if (req.status !== 'accepted') {
-            return { success: false, message: 'The driver must accept the request before you can approve them.' };
-        }
-
-        const nextStatus = approved ? 'approved' : 'denied';
-        const { error } = await supabaseClient
-            .from('requests')
-            .update({
-                parent_approval_status: nextStatus,
-                parent_approved_at: approved ? new Date().toISOString() : null
-            })
-            .eq('id', requestId);
-
-        if (error) return { success: false, message: error.message };
-
-        const { data: ride } = await supabaseClient
-            .from('rides')
-            .select('driver_id, destination')
-            .eq('id', req.ride_id)
-            .single();
-
-        if (ride) {
-            addNotification(
-                ride.driver_id,
-                approved ? 'parent_approved' : 'parent_denied',
-                approved
-                    ? `${currentUser.fullName} approved you as driver for the ride to ${ride.destination}.`
-                    : `${currentUser.fullName} did not approve you as driver for the ride to ${ride.destination}.`,
-                requestId
-            );
-        }
-
-        return { success: true, parentApprovalStatus: nextStatus };
     }
 
     async function acceptRequest(requestId) {
-        // Prefer server-side RPC (migration 008): atomic + authorized in DB.
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_accept_request', { req_id: requestId });
-            if (!rpcErr && rpcData && rpcData.ok) {
-                const needsApproval = rpcData.parent_approval === 'pending';
-                const attResult = await _syncAttendanceFromRequest(requestId, 'attending');
-                if (attResult.changed) {
-                    const club = attResult.club || '';
-                    _notifyCoaches(club, 'attendance', `✅ ${attResult.playerName || 'A player'} confirmed attendance for ${attResult.practiceTitle || 'practice'} via an accepted ride.`, requestId);
-                }
-                return { success: true, needsParentApproval: needsApproval };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) {
+                return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
             }
-            if (!rpcErr && rpcData && rpcData.ok === false) {
-                return { success: false, message: rpcData.error || 'Not allowed.' };
+            const needsApproval = rpcData.parent_approval === 'pending';
+            const attResult = await _syncAttendanceFromRequest(requestId, 'attending');
+            if (attResult.changed) {
+                _notifyCoaches(attResult.club || '', 'attendance', `${attResult.playerName || 'A player'} confirmed attendance for ${attResult.practiceTitle || 'practice'} via an accepted ride.`, requestId);
             }
-        } catch (_) { /* fallback to legacy path */ }
-
-        const { data: req } = await supabaseClient
-            .from('requests')
-            .select('*, rides(*)')
-            .eq('id', requestId)
-            .single();
-
-        if (!req) return { success: false, message: 'Request not found.' };
-        if (!req.rides) return { success: false, message: 'Associated ride not found.' };
-        if (req.rides.seats_available <= 0) return { success: false, message: 'No seats remaining.' };
-        if (req.rides.driver_id !== (await getCurrentUser())?.id) {
-            return { success: false, message: 'Only the driver can accept this request.' };
+            return { success: true, needsParentApproval: needsApproval };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not accept request.' };
         }
-
-        const { data: decremented, error: rideError } = await supabaseClient
-            .from('rides')
-            .update({ seats_available: req.rides.seats_available - 1 })
-            .eq('id', req.ride_id)
-            .eq('seats_available', req.rides.seats_available)
-            .select()
-            .single();
-
-        if (rideError) return { success: false, message: rideError.message };
-        if (!decremented) return { success: false, message: 'Seat was just taken by another request. Please refresh.' };
-
-        const { error } = await supabaseClient
-            .from('requests')
-            .update({ status: 'accepted' })
-            .eq('id', requestId)
-            .eq('status', 'pending');
-
-        if (error) {
-            await supabaseClient
-                .from('rides')
-                .update({ seats_available: req.rides.seats_available })
-                .eq('id', req.ride_id);
-            return { success: false, message: error.message };
-        }
-
-        const needsApproval = req.parent_approval_status === 'pending';
-        addNotification(
-            req.rider_id,
-            'accepted',
-            needsApproval
-                ? `Your ride request to ${req.rides.destination} was accepted by ${req.rides.driver_name}! Review and approve the driver to finalize.`
-                : `Your ride request to ${req.rides.destination} was accepted by ${req.rides.driver_name}!`,
-            requestId
-        );
-
-        // Academy: ride accepted → player attendance becomes "attending"
-        const attResult = await _syncAttendanceFromRequest(requestId, 'attending');
-        if (attResult.changed) {
-            _notifyCoaches(req.rides.club || '', 'attendance', `✅ ${attResult.playerName || 'A player'} confirmed attendance for ${attResult.practiceTitle || 'practice'} via an accepted ride.`, requestId);
-        }
-
-        return { success: true, needsParentApproval: needsApproval };
     }
 
     async function declineRequest(requestId) {
-        // Prefer server-side RPC (migration 008).
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_decline_request', { req_id: requestId });
-            if (!rpcErr && rpcData && rpcData.ok) {
-                await _syncAttendanceFromRequest(requestId, 'pending');
-                return { success: true };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) {
+                return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
             }
-            if (!rpcErr && rpcData && rpcData.ok === false) {
-                return { success: false, message: rpcData.error || 'Not allowed.' };
-            }
-        } catch (_) { /* fallback */ }
-
-        const { data: req } = await supabaseClient
-            .from('requests')
-            .select('rider_id, driver_id, ride_id')
-            .eq('id', requestId)
-            .single();
-
-        const { error } = await supabaseClient
-            .from('requests')
-            .update({ status: 'declined' })
-            .eq('id', requestId);
-
-        if (error) return { success: false, message: error.message };
-
-        if (req) {
-            const { data: ride } = await supabaseClient
-                .from('rides')
-                .select('destination, driver_name, club')
-                .eq('id', req.ride_id)
-                .single();
-            if (ride) {
-                addNotification(req.rider_id, 'declined', `Your ride request to ${ride.destination} was declined by ${ride.driver_name}.`, requestId);
-                _notifyCoaches(ride.club || '', 'ride_declined', `${ride.driver_name} declined a ride request to ${ride.destination}.`, requestId);
-            }
+            await _syncAttendanceFromRequest(requestId, 'pending');
+            return { success: true };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not decline request.' };
         }
-
-        // Academy: revert ride-based attendance to pending when a request is declined
-        await _syncAttendanceFromRequest(requestId, 'pending');
-
-        return { success: true };
     }
 
     async function getMyOffers() {
@@ -498,7 +393,7 @@ const Vogyr = (function () {
         if (!user) return [];
         const { data } = await supabaseClient
             .from('rides')
-            .select('*')
+            .select(RIDE_SAFE_COLUMNS)
             .eq('driver_id', user.id);
         return data || [];
     }
@@ -526,7 +421,7 @@ const Vogyr = (function () {
         if (!user) return [];
         const { data } = await supabaseClient
             .from('requests')
-            .select('*, rides(*)')
+            .select(`${REQUEST_SAFE_COLUMNS}, rides(${RIDE_SAFE_COLUMNS})`)
             .eq('rider_id', user.id);
 
         return (data || []).map(req => ({
@@ -540,7 +435,7 @@ const Vogyr = (function () {
         if (!user) return [];
         const { data } = await supabaseClient
             .from('requests')
-            .select('*, rides(*)')
+            .select(`${REQUEST_SAFE_COLUMNS}, rides(${RIDE_SAFE_COLUMNS})`)
             .eq('driver_id', user.id)
             .eq('status', 'pending');
 
@@ -678,24 +573,27 @@ const Vogyr = (function () {
 
     async function addNotification(userId, type, message, referenceId = null) {
         try {
-            // Prefer server-side RPC (migration 008) which validates auth.
             const { error: rpcErr } = await supabaseClient.rpc('vogyr_notify', {
                 target_id: userId,
                 ntype: type,
                 nmessage: message,
                 ref_id: referenceId
             });
-            if (!rpcErr) return;
-            // Fallback for installs without 008: direct insert (RLS still applies).
-            await supabaseClient.from('notifications').insert({
-                user_id: userId,
-                type: type,
-                message: message,
-                reference_id: referenceId,
-                read: false
-            });
+            if (rpcErr) console.warn('addNotification failed:', rpcErr.message);
         } catch (err) {
             console.warn('addNotification failed:', err);
+        }
+    }
+
+    // Contact phones are only returned by the server after BOTH gates pass:
+    // request.status = 'accepted' AND parent_approval_status IN ('approved','not_required').
+    async function getRequestContact(requestId) {
+        try {
+            const { data, error } = await supabaseClient.rpc('vogyr_get_request_contact', { p_request_id: requestId });
+            if (error) return { ok: false, error: error.message };
+            return data || { ok: false, error: 'Could not load contact details.' };
+        } catch (err) {
+            return { ok: false, error: err.message || 'Could not load contact details.' };
         }
     }
 
@@ -706,7 +604,7 @@ const Vogyr = (function () {
         if (currentUser.role === 'rider' || currentUser.role === 'parent') {
             let ridesQuery = supabaseClient
                 .from('rides')
-                .select('*')
+                .select(RIDE_SAFE_COLUMNS)
                 .gt('seats_available', 0)
                 .neq('driver_id', currentUser.id)
                 .or('status.is.null,status.neq.cancelled');
@@ -733,7 +631,7 @@ const Vogyr = (function () {
         if (currentUser.role === 'driver' || currentUser.role === 'coach') {
             const { data: requests } = await supabaseClient
                 .from('requests')
-                .select('*, rides(*)')
+                .select(`${REQUEST_SAFE_COLUMNS}, rides(${RIDE_SAFE_COLUMNS})`)
                 .eq('status', 'pending')
                 .eq('driver_id', currentUser.id)
                 .limit(3);
@@ -749,7 +647,7 @@ const Vogyr = (function () {
     async function findSquadRides(team) {
         let query = supabaseClient
             .from('rides')
-            .select('*')
+            .select(RIDE_SAFE_COLUMNS)
             .gt('seats_available', 0)
             .or('status.is.null,status.neq.cancelled');
 
@@ -834,11 +732,13 @@ const Vogyr = (function () {
     }
 
     async function getVerifiedDriverIds() {
-        const { data } = await supabaseClient
-            .from('driver_verifications')
-            .select('user_id')
-            .eq('status', 'verified');
-        return new Set((data || []).map(d => d.user_id));
+        try {
+            const { data, error } = await supabaseClient.rpc('vogyr_get_verified_drivers');
+            if (error || !data) return new Set();
+            return new Set(data.map(d => d.user_id));
+        } catch (_) {
+            return new Set();
+        }
     }
 
     // ── Trips & live status ────────────────────────────────────
@@ -878,102 +778,55 @@ const Vogyr = (function () {
     }
 
     async function startTrip(rideId) {
-        // Prefer server-side RPC (migration 008): enforces driver + parent approval.
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_trip_transition', { p_ride_id: rideId, to_status: 'en_route' });
-            if (!rpcErr && rpcData && rpcData.ok) return { success: true, tripId: rpcData.trip_id };
-            if (!rpcErr && rpcData && rpcData.ok === false) return { success: false, message: rpcData.error || 'Not allowed.' };
-        } catch (_) { /* fallback */ }
-        const trip = await getOrCreateTrip(rideId);
-        if (!trip) return { success: false, message: 'Trip not found. Only the driver can start it.' };
-        if (trip.status === 'completed' || trip.status === 'cancelled') {
-            return { success: false, message: 'This trip is already finished.' };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
+            return { success: true, tripId: rpcData.trip_id };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not start trip.' };
         }
-        const { data: pendingApprovals } = await supabaseClient
-            .from('requests')
-            .select('id')
-            .eq('ride_id', rideId)
-            .eq('status', 'accepted')
-            .eq('parent_approval_status', 'pending');
-        if ((pendingApprovals || []).length > 0) {
-            return { success: false, message: 'Waiting for parent approval before this trip can start.' };
-        }
-        const { error } = await supabaseClient
-            .from('trips')
-            .update({ status: 'en_route', started_at: new Date().toISOString() })
-            .eq('id', trip.id);
-        if (error) return { success: false, message: error.message };
-        return { success: true, tripId: trip.id };
     }
 
     async function markTripArrived(rideId) {
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_trip_transition', { p_ride_id: rideId, to_status: 'arrived' });
-            if (!rpcErr && rpcData && rpcData.ok) return { success: true, tripId: rpcData.trip_id };
-            if (!rpcErr && rpcData && rpcData.ok === false) return { success: false, message: rpcData.error || 'Not allowed.' };
-        } catch (_) { /* fallback */ }
-        const trip = await getOrCreateTrip(rideId);
-        if (!trip) return { success: false, message: 'Trip not found.' };
-        const { error } = await supabaseClient
-            .from('trips')
-            .update({ status: 'arrived', arrived_at: new Date().toISOString() })
-            .eq('id', trip.id);
-        if (error) return { success: false, message: error.message };
-        return { success: true, tripId: trip.id };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
+            return { success: true, tripId: rpcData.trip_id };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not update trip.' };
+        }
     }
 
     async function completeTrip(rideId) {
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_trip_transition', { p_ride_id: rideId, to_status: 'completed' });
-            if (!rpcErr && rpcData && rpcData.ok) return { success: true, tripId: rpcData.trip_id };
-            if (!rpcErr && rpcData && rpcData.ok === false) return { success: false, message: rpcData.error || 'Not allowed.' };
-        } catch (_) { /* fallback */ }
-        const trip = await getOrCreateTrip(rideId);
-        if (!trip) return { success: false, message: 'Trip not found.' };
-        const now = new Date().toISOString();
-        const { error } = await supabaseClient
-            .from('trips')
-            .update({ status: 'completed', completed_at: now })
-            .eq('id', trip.id);
-        if (error) return { success: false, message: error.message };
-
-        await supabaseClient.from('rides').update({ status: 'completed' }).eq('id', rideId);
-        return { success: true, tripId: trip.id };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
+            return { success: true, tripId: rpcData.trip_id };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not complete trip.' };
+        }
     }
 
     async function cancelTrip(rideId) {
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_trip_transition', { p_ride_id: rideId, to_status: 'cancelled' });
-            if (!rpcErr && rpcData && rpcData.ok) {
-                const { data: ride } = await supabaseClient
-                    .from('rides')
-                    .select('club, destination, date, driver_name')
-                    .eq('id', rideId)
-                    .single();
-                if (ride) {
-                    _notifyCoaches(ride.club || '', 'ride_cancelled', `🚫 Driver ${ride.driver_name} cancelled the ride to ${ride.destination} on ${ride.date}.`, rideId);
-                }
-                return { success: true, tripId: rpcData.trip_id };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
+            const { data: ride } = await supabaseClient
+                .from('rides')
+                .select('club, destination, date, driver_name')
+                .eq('id', rideId)
+                .single();
+            if (ride) {
+                _notifyCoaches(ride.club || '', 'ride_cancelled', `Driver ${ride.driver_name} cancelled the ride to ${ride.destination} on ${ride.date}.`, rideId);
             }
-            if (!rpcErr && rpcData && rpcData.ok === false) return { success: false, message: rpcData.error || 'Not allowed.' };
-        } catch (_) { /* fallback */ }
-        const trip = await getOrCreateTrip(rideId);
-        if (!trip) return { success: false, message: 'Trip not found.' };
-        const { error } = await supabaseClient
-            .from('trips')
-            .update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
-            .eq('id', trip.id);
-        if (error) return { success: false, message: error.message };
-
-        const { data: ride } = await supabaseClient
-            .from('rides')
-            .select('club, destination, date, driver_name')
-            .eq('id', rideId)
-            .single();
-        if (ride) {
-            _notifyCoaches(ride.club || '', 'ride_cancelled', `🚫 Driver ${ride.driver_name} cancelled the ride to ${ride.destination} on ${ride.date}.`, rideId);
+            return { success: true, tripId: rpcData.trip_id };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not cancel trip.' };
         }
-        return { success: true, tripId: trip.id };
     }
 
     async function getActiveTrips() {
@@ -982,7 +835,7 @@ const Vogyr = (function () {
 
         const { data: trips } = await supabaseClient
             .from('trips')
-            .select('*, rides(*)')
+            .select(`*, rides(${RIDE_SAFE_COLUMNS})`)
             .in('status', ['scheduled', 'en_route', 'arrived']);
 
         const active = (trips || []).filter(t => {
@@ -1165,104 +1018,18 @@ const Vogyr = (function () {
     async function calculateTrustScore(userId) {
         if (!userId) return { success: false, message: 'No user specified.' };
 
-        const { data: profile } = await supabaseClient
-            .from('users')
-            .select('*')
-            .eq('id', userId)
-            .single();
-        if (!profile) return { success: false, message: 'Profile not found.' };
-
-        const { data: existing } = await supabaseClient
-            .from('user_trust_scores')
-            .select('*')
-            .eq('user_id', userId)
-            .maybeSingle();
-
-        let score = 0;
-
-        // Email verified (+20)
-        const emailVerified = !!(profile.email && profile.email.length > 0);
-        if (emailVerified) score += 20;
-
-        // Phone verified (+15)
-        const phoneVerified = !!(profile.phone && profile.phone.length > 0);
-        if (phoneVerified) score += 15;
-
-        // Profile complete (+15): fullName, phone, address, club
-        const profileComplete = !!(
-            profile.fullName && profile.fullName.length > 0 &&
-            profile.phone && profile.phone.length > 0 &&
-            profile.address && profile.address.length > 0 &&
-            profile.club && profile.club.length > 0
-        );
-        if (profileComplete) score += 15;
-
-        // ID document uploaded (+15)
-        const docUploaded = existing ? existing.id_document_uploaded : false;
-        if (docUploaded) score += 15;
-
-        // Account age > 7 days (+10)
-        const accountAge = profile.created_at ? (Date.now() - new Date(profile.created_at).getTime()) / (1000 * 60 * 60 * 24) : 0;
-        if (accountAge > 7) score += 10;
-
-        // No reports filed against user (+10)
-        const { count: reportCount } = await supabaseClient
-            .from('reports')
-            .select('id', { count: 'exact', head: true })
-            .eq('subject_id', userId);
-        if ((reportCount || 0) === 0) score += 10;
-
-        // At least 1 completed ride (+15)
-        const { count: rideCount } = await supabaseClient
-            .from('rides')
-            .select('id', { count: 'exact', head: true })
-            .or(`driver_id.eq.${userId},rider_id.eq.${userId}`)
-            .eq('status', 'completed');
-        if ((rideCount || 0) > 0) score += 15;
-
-        score = Math.min(score, 100);
-
-        // Determine trust level
-        let trustLevel = 'unverified';
-        if (score >= 70) trustLevel = 'trusted';
-        else if (score < 40) trustLevel = 'untrusted';
-
-        // Admin override
-        if (existing && existing.admin_review_status === 'rejected') {
-            trustLevel = 'flagged';
-        }
-
-        const updateData = {
-            user_id: userId,
-            trust_score: score,
-            trust_level: trustLevel,
-            email_verified: emailVerified,
-            phone_verified: phoneVerified,
-            profile_complete: profileComplete,
-            id_document_uploaded: docUploaded,
-            updated_at: new Date().toISOString()
-        };
-
-        if (existing) {
-            const { error } = await supabaseClient
-                .from('user_trust_scores')
-                .update(updateData)
-                .eq('user_id', userId);
+        try {
+            const { data, error } = await supabaseClient.rpc('vogyr_recalculate_trust', { target_user_id: userId });
             if (error) return { success: false, message: error.message };
-        } else {
-            updateData.created_at = new Date().toISOString();
-            const { error } = await supabaseClient
-                .from('user_trust_scores')
-                .insert(updateData);
-            if (error) return { success: false, message: error.message };
-        }
+            if (!data || !data.ok) return { success: false, message: (data && data.error) || 'Could not calculate trust score.' };
 
-        // If user dropped to untrusted or flagged, notify admins
-        if (trustLevel === 'untrusted' || trustLevel === 'flagged') {
-            await _notifyAdminsOfFlaggedUser(userId, trustLevel, score);
+            if (data.trustLevel === 'untrusted' || data.trustLevel === 'flagged') {
+                await _notifyAdminsOfFlaggedUser(userId, data.trustLevel, data.score);
+            }
+            return { success: true, score: data.score, trustLevel: data.trustLevel };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not calculate trust score.' };
         }
-
-        return { success: true, score, trustLevel };
     }
 
     async function _notifyAdminsOfFlaggedUser(userId, trustLevel, score) {
@@ -1324,28 +1091,30 @@ const Vogyr = (function () {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Not authenticated.' };
 
-        const { data, error } = await supabaseClient
-            .from('verification_docs')
-            .insert({
-                user_id: user.id,
-                doc_type: docType,
-                file_url: fileUrl,
-                file_name: fileName || ''
-            })
-            .select()
-            .single();
-        if (error) return { success: false, message: error.message };
+        try {
+            const { data, error } = await supabaseClient.rpc('vogyr_upload_verification_doc', {
+                p_doc_type: docType,
+                p_file_url: fileUrl,
+                p_file_name: fileName || ''
+            });
+            if (error) return { success: false, message: error.message };
+            if (!data || !data.ok) return { success: false, message: (data && data.error) || 'Upload failed.' };
 
-        // Update trust score to reflect document upload
-        await supabaseClient
-            .from('user_trust_scores')
-            .update({ id_document_uploaded: true })
-            .eq('user_id', user.id);
-
-        // Recalculate score
-        await calculateTrustScore(user.id);
-
-        return { success: true, doc: data };
+            return {
+                success: true,
+                doc: {
+                    id: data.doc_id,
+                    user_id: user.id,
+                    doc_type: docType,
+                    file_url: fileUrl,
+                    file_name: fileName || '',
+                    review_status: 'pending'
+                },
+                trustScore: data
+            };
+        } catch (err) {
+            return { success: false, message: err.message || 'Upload failed.' };
+        }
     }
 
     async function getMyVerificationDocs() {
@@ -1382,48 +1151,18 @@ const Vogyr = (function () {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Not authenticated.' };
 
-        const { data: profile } = await supabaseClient
-            .from('users')
-            .select('role')
-            .eq('id', user.id)
-            .single();
-        if (!profile || profile.role !== 'admin') {
-            return { success: false, message: 'Only admins can review documents.' };
+        try {
+            const { data, error } = await supabaseClient.rpc('vogyr_review_verification_doc', {
+                p_doc_id: docId,
+                p_review_status: reviewStatus,
+                p_review_note: reviewNote || ''
+            });
+            if (error) return { success: false, message: error.message };
+            if (!data || !data.ok) return { success: false, message: (data && data.error) || 'Could not review document.' };
+            return { success: true, trustScore: data };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not review document.' };
         }
-
-        const { data: doc, error: docErr } = await supabaseClient
-            .from('verification_docs')
-            .select('user_id')
-            .eq('id', docId)
-            .single();
-        if (docErr || !doc) return { success: false, message: 'Document not found.' };
-
-        const { error } = await supabaseClient
-            .from('verification_docs')
-            .update({
-                review_status: reviewStatus,
-                review_note: reviewNote || '',
-                reviewed_at: new Date().toISOString(),
-                reviewed_by: user.id
-            })
-            .eq('id', docId);
-        if (error) return { success: false, message: error.message };
-
-        // Update trust score
-        const isVerified = reviewStatus === 'approved';
-        await supabaseClient
-            .from('user_trust_scores')
-            .update({
-                id_document_verified: isVerified,
-                id_document_uploaded: true,
-                admin_review_status: isVerified ? 'approved' : 'rejected',
-                admin_note: reviewNote || ''
-            })
-            .eq('user_id', doc.user_id);
-
-        await calculateTrustScore(doc.user_id);
-
-        return { success: true };
     }
 
     async function getAllTrustScores() {
@@ -1980,14 +1719,14 @@ const Vogyr = (function () {
         const [players, practices, ridesRes] = await Promise.all([
             getPlayers({ activeOnly: true }),
             getPractices({ date }),
-            supabaseClient.from('rides').select('*').eq('date', date)
+            supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS).eq('date', date)
         ]);
 
         const clubRides = (ridesRes.data || []).filter(r => (r.club || '') === club);
         const rideIds = clubRides.map(r => r.id);
         let requests = [];
         if (rideIds.length) {
-            const { data } = await supabaseClient.from('requests').select('*, rides(*)').in('ride_id', rideIds);
+            const { data } = await supabaseClient.from('requests').select(`${REQUEST_SAFE_COLUMNS}, rides(${RIDE_SAFE_COLUMNS})`).in('ride_id', rideIds);
             requests = data || [];
         }
 
@@ -2036,12 +1775,12 @@ const Vogyr = (function () {
         const attByPlayer = {};
         attendance.forEach(a => { attByPlayer[a.player_id] = a.status; });
 
-        const ridesRes = await supabaseClient.from('rides').select('*').eq('date', date);
+        const ridesRes = await supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS).eq('date', date);
         const clubRides = (ridesRes.data || []).filter(r => (r.club || '') === (me.club || ''));
         const rideIds = clubRides.map(r => r.id);
         let requests = [];
         if (rideIds.length) {
-            const { data } = await supabaseClient.from('requests').select('*').in('ride_id', rideIds);
+            const { data } = await supabaseClient.from('requests').select(REQUEST_SAFE_COLUMNS).in('ride_id', rideIds);
             requests = data || [];
         }
 
@@ -2079,13 +1818,13 @@ const Vogyr = (function () {
         const me = await getCurrentUser();
         if (!me || !isStaffRole(me.role)) return [];
         const club = me.club || '';
-        const { data: rides } = await supabaseClient.from('rides').select('*');
+        const { data: rides } = await supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS);
         const clubRides = (rides || []).filter(r => (r.club || '') === club);
         const rideIds = clubRides.map(r => r.id);
         if (!rideIds.length) return [];
         const { data } = await supabaseClient
             .from('requests')
-            .select('*, rides(*)')
+            .select(`${REQUEST_SAFE_COLUMNS}, rides(${RIDE_SAFE_COLUMNS})`)
             .in('ride_id', rideIds)
             .order('created_at', { ascending: false });
         return (data || []).map(req => ({ ...req, rideDetails: _normalizeRideDetails(req.rides) }));
@@ -2097,7 +1836,7 @@ const Vogyr = (function () {
         const club = me.club || '';
         const { data } = await supabaseClient
             .from('rides')
-            .select('*')
+            .select(RIDE_SAFE_COLUMNS)
             .gt('seats_available', 0)
             .neq('status', 'cancelled');
         return (data || []).filter(r => (r.club || '') === club && (r.date || '') >= _todayStr());
@@ -2107,9 +1846,9 @@ const Vogyr = (function () {
         const me = await getCurrentUser();
         if (!me || !isStaffRole(me.role)) return { success: false, message: 'Coaches only.' };
 
-        const { data: req } = await supabaseClient.from('requests').select('*').eq('id', requestId).single();
+        const { data: req } = await supabaseClient.from('requests').select(REQUEST_SAFE_COLUMNS).eq('id', requestId).single();
         if (!req) return { success: false, message: 'Request not found.' };
-        const { data: newRide } = await supabaseClient.from('rides').select('*').eq('id', newRideId).single();
+        const { data: newRide } = await supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS).eq('id', newRideId).single();
         if (!newRide) return { success: false, message: 'Destination ride not found.' };
         if (newRide.seats_available <= 0) return { success: false, message: 'Destination ride is full.' };
         if (newRide.id === req.ride_id) return { success: false, message: 'Rider is already on that ride.' };
@@ -2128,7 +1867,7 @@ const Vogyr = (function () {
             .update({ seats_available: newRide.seats_available - 1 })
             .eq('id', newRideId)
             .eq('seats_available', newRide.seats_available)
-            .select()
+            .select('id')
             .single();
         if (!decremented) {
             if (oldRide) await supabaseClient.from('rides').update({ seats_available: oldRide.seats_available }).eq('id', req.ride_id);
@@ -2153,46 +1892,25 @@ const Vogyr = (function () {
     }
 
     async function cancelRide(rideId, reason) {
-        // Prefer server-side RPC (migration 008): owner/staff check + fan-out in DB.
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_cancel_ride', { p_ride_id: rideId });
-            if (!rpcErr && rpcData && rpcData.ok) {
-                const { data: ride } = await supabaseClient.from('rides').select('club, destination, date').eq('id', rideId).single();
-                if (ride) _notifyCoaches(ride.club || '', 'ride_cancelled', `🚫 Ride to ${ride.destination} on ${ride.date} was cancelled${reason ? ' — ' + reason : ''}.`, rideId);
-                return { success: true };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
+            const { data: ride } = await supabaseClient.from('rides').select('club, destination, date').eq('id', rideId).single();
+            if (ride) {
+                _notifyCoaches(ride.club || '', 'ride_cancelled', `Ride to ${ride.destination} on ${ride.date} was cancelled${reason ? ' - ' + reason : ''}.`, rideId);
             }
-            if (!rpcErr && rpcData && rpcData.ok === false) return { success: false, message: rpcData.error || 'Not allowed.' };
-        } catch (_) { /* fallback */ }
-        const me = await getCurrentUser();
-        if (!me) return { success: false, message: 'Please log in.' };
-        const { data: ride } = await supabaseClient.from('rides').select('*').eq('id', rideId).single();
-        if (!ride) return { success: false, message: 'Ride not found.' };
-        const isOwner = ride.driver_id === me.id;
-        const isStaff = isStaffRole(me.role);
-        if (!isOwner && !isStaff) return { success: false, message: 'Not allowed to cancel this ride.' };
-
-        const { error } = await supabaseClient.from('rides').update({ status: 'cancelled' }).eq('id', rideId);
-        if (error) return { success: false, message: error.message };
-
-        const { data: requests } = await supabaseClient
-            .from('requests')
-            .select('id, rider_id')
-            .eq('ride_id', rideId)
-            .in('status', ['pending', 'accepted', 'approved']);
-        (requests || []).forEach(r => {
-            supabaseClient.from('requests').update({ status: 'declined' }).eq('id', r.id);
-            addNotification(r.rider_id, 'cancelled', `Your ride to ${ride.destination} on ${ride.date} was cancelled.`, r.id);
-        });
-        _notifyCoaches(ride.club || '', 'ride_cancelled', `🚫 Ride to ${ride.destination} on ${ride.date} was cancelled${reason ? ' — ' + reason : ''}.`, rideId);
-
-        return { success: true };
+            return { success: true };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not cancel ride.' };
+        }
     }
 
     async function getRideHistory() {
         const me = await getCurrentUser();
         if (!me || !isStaffRole(me.role)) return [];
         const club = me.club || '';
-        const { data } = await supabaseClient.from('rides').select('*').in('status', ['completed', 'cancelled']);
+        const { data } = await supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS).in('status', ['completed', 'cancelled']);
         return (data || [])
             .filter(r => (r.club || '') === club)
             .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -2205,8 +1923,8 @@ const Vogyr = (function () {
 
         const players = await getPlayers({ activeOnly: true });
         const practices = await getPractices({});
-        const ridesRes = await supabaseClient.from('rides').select('*');
-        const reqRes = await supabaseClient.from('requests').select('*, rides(*)');
+        const ridesRes = await supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS);
+        const reqRes = await supabaseClient.from('requests').select(`${REQUEST_SAFE_COLUMNS}, rides(${RIDE_SAFE_COLUMNS})`);
         const tripsRes = await supabaseClient.from('trips').select('ride_id').eq('status', 'completed');
 
         const clubRides = (ridesRes.data || []).filter(r => (r.club || '') === club);
@@ -2300,9 +2018,9 @@ const Vogyr = (function () {
 
         const [players, usersRes, ridesRes, reqRes, practices] = await Promise.all([
             getPlayers({ activeOnly: true }),
-            supabaseClient.from('users').select('*'),
-            supabaseClient.from('rides').select('*'),
-            supabaseClient.from('requests').select('*'),
+            supabaseClient.from('users').select(USER_SAFE_COLUMNS),
+            supabaseClient.from('rides').select(RIDE_SAFE_COLUMNS),
+            supabaseClient.from('requests').select(REQUEST_SAFE_COLUMNS),
             getPractices({})
         ]);
 
@@ -2372,15 +2090,14 @@ const Vogyr = (function () {
         if (!['parent', 'rider', 'driver', 'coach', 'admin'].includes(role)) {
             return { success: false, message: 'Invalid role.' };
         }
-        // Prefer server-side RPC (migration 008): admin check enforced in DB.
         try {
             const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('vogyr_set_user_role', { target_id: userId, new_role: role });
-            if (!rpcErr && rpcData && rpcData.ok) return { success: true };
-            if (!rpcErr && rpcData && rpcData.ok === false) return { success: false, message: rpcData.error || 'Not allowed.' };
-        } catch (_) { /* fallback */ }
-        const { error } = await supabaseClient.from('users').update({ role }).eq('id', userId);
-        if (error) return { success: false, message: error.message };
-        return { success: true };
+            if (rpcErr) return { success: false, message: rpcErr.message };
+            if (!rpcData || !rpcData.ok) return { success: false, message: (rpcData && rpcData.error) || 'Not allowed.' };
+            return { success: true };
+        } catch (err) {
+            return { success: false, message: err.message || 'Could not update role.' };
+        }
     }
 
     async function getAcademySettings(club) {
@@ -2479,6 +2196,7 @@ const Vogyr = (function () {
         getNotifications,
         markNotificationsRead,
         addNotification,
+        getRequestContact,
         findSmartMatches,
         getMessages,
         sendMessage,
