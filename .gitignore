@@ -27,3 +27,5 @@ yarn-error.log*
 # Supabase
 supabase/.branches
 supabase/.temp
+.vercel
+.env*
