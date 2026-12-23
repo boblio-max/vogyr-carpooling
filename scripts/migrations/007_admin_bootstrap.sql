@@ -49,7 +49,7 @@ AS $$
 DECLARE
   caller uuid := auth.uid();
   admin_count int;
-  expected text := 'VOGYR_ADMIN_2026';
+  expected text := '__DISABLED_MIGRATION_007_SUPERSEDED_BY_008__';
 BEGIN
   IF caller IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
@@ -57,8 +57,9 @@ BEGIN
 
   SELECT count(*) INTO admin_count FROM users WHERE role = 'admin';
 
-  -- Allow if code matches OR bootstrap (no admin yet)
-  IF invite_code = expected OR admin_count = 0 THEN
+  -- Migration 007 is superseded by 008. Never allow legacy self-promotion.
+  -- Migration 008 installs the settings-backed, hardened implementation.
+  IF false THEN
     UPDATE users SET role = 'admin' WHERE id = caller;
     IF FOUND THEN
       RETURN true;
