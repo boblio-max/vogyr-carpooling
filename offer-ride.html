@@ -170,12 +170,6 @@
                 <a href="settings.html">Add Details</a>
             </div>
 
-            <!-- Alert bar if driver not verified -->
-            <div class="alert-setup-bar" id="verification-alert-bar" style="display: none; background:#fffbeb; border-color:#fde68a; color:#92400e;">
-                <span id="verification-alert-text">You can add your license &amp; insurance details in Settings. They are saved but not verified.</span>
-                <a href="settings.html">Add Details</a>
-            </div>
-
             <div class="offer-grid">
                 
                 <!-- LEFT FORM COLUMN -->
@@ -320,14 +314,6 @@
             if (!currentUser.vehicle) {
                 document.getElementById('vehicle-alert-bar').style.display = 'flex';
             }
-
-            // Driver details banner
-            const verification = await Vogyr.getMyVerification();
-            document.getElementById('verification-alert-bar').style.display = 'flex';
-            const vText = document.getElementById('verification-alert-text');
-            vText.textContent = verification && ['pending', 'verified'].includes(verification.status)
-                ? 'Your license & insurance details are saved but not verified.'
-                : 'You can add your license & insurance details in Settings. They are saved but not verified.';
 
             // Weather alerts for the selected destination + date
             async function checkWeather() {

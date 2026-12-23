@@ -248,8 +248,8 @@
 
                     </form>
 
-                        <!-- Driver Verification -->
-                        <div class="settings-card">
+                        <!-- Driver Verification: hidden until a real review process exists -->
+                        <div class="settings-card" id="driver-details-card" hidden>
                             <h3>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                                 Driver Details (License & Insurance)
@@ -382,12 +382,13 @@
                         <div class="settings-card" id="trust-score-card">
                             <h3>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                Trust Score & Documents
+                                Trust Score
                             </h3>
                             <div id="trust-score-display" style="margin-bottom:16px;">
                                 <p style="font-size:13px; color:var(--text-muted);">Loading trust score...</p>
                             </div>
-                            <div id="trust-upload-section">
+                            <!-- Document upload: hidden until a real review process exists -->
+                            <div id="trust-upload-section" hidden>
                                 <p style="font-size:13px; color:#475569; margin-bottom:12px; line-height:1.5;">
                                     Upload a photo of your driver's license or insurance card to increase your trust score. Points are added on upload, before anyone reviews the document.
                                 </p>
@@ -410,7 +411,7 @@
                                     Upload Document
                                 </button>
                             </div>
-                            <div id="trust-docs-list" style="margin-top:16px;"></div>
+                            <div id="trust-docs-list" style="margin-top:16px;" hidden></div>
                         </div>
 
                         <button type="submit" form="settings-details-form" class="btn btn-primary" style="background:#10b981; border:none; box-shadow:0 4px 15px rgba(16,185,129,0.25); width:100%;">Save Settings Changes</button>
@@ -744,7 +745,6 @@
                             <div>${ts.email_verified ? '&#9989;' : '&#11036;'} Email on file</div>
                             <div>${ts.phone_verified ? '&#9989;' : '&#11036;'} Phone on file</div>
                             <div>${ts.profile_complete ? '&#9989;' : '&#11036;'} Profile complete</div>
-                            <div>${ts.id_document_uploaded ? '&#9989;' : '&#11036;'} ID uploaded</div>
                         </div>
                         ${ts.admin_note ? `<div style="margin-top:10px; padding:8px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; font-size:12px; color:#991b1b;"><strong>Admin note:</strong> ${esc(ts.admin_note)}</div>` : ''}
                     `;
