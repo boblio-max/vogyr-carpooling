@@ -44,6 +44,9 @@
     {
       "src": "^/.*\\.(?:sql|mjs)$",
       "status": 404
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }
