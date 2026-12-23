@@ -246,6 +246,8 @@
                             </div>
                         </div>
 
+                    </form>
+
                         <!-- Driver Verification -->
                         <div class="settings-card">
                             <h3>
@@ -411,8 +413,7 @@
                             <div id="trust-docs-list" style="margin-top:16px;"></div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary" style="background:#10b981; border:none; box-shadow:0 4px 15px rgba(16,185,129,0.25); width:100%;">Save Settings Changes</button>
-                    </form>
+                        <button type="submit" form="settings-details-form" class="btn btn-primary" style="background:#10b981; border:none; box-shadow:0 4px 15px rgba(16,185,129,0.25); width:100%;">Save Settings Changes</button>
                 </div>
 
                 <!-- RIGHT PROFILE PANEL -->
@@ -676,7 +677,7 @@
 
                 if (carModel) {
                     vehicle = { make: carModel, model: '', color: carColor, plate: carPlate };
-                    role = 'driver';
+                    if (role === 'parent' || role === 'rider') role = 'driver';
                 }
 
                 const maxDistance = parseInt(document.getElementById('set-distance').value);
@@ -693,7 +694,7 @@
                     preferences: { maxDistance, timeFlexibility }
                 };
 
-                const btn = this.querySelector('button[type="submit"]');
+                const btn = document.querySelector('button[form="settings-details-form"]');
                 btn.classList.add('is-loading');
                 const res = await Vogyr.updateProfile(profileData);
                 btn.classList.remove('is-loading');
