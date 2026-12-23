@@ -267,7 +267,7 @@
                     </div>
                     <div>
                         <div class="stat-value" id="stat-safety">5.0</div>
-                        <div class="stat-label">Safety Rating</div>
+                        <div class="stat-label">Request Acceptance (1–5)</div>
                     </div>
                 </div>
             </div>
@@ -308,7 +308,7 @@
                             <a href="matches.html" class="panel-link">Manage</a>
                         </div>
                         <div class="match-card-list" id="active-trips-container">
-                            <p style="color: var(--text-muted); font-size: 14px;">No active trips right now. Live trip tracking appears here when a carpool is underway.</p>
+                            <p style="color: var(--text-muted); font-size: 14px;">No active trips right now. Trip status appears here when a carpool is underway.</p>
                         </div>
                     </div>
 
@@ -413,7 +413,7 @@
         window.handleAccept = async function(id) {
             const res = await Vogyr.acceptRequest(id);
             if (res.success) {
-                VogyrFx.showToast('Ride match request approved! Contact details are now shared.', 'success');
+                VogyrFx.showToast('Ride request accepted! You can now chat in My Matches.', 'success');
                 // Realtime will update the UI
             } else {
                 VogyrFx.showToast(res.message, 'error');
@@ -512,10 +512,10 @@
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
 
-            // Verified driver badge
+            // Nobody is shown as verified until a real review process exists
             const verification = await Vogyr.getMyVerification();
-            if (verification && verification.status === 'verified') {
-                document.getElementById('sidebar-role').textContent = `${currentUser.role} · ✓ Verified Driver`;
+            if (verification) {
+                document.getElementById('sidebar-role').textContent = `${currentUser.role} · Not Verified`;
             }
 
             // Render Header Badges
@@ -591,7 +591,7 @@
                 const esc = (s) => Vogyr.escapeHtml(s);
                 const activeTrips = await Vogyr.getActiveTrips();
                 if (activeTrips.length === 0) {
-                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">No active trips right now. Live trip tracking appears here when a carpool is underway.</p>';
+                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">No active trips right now. Trip status appears here when a carpool is underway.</p>';
                     return;
                 }
                 container.innerHTML = '';
@@ -872,7 +872,7 @@
             const pending = scores.filter(s => s.trust_level !== 'trusted' || s.admin_review_status === 'pending');
 
             if (pending.length === 0) {
-                list.innerHTML = '<p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">All users are trusted. No reviews pending.</p>';
+                list.innerHTML = '<p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 10px 0;">No reviews pending.</p>';
                 return;
             }
 
@@ -892,13 +892,13 @@
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:16px; font-weight:800; color:${color};">${s.trust_score}</div>
-                            <div style="font-size:10px; font-weight:600; color:${color}; text-transform:uppercase;">${s.trust_level}</div>
+                            <div style="font-size:10px; font-weight:600; color:${color}; text-transform:uppercase;">${s.trust_level === 'trusted' ? 'Profile complete' : s.trust_level}</div>
                         </div>
                     </div>
                     <div style="display:flex; gap:6px;">
                         <button class="trust-approve-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#dcfce7; color:#10b981; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Approve</button>
                         <button class="trust-flag-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#fef3c7; color:#d97706; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Flag</button>
-                        <button class="trust-hide-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#fee2e2; color:#ef4444; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Hide</button>
+                        <button class="trust-hide-btn" data-uid="${esc(s.user_id)}" style="flex:1; padding:6px; background:#fee2e2; color:#ef4444; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Reject</button>
                     </div>
                 `;
                 list.appendChild(card);
@@ -909,7 +909,7 @@
                     const uid = e.target.dataset.uid;
                     const res = await Vogyr.updateTrustScoreManual(uid, 'trusted', '', 'approved');
                     if (res.success) {
-                        VogyrFx.showToast('User approved and visible.', 'success');
+                        VogyrFx.showToast('User approved.', 'success');
                         setTimeout(() => window.location.reload(), 1000);
                     } else {
                         VogyrFx.showToast(res.message, 'error');
@@ -933,13 +933,13 @@
             list.querySelectorAll('.trust-hide-btn').forEach(btn => {
                 btn.addEventListener('click', async (e) => {
                     const uid = e.target.dataset.uid;
-                    const confirmed = await VogyrFx.confirm('Hide this user from all other users?');
+                    const confirmed = await VogyrFx.confirm('Mark this user as rejected? Other users will still see their rides.');
                     if (!confirmed) return;
-                    const note = prompt('Reason for hiding this user:');
+                    const note = prompt('Reason for rejecting this user:');
                     if (note === null) return;
                     const res = await Vogyr.updateTrustScoreManual(uid, 'flagged', note, 'rejected');
                     if (res.success) {
-                        VogyrFx.showToast('User hidden from all other users.', 'success');
+                        VogyrFx.showToast('User marked as rejected. Other users can still see their rides.', 'success');
                         setTimeout(() => window.location.reload(), 1000);
                     } else {
                         VogyrFx.showToast(res.message, 'error');

@@ -357,6 +357,8 @@
 
             if (make) {
                 vehicle = { make, model: '', color, plate }; // make holds make/model
+                // If they add vehicle details, make sure their role becomes driver-enabled
+                if (role === 'parent' || role === 'rider') role = 'driver';
             }
 
             // Preferences
