@@ -1,4 +1,4 @@
-# Vogyr — trusted carpooling for youth sports
+# Vogyr — Carpooling for Youth Sports
 
 Vogyr helps sports academies and families coordinate carpools for practice, matches, and every youth activity in between: ride offers, ride matching, parent consent, coach dashboards, realtime trip chat, route ordering, weather checks, calendar export. (this is the current codebase — `CoDrive` is the older snapshot of the same app, ignore that one.)
 
@@ -19,4 +19,4 @@ Vogyr helps sports academies and families coordinate carpools for practice, matc
 
 ## stack
 
-HTML5/CSS3/vanilla JS, Supabase (Auth/Postgres/Realtime), Open-Meteo, Vercel hosting. built by parents, for parents — safety (consent, verified rosters) is a feature, not a footnote.
+HTML5/CSS3/vanilla JS, Supabase (Auth/Postgres/Realtime), Open-Meteo, Vercel hosting. built by players, for sports families. includes a parent consent step for minors and rosters managed by coaches; clubs and drivers are not verified.
