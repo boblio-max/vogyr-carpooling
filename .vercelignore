@@ -1,0 +1,20 @@
+# Internal files that must not be served on the public site.
+
+# Notes and docs
+CHANGELOG.md
+README.md
+AGENTS.md
+Vogyr destinations list - Sheet1.csv
+
+# Admin scripts and SQL. generate-config.js must stay: vercel.json runs it at build time.
+scripts/*
+!scripts/generate-config.js
+
+# Local-only tools and config for other hosts
+index.mjs
+config.template.js
+.htaccess
+_redirects
+
+# Local secrets
+.env*

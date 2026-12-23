@@ -166,14 +166,8 @@
             
             <!-- Alert bar if vehicle not verified -->
             <div class="alert-setup-bar" id="vehicle-alert-bar" style="display: none;">
-                <span>💡 You haven't added vehicle details yet. Add details to display safety checks to parents.</span>
-                <a href="settings.html">Verify Vehicle</a>
-            </div>
-
-            <!-- Alert bar if driver not verified -->
-            <div class="alert-setup-bar" id="verification-alert-bar" style="display: none; background:#fffbeb; border-color:#fde68a; color:#92400e;">
-                <span id="verification-alert-text">⚠️ Parents prefer verified drivers. Complete your license &amp; insurance verification to increase match requests.</span>
-                <a href="settings.html">Complete Verification</a>
+                <span>💡 You haven't added vehicle details yet. Details you add are saved and shown on your rides, but not verified.</span>
+                <a href="settings.html">Add Details</a>
             </div>
 
             <div class="offer-grid">
@@ -249,7 +243,7 @@
                             <div class="ride-card-driver">
                                 <img src="" alt="Avatar" class="ride-card-avatar" id="prev-avatar">
                                 <div>
-                                    <div class="ride-card-name" id="prev-name">Driver Name <span id="prev-verified-chip" class="verified-chip muted">Pending Verification</span></div>
+                                    <div class="ride-card-name" id="prev-name">Driver Name <span id="prev-verified-chip" class="verified-chip muted">Not Verified</span></div>
                                 </div>
                             </div>
                             <div class="ride-card-seats" id="prev-seats">3 seats left</div>
@@ -321,20 +315,6 @@
                 document.getElementById('vehicle-alert-bar').style.display = 'flex';
             }
 
-            // Driver verification banner + preview chip
-            const verification = await Vogyr.getMyVerification();
-            const verifChip = document.getElementById('prev-verified-chip');
-            if (verification && verification.status === 'verified') {
-                verifChip.textContent = '✓ Verified Driver';
-                verifChip.className = 'verified-chip';
-            } else {
-                document.getElementById('verification-alert-bar').style.display = 'flex';
-                const vText = document.getElementById('verification-alert-text');
-                vText.textContent = verification && verification.status === 'pending'
-                    ? '⏳ Your license & insurance verification is under review. Until approved, parents may be less likely to match with you.'
-                    : '⚠️ Parents prefer verified drivers. Complete your license & insurance verification to increase match requests.';
-            }
-
             // Weather alerts for the selected destination + date
             async function checkWeather() {
                 const dest = document.getElementById('offer-dest').value;
@@ -379,7 +359,7 @@
             const avatar = currentUser.avatar || Vogyr.DEFAULT_AVATAR;
             document.getElementById('prev-avatar').src = avatar;
             document.getElementById('prev-avatar').alt = `${currentUser.fullName}'s avatar`;
-            document.getElementById('prev-name').textContent = currentUser.fullName;
+            document.getElementById('prev-name').firstChild.textContent = `${currentUser.fullName} `;
 
             // Listeners for live preview updates – now includes start
             ['offer-start', 'offer-dest', 'offer-date', 'offer-time', 'offer-seats', 'offer-vehicle', 'offer-start-search', 'offer-dest-search'].forEach(id => {

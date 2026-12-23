@@ -246,11 +246,13 @@
                             </div>
                         </div>
 
-                        <!-- Driver Verification -->
-                        <div class="settings-card">
+                    </form>
+
+                        <!-- Driver Verification: hidden until a real review process exists -->
+                        <div class="settings-card" id="driver-details-card" hidden>
                             <h3>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                Driver Verification (License & Insurance)
+                                Driver Details (License & Insurance)
                             </h3>
 
                             <div class="verif-status-banner" id="verif-status-banner" style="display:none;"></div>
@@ -305,14 +307,7 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label class="checkbox-line">
-                                        <input type="checkbox" id="verif-bg-consent" required>
-                                        <span>I consent to a background check for the safety of minor passengers.</span>
-                                    </label>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary" style="background:#17309e; border:none; width:100%; box-shadow:none;">Submit Verification Info</button>
+                                <button type="submit" class="btn btn-primary" style="background:#17309e; border:none; width:100%; box-shadow:none;">Save Details</button>
                             </form>
                         </div>
 
@@ -323,7 +318,7 @@
                                 Trusted Contacts (Emergency)
                             </h3>
                             <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
-                                These contacts can be reached if your child's ride is late or needs help.
+                                Saved for your own reference. Vogyr does not contact these people or show them to drivers.
                             </p>
 
                             <div class="tc-list" id="tc-list">
@@ -387,14 +382,15 @@
                         <div class="settings-card" id="trust-score-card">
                             <h3>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                Trust & Identity Verification
+                                Trust Score
                             </h3>
                             <div id="trust-score-display" style="margin-bottom:16px;">
                                 <p style="font-size:13px; color:var(--text-muted);">Loading trust score...</p>
                             </div>
-                            <div id="trust-upload-section">
+                            <!-- Document upload: hidden until a real review process exists -->
+                            <div id="trust-upload-section" hidden>
                                 <p style="font-size:13px; color:#475569; margin-bottom:12px; line-height:1.5;">
-                                    Upload a photo of your driver's license or insurance card to increase your trust score. This helps keep our community safe.
+                                    Upload a photo of your driver's license or insurance card to increase your trust score. Points are added on upload, before anyone reviews the document.
                                 </p>
                                 <div class="form-group">
                                     <label>Document Type</label>
@@ -415,11 +411,10 @@
                                     Upload Document
                                 </button>
                             </div>
-                            <div id="trust-docs-list" style="margin-top:16px;"></div>
+                            <div id="trust-docs-list" style="margin-top:16px;" hidden></div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary" style="background:#10b981; border:none; box-shadow:0 4px 15px rgba(16,185,129,0.25); width:100%;">Save Settings Changes</button>
-                    </form>
+                        <button type="submit" form="settings-details-form" class="btn btn-primary" style="background:#10b981; border:none; box-shadow:0 4px 15px rgba(16,185,129,0.25); width:100%;">Save Settings Changes</button>
                 </div>
 
                 <!-- RIGHT PROFILE PANEL -->
@@ -544,8 +539,7 @@
             function renderVerifBanner(v) {
                 if (!v) { verifBanner.style.display = 'none'; return; }
                 const statusMap = {
-                    pending: { label: 'Pending Review', color: '#b45309', bg: '#fef3c7', icon: '⏳' },
-                    verified: { label: 'Verified', color: '#047857', bg: '#d1fae5', icon: '✅' },
+                    pending: { label: 'Not Verified', color: '#b45309', bg: '#fef3c7', icon: '⏳' },
                     rejected: { label: 'Needs Correction', color: '#b91c1c', bg: '#fee2e2', icon: '⚠️' }
                 };
                 const s = statusMap[v.status] || statusMap.pending;
@@ -553,9 +547,8 @@
                 verifBanner.style.background = s.bg;
                 verifBanner.style.color = s.color;
                 verifBanner.innerHTML = `${s.icon} <strong>${s.label}</strong> — submitted ${v.updated_at ? new Date(v.updated_at).toLocaleDateString() : ''}. ${
-                    v.status === 'verified' ? 'You are cleared to transport minors.'
-                    : v.status === 'rejected' ? 'Please correct your details below and resubmit.'
-                    : 'Our safety team reviews submissions, usually within 24–48 hours.'}`;
+                    v.status === 'rejected' ? 'Please correct your details below and resubmit.'
+                    : 'Your details are saved. There is no set review time.'}`;
             }
             renderVerifBanner(verif);
 
@@ -569,7 +562,6 @@
                 document.getElementById('verif-insurance-exp').value = verif.insurance_expiry || '';
                 document.getElementById('verif-vehicle-make').value = verif.vehicle_make_model || (currentUser.vehicle ? currentUser.vehicle.make : '');
                 document.getElementById('verif-vehicle-plate').value = verif.vehicle_plate || (currentUser.vehicle ? currentUser.vehicle.plate : '');
-                document.getElementById('verif-bg-consent').checked = verif.background_consent;
             } else if (currentUser.vehicle) {
                 document.getElementById('verif-vehicle-make').value = currentUser.vehicle.make || '';
                 document.getElementById('verif-vehicle-plate').value = currentUser.vehicle.plate || '';
@@ -597,12 +589,11 @@
                     insurancePolicyNumber: document.getElementById('verif-insurance-policy').value,
                     insuranceExpiry: expiry('verif-insurance-exp') || null,
                     vehicleMakeModel: document.getElementById('verif-vehicle-make').value,
-                    vehiclePlate: document.getElementById('verif-vehicle-plate').value,
-                    backgroundConsent: document.getElementById('verif-bg-consent').checked
+                    vehiclePlate: document.getElementById('verif-vehicle-plate').value
                 });
                 btn.classList.remove('is-loading');
                 if (res.success) {
-                    VogyrFx.showToast('Verification info submitted! Our safety team will review it.', 'success');
+                    VogyrFx.showToast('Details saved. They have not been verified.', 'success');
                     renderVerifBanner(res.verification);
                 } else {
                     VogyrFx.showToast(res.message, 'error');
@@ -687,7 +678,7 @@
 
                 if (carModel) {
                     vehicle = { make: carModel, model: '', color: carColor, plate: carPlate };
-                    role = 'driver';
+                    if (role === 'parent' || role === 'rider') role = 'driver';
                 }
 
                 const maxDistance = parseInt(document.getElementById('set-distance').value);
@@ -704,7 +695,7 @@
                     preferences: { maxDistance, timeFlexibility }
                 };
 
-                const btn = this.querySelector('button[type="submit"]');
+                const btn = document.querySelector('button[form="settings-details-form"]');
                 btn.classList.add('is-loading');
                 const res = await Vogyr.updateProfile(profileData);
                 btn.classList.remove('is-loading');
@@ -729,7 +720,7 @@
                 const ts = await Vogyr.getMyTrustScore();
                 if (ts) {
                     const levelColors = { trusted: '#10b981', unverified: '#f59e0b', untrusted: '#ef4444', flagged: '#dc2626' };
-                    const levelLabels = { trusted: 'Trusted', unverified: 'Unverified', untrusted: 'Untrusted', flagged: 'Flagged' };
+                    const levelLabels = { trusted: 'Profile complete', unverified: 'Unverified', untrusted: 'Untrusted', flagged: 'Flagged' };
                     const color = levelColors[ts.trust_level] || '#94a3b8';
                     const label = levelLabels[ts.trust_level] || ts.trust_level;
                     display.innerHTML = `
@@ -751,10 +742,9 @@
                             </div>
                         </div>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:#475569;">
-                            <div>${ts.email_verified ? '&#9989;' : '&#11036;'} Email verified</div>
-                            <div>${ts.phone_verified ? '&#9989;' : '&#11036;'} Phone verified</div>
+                            <div>${ts.email_verified ? '&#9989;' : '&#11036;'} Email on file</div>
+                            <div>${ts.phone_verified ? '&#9989;' : '&#11036;'} Phone on file</div>
                             <div>${ts.profile_complete ? '&#9989;' : '&#11036;'} Profile complete</div>
-                            <div>${ts.id_document_uploaded ? '&#9989;' : '&#11036;'} ID uploaded</div>
                         </div>
                         ${ts.admin_note ? `<div style="margin-top:10px; padding:8px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; font-size:12px; color:#991b1b;"><strong>Admin note:</strong> ${esc(ts.admin_note)}</div>` : ''}
                     `;
@@ -811,7 +801,7 @@
                         uploadBtn.classList.remove('is-loading');
                         uploadBtn.disabled = false;
                         if (res.success) {
-                            VogyrFx.showToast('Document uploaded! An admin will review it shortly.', 'success');
+                            VogyrFx.showToast('Document uploaded. It has not been reviewed.', 'success');
                             selectedFile = null;
                             fileText.textContent = 'Choose a file (JPEG, PNG, PDF)';
                             uploadBtn.style.opacity = '0.5';
