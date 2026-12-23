@@ -1,0 +1,13 @@
+create schema security_archive;
+revoke all on schema security_archive from public, anon, authenticated;
+create table security_archive.policies_pre010 as select now() as captured_at, * from pg_policies where schemaname='public';
+create table security_archive.functions_pre010 as select n.nspname, p.proname, pg_get_functiondef(p.oid) def, p.proacl::text acl from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f';
+create table security_archive.auth_users_pre010 as select id,email,created_at,last_sign_in_at,email_confirmed_at,banned_until,is_anonymous from auth.users;
+create table security_archive.auth_sessions_pre010 as select id,user_id,created_at,updated_at,ip,user_agent from auth.sessions;
+create table security_archive.profiles_pre010 as select id,role,club from public.users;
+alter table security_archive.policies_pre010 enable row level security;
+alter table security_archive.functions_pre010 enable row level security;
+alter table security_archive.auth_users_pre010 enable row level security;
+alter table security_archive.auth_sessions_pre010 enable row level security;
+alter table security_archive.profiles_pre010 enable row level security;
+revoke all on all tables in schema security_archive from public, anon, authenticated;

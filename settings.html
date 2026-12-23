@@ -258,6 +258,11 @@
                             <div class="verif-status-banner" id="verif-status-banner" style="display:none;"></div>
 
                             <form id="verification-form">
+                                <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">Driver applications are limited to adults aged 18+. A date of birth alone does not grant access; an administrator must verify the licence and insurance.</p>
+                                <div class="form-group">
+                                    <label for="verif-dob">Date of Birth</label>
+                                    <input type="date" id="verif-dob" required>
+                                </div>
                                 <div class="form-group">
                                     <label>Full Legal Name</label>
                                     <input type="text" id="verif-name" placeholder="Name as it appears on your license" required>
@@ -553,6 +558,7 @@
             renderVerifBanner(verif);
 
             if (verif) {
+                document.getElementById('verif-dob').value = verif.date_of_birth || '';
                 document.getElementById('verif-name').value = verif.full_legal_name || '';
                 document.getElementById('verif-license').value = verif.license_number || '';
                 document.getElementById('verif-license-state').value = verif.license_state || '';
@@ -570,6 +576,19 @@
             document.getElementById('verification-form').addEventListener('submit', async function(e) {
                 e.preventDefault();
                 const expiry = (id) => document.getElementById(id).value;
+                const dob = expiry('verif-dob');
+                const birth = dob ? new Date(dob + 'T00:00:00Z') : null;
+                const today = new Date();
+                const eighteenthBirthday = birth ? new Date(Date.UTC(
+                    birth.getUTCFullYear() + 18,
+                    birth.getUTCMonth(),
+                    birth.getUTCDate()
+                )) : null;
+                if (!birth || !Number.isFinite(birth.getTime()) ||
+                    eighteenthBirthday > new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))) {
+                    VogyrFx.showToast('Driver applications are limited to adults aged 18 or older.', 'error');
+                    return;
+                }
                 if (expiry('verif-license-exp') && new Date(expiry('verif-license-exp')) < new Date()) {
                     VogyrFx.showToast('Your license appears to be expired. Please correct it.', 'error');
                     return;
@@ -581,6 +600,7 @@
                 const btn = this.querySelector('button[type="submit"]');
                 btn.classList.add('is-loading');
                 const res = await Vogyr.submitVerification({
+                    dateOfBirth: dob,
                     fullLegalName: document.getElementById('verif-name').value,
                     licenseNumber: document.getElementById('verif-license').value,
                     licenseState: document.getElementById('verif-license-state').value,

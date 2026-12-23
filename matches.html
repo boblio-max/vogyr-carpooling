@@ -507,7 +507,7 @@
                 <button onclick="closeReportModal()" style="background:none; border:none; color:white; font-size:16px; cursor:pointer;" aria-label="Close">✕</button>
             </header>
             <div style="padding:22px;">
-                <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Your report is saved privately. Vogyr does not send an alert when you submit it. In an emergency, call 911.</p>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Your report is private and reviewed by the Vogyr safety team.</p>
                 <form id="report-form">
                     <input type="hidden" id="report-subject-id">
                     <input type="hidden" id="report-ride-id">
@@ -661,7 +661,7 @@
                     if (req.parent_approval_status === 'pending') {
                         safetyBtn = `
                             <div class="approval-banner">
-                                🛡️ <strong>Parent approval required.</strong> The driver accepted your request. Approve the driver to finalize the match and see trip status.
+                                🛡️ <strong>Parent approval required.</strong> The driver accepted your request. Approve the driver to finalize the match and enable live trip tracking.
                             </div>
                             <div style="display:flex; gap:10px; margin-top:12px;">
                                 <button class="approve-driver-btn" data-request-id="${esc(req.id)}" style="flex:1; padding:10px; background:#10b981; color:white; border:none; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer;">Approve Driver</button>
@@ -676,7 +676,7 @@
                     contactBtn = `
                         <button class="chat-open-btn" data-request-id="${esc(req.id)}" data-driving-side="false" style="width:100%; padding:10px; margin-top:10px; background:#25d366; color:white; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.733-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.725 1.451 5.432 0 9.851-4.38 9.854-9.76.002-2.607-1.012-5.059-2.859-6.908C16.48 2.088 14.041.95 11.53.95c-5.437 0-9.857 4.38-9.86 9.761-.001 1.764.475 3.487 1.38 5.025L2.008 21.75l6.196-1.62c1.479.805 2.923 1.22 4.443 1.224z"/></svg>
-                            Open Chat
+                            Coordinate on WhatsApp
                         </button>
                     `;
                 }
@@ -891,7 +891,7 @@
                 VogyrFx.showToast(
                     res.needsParentApproval
                         ? 'Request accepted! Awaiting parent approval before the trip can start.'
-                        : 'Request accepted! You can now chat with the passenger.',
+                        : 'Passenger match request approved! Contact details are shared.',
                     'success'
                 );
                 // Realtime subscription will update the UI
@@ -1024,7 +1024,7 @@
             if (res.success) {
                 VogyrFx.showToast(
                     approved
-                        ? 'Driver approved! You can chat and see trip status updates from the driver.'
+                        ? 'Driver approved! Contact details are shared and live trip tracking is enabled.'
                         : 'You did not approve this driver for your family.',
                     approved ? 'success' : 'info'
                 );
@@ -1176,9 +1176,9 @@
             let approvalStatus = '';
             if (!isDriver && tripRequests.length > 0) {
                 const pStatus = tripRequests[0].parent_approval_status;
-                if (pStatus === 'approved') approvalStatus = `<div class="approval-banner">🛡️ <strong>Parent approved.</strong> The driver updates the trip status.</div>`;
+                if (pStatus === 'approved') approvalStatus = `<div class="approval-banner">🛡️ <strong>Parent approved.</strong> Live trip tracking is active for this ride.</div>`;
                 else if (pStatus === 'not_required') approvalStatus = `<div class="approval-banner">🛡️ This ride is flagged as not requiring parental approval.</div>`;
-                else if (pStatus === 'pending') approvalStatus = `<div class="approval-banner" style="background:#fffbeb; border-color:#fde68a; color:#92400e;">⏳ <strong>Awaiting your approval.</strong> Go back and approve the driver before the trip starts.</div>`;
+                else if (pStatus === 'pending') approvalStatus = `<div class="approval-banner" style="background:#fffbeb; border-color:#fde68a; color:#92400e;">⏳ <strong>Awaiting your approval.</strong> Go back and approve the driver to enable live trip tracking.</div>`;
                 else if (pStatus === 'denied') approvalStatus = `<div class="approval-banner" style="background:#fef2f2; border-color:#fecaca; color:#b91c1c;">🚫 <strong>Driver not approved.</strong> This match should not proceed.</div>`;
             }
 
@@ -1337,7 +1337,7 @@
             });
             btn.classList.remove('is-loading');
             if (res.success) {
-                VogyrFx.showToast('Report saved. In an emergency, call 911.', 'success');
+                VogyrFx.showToast('Report submitted. Our safety team will follow up.', 'success');
                 closeReportModal();
                 this.reset();
             } else {

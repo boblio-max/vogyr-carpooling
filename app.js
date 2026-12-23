@@ -116,7 +116,7 @@ const Vogyr = (function () {
         // SECURITY: never allow self-registration as admin/coach.
         // Admin/coach promotion happens only via setUserRole (admin-only)
         // or claimAdmin RPC with a server-side invite code.
-        const ALLOWED_SELF_ROLES = ['parent', 'rider', 'driver'];
+        const ALLOWED_SELF_ROLES = ['parent', 'rider'];
         const safeRole = ALLOWED_SELF_ROLES.includes(role) ? role : 'parent';
         let data, error;
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -190,9 +190,17 @@ const Vogyr = (function () {
         return { success: true };
     }
 
+    async function canOfferRide() {
+        const { data, error } = await supabaseClient.rpc('vogyr_can_offer_ride');
+        return !error && data === true;
+    }
+
     async function offerRide(rideData) {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Please log in to offer a ride.' };
+        if (!(await canOfferRide())) {
+            return { success: false, message: 'Driver access requires age 18+ and administrator-approved date-of-birth, licence, and insurance verification.' };
+        }
 
         const { data: currentUser } = await supabaseClient
             .from('users')
@@ -354,6 +362,28 @@ const Vogyr = (function () {
         } catch (err) {
             return { success: false, message: err.message || 'Could not update approval.' };
         }
+    }
+
+    async function linkGuardian(playerUserId, guardianUserId) {
+        const me = await getCurrentUser();
+        if (!me || !isStaffRole(me.role)) return { success: false, message: 'Club staff only.' };
+        const { data, error } = await supabaseClient.rpc('vogyr_link_guardian', {
+            p_player_user_id: playerUserId,
+            p_guardian_user_id: guardianUserId
+        });
+        if (error) return { success: false, message: error.message };
+        return { success: data === true };
+    }
+
+    async function unlinkGuardian(playerUserId, guardianUserId) {
+        const me = await getCurrentUser();
+        if (!me || !isStaffRole(me.role)) return { success: false, message: 'Club staff only.' };
+        const { data, error } = await supabaseClient.rpc('vogyr_unlink_guardian', {
+            p_player_user_id: playerUserId,
+            p_guardian_user_id: guardianUserId
+        });
+        if (error) return { success: false, message: error.message };
+        return { success: data === true };
     }
 
     async function acceptRequest(requestId) {
@@ -693,6 +723,7 @@ const Vogyr = (function () {
             .from('driver_verifications')
             .upsert({
                 user_id: user.id,
+                date_of_birth: v.dateOfBirth || null,
                 full_legal_name: v.fullLegalName || '',
                 license_number: v.licenseNumber || '',
                 license_state: v.licenseState || '',
@@ -2182,6 +2213,9 @@ const Vogyr = (function () {
         logout,
         updateProfile,
         offerRide,
+        canOfferRide,
+        linkGuardian,
+        unlinkGuardian,
         findRides,
         findSquadRides,
         getAllRides,

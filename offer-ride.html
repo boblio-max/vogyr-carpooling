@@ -170,6 +170,13 @@
                 <a href="settings.html">Add Details</a>
             </div>
 
+            <div id="driver-eligibility-blocked" class="offer-form-card" style="display:none;" role="status" aria-live="polite">
+                <h2>Driver access requires approval</h2>
+                <p>Only adults aged 18 or older with administrator-approved date-of-birth, licence, and insurance verification can offer rides.</p>
+                <a class="btn btn-primary" href="settings.html">Complete Driver Verification</a>
+                <a class="btn btn-secondary" href="dashboard.html">Return to Dashboard</a>
+            </div>
+
             <div class="offer-grid">
                 
                 <!-- LEFT FORM COLUMN -->
@@ -309,6 +316,12 @@
             sidebarAvatar.alt = `${currentUser.fullName}'s avatar`;
             document.getElementById('sidebar-name').textContent = currentUser.fullName;
             document.getElementById('sidebar-role').textContent = currentUser.role;
+
+            if (!(await Vogyr.canOfferRide())) {
+                document.getElementById('driver-eligibility-blocked').style.display = 'block';
+                document.querySelector('.offer-grid').style.display = 'none';
+                return;
+            }
 
             // Populate vehicle warning
             if (!currentUser.vehicle) {

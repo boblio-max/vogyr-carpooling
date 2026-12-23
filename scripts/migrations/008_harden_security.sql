@@ -7,7 +7,7 @@
 --      club, avatar). Drops `USING (true)` public policies and
 --      restricts SELECT to authenticated users only.
 --   2. CRITICAL: admin password + invite code in public JS
---      (`VogyrAdmin2026!` / `VOGYR_ADMIN_2026`, ?admin=1 / #admin).
+--      (`[REDACTED HISTORICAL CREDENTIAL]` / `[REDACTED HISTORICAL CREDENTIAL]`, ?admin=1 / #admin).
 --      Frontend secrets removed in signup.html / admin-setup.html /
 --      app.js. This migration moves the invite code server-side
 --      into `admin_settings` (RLS-denied, SECURITY DEFINER only)
@@ -279,7 +279,7 @@ END $$;
 
 
 -- ── 6. ADMIN INVITE CODE: move server-side + rotation ─────────
--- Before: code 'VOGYR_ADMIN_2026' hardcoded in public JS + SQL in
+-- Before: code '[REDACTED HISTORICAL CREDENTIAL]' hardcoded in public JS + SQL in
 -- the public repo — not a secret. After: code lives only in
 -- admin_settings (RLS denies all direct reads) and is checked
 -- inside SECURITY DEFINER functions. Bootstrap-any-code is
@@ -332,37 +332,29 @@ CREATE OR REPLACE FUNCTION public.vogyr_claim_admin(invite_code text)
 RETURNS boolean
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   caller uuid := auth.uid();
-  admin_count int;
   expected text;
+  updated boolean := false;
 BEGIN
-  IF caller IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
+  IF caller IS NULL THEN RAISE EXCEPTION 'Not authenticated'; END IF;
 
-  SELECT count(*) INTO admin_count FROM users WHERE role = 'admin';
-  SELECT admin_settings.invite_code INTO expected FROM admin_settings WHERE id = 1;
+  SELECT s.invite_code INTO expected
+    FROM public.admin_settings AS s
+   WHERE s.id = 1;
 
-  -- Bootstrap: only when NO admin exists AND no code has been set yet.
-  -- After the first admin exists, a matching code is always required.
-  IF admin_count = 0 AND (expected IS NULL OR expected = '') THEN
-    UPDATE users SET role = 'admin' WHERE id = caller;
-    RETURN FOUND;
-  END IF;
-
-  IF expected IS NULL OR expected = '' THEN
+  IF expected IS NULL OR expected = '' OR $1 IS NULL OR $1 <> expected THEN
     RETURN false;
   END IF;
 
-  IF invite_code = expected THEN
-    UPDATE users SET role = 'admin' WHERE id = caller;
-    RETURN FOUND;
-  ELSE
-    RETURN false;
-  END IF;
+  PERFORM set_config('vogyr.internal', 'on', true);
+  UPDATE public.users SET role = 'admin' WHERE id = caller;
+  updated := FOUND;
+  PERFORM set_config('vogyr.internal', '', true);
+
+  RETURN updated;
 END;
 $$;
 
@@ -707,7 +699,7 @@ END $$;
 --      same SELECT above (must be logged in as admin via
 --      service-role SQL or an existing admin session).
 --   4. Delete the old public code from git history if it was ever
---      committed (it was: VOGYR_ADMIN_2026). Rotating makes the
+--      committed (it was: [REDACTED HISTORICAL CREDENTIAL]). Rotating makes the
 --      leaked value useless.
 --   5. Verify anon cannot read rides:
 --

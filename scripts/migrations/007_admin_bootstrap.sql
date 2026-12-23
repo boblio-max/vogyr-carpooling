@@ -43,31 +43,11 @@ GRANT EXECUTE ON FUNCTION public.vogyr_is_admin(uuid) TO anon, authenticated;
 CREATE OR REPLACE FUNCTION public.vogyr_claim_admin(invite_code text)
 RETURNS boolean
 LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
+SECURITY INVOKER
+SET search_path = ''
 AS $$
-DECLARE
-  caller uuid := auth.uid();
-  admin_count int;
-  expected text := 'VOGYR_ADMIN_2026';
 BEGIN
-  IF caller IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
-
-  SELECT count(*) INTO admin_count FROM users WHERE role = 'admin';
-
-  -- Allow if code matches OR bootstrap (no admin yet)
-  IF invite_code = expected OR admin_count = 0 THEN
-    UPDATE users SET role = 'admin' WHERE id = caller;
-    IF FOUND THEN
-      RETURN true;
-    ELSE
-      RETURN false;
-    END IF;
-  ELSE
-    RETURN false;
-  END IF;
+  RAISE EXCEPTION 'Legacy admin bootstrap is disabled. Apply the settings-backed admin invitation migration.';
 END;
 $$;
 
