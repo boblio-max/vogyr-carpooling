@@ -32,21 +32,18 @@
       ]
     }
   ],
-  "redirects": [
+  "routes": [
     {
-      "source": "/.gitignore",
-      "destination": "/404.html",
-      "permanent": false
+      "src": "^/(?:scripts(?:/.*)?|.*\\.md|AGENTS\\.md|config\\.template\\.js|Vogyr destinations list - Sheet1\\.csv|package(?:-lock)?\\.json|vercel\\.json|_redirects|\\.htaccess|\\.gitignore)$",
+      "status": 404
     },
     {
-      "source": "/.env",
-      "destination": "/404.html",
-      "permanent": false
+      "src": "^/\\.env(?:\\..*)?$",
+      "status": 404
     },
     {
-      "source": "/.env.local",
-      "destination": "/404.html",
-      "permanent": false
+      "src": "^/.*\\.(?:sql|mjs)$",
+      "status": 404
     }
   ]
 }

@@ -116,7 +116,7 @@ const Vogyr = (function () {
         // SECURITY: never allow self-registration as admin/coach.
         // Admin/coach promotion happens only via setUserRole (admin-only)
         // or claimAdmin RPC with a server-side invite code.
-        const ALLOWED_SELF_ROLES = ['parent', 'rider', 'driver'];
+        const ALLOWED_SELF_ROLES = ['parent', 'rider'];
         const safeRole = ALLOWED_SELF_ROLES.includes(role) ? role : 'parent';
         let data, error;
         for (let attempt = 0; attempt < 3; attempt++) {
@@ -170,13 +170,10 @@ const Vogyr = (function () {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Not authenticated.' };
 
-        // SECURITY: strip privileged role escalation.
-        // Self-service may only set parent/rider/driver. Coach/admin
-        // promotion must go through setUserRole (admin-only, RLS-enforced).
+        // Role changes are never accepted through self-service profile updates.
+        // Driver assignment is an administrator action gated by database verification.
         const safeData = { ...(profileData || {}) };
-        if (safeData.role === 'admin' || safeData.role === 'coach') {
-            delete safeData.role;
-        }
+        delete safeData.role;
         // Never allow changing id/email via profile update.
         delete safeData.id;
         delete safeData.email;
@@ -190,9 +187,19 @@ const Vogyr = (function () {
         return { success: true };
     }
 
+    async function canOfferRide() {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) return false;
+        const { data, error } = await supabaseClient.rpc('vogyr_can_offer_ride');
+        return !error && data === true;
+    }
+
     async function offerRide(rideData) {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Please log in to offer a ride.' };
+        if (!(await canOfferRide())) {
+            return { success: false, message: 'Ride offers require an adult account (18+) with administrator-approved date-of-birth, licence, and insurance verification.' };
+        }
 
         const { data: currentUser } = await supabaseClient
             .from('users')
@@ -680,35 +687,21 @@ const Vogyr = (function () {
     async function submitVerification(v) {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (!user) return { success: false, message: 'Not authenticated.' };
-
-        const { data: existing } = await supabaseClient
-            .from('driver_verifications')
-            .select('status')
-            .eq('user_id', user.id)
-            .maybeSingle();
-
-        const status = existing && existing.status === 'verified' ? 'verified' : 'pending';
-
-        const { data, error } = await supabaseClient
-            .from('driver_verifications')
-            .upsert({
-                user_id: user.id,
-                full_legal_name: v.fullLegalName || '',
-                license_number: v.licenseNumber || '',
-                license_state: v.licenseState || '',
-                license_expiry: v.licenseExpiry || null,
-                insurance_provider: v.insuranceProvider || '',
-                insurance_policy_number: v.insurancePolicyNumber || '',
-                insurance_expiry: v.insuranceExpiry || null,
-                vehicle_make_model: v.vehicleMakeModel || '',
-                vehicle_plate: v.vehiclePlate || '',
-                background_consent: !!v.backgroundConsent,
-                status: status,
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id' })
-            .select()
-            .single();
-
+        const { data, error } = await supabaseClient.from('driver_verifications').upsert({
+            user_id: user.id,
+            date_of_birth: v.dateOfBirth || null,
+            full_legal_name: v.fullLegalName || '',
+            license_number: v.licenseNumber || '',
+            license_state: v.licenseState || '',
+            license_expiry: v.licenseExpiry || null,
+            insurance_provider: v.insuranceProvider || '',
+            insurance_policy_number: v.insurancePolicyNumber || '',
+            insurance_expiry: v.insuranceExpiry || null,
+            vehicle_make_model: v.vehicleMakeModel || '',
+            vehicle_plate: v.vehiclePlate || '',
+            background_consent: !!v.backgroundConsent,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' }).select().single();
         if (error) return { success: false, message: error.message };
         return { success: true, verification: data };
     }
@@ -2182,6 +2175,7 @@ const Vogyr = (function () {
         logout,
         updateProfile,
         offerRide,
+        canOfferRide,
         findRides,
         findSquadRides,
         getAllRides,

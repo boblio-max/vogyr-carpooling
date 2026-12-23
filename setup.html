@@ -124,7 +124,7 @@
                 <!-- STEP 3: DRIVER / VEHICLE PREFERENCES -->
                 <div class="step-container" id="step-3">
                     <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
-                        Are you planning to offer rides to other players on your squad? If so, enter vehicle details. (Skip if not driving)
+                        You can save vehicle details for your profile. Adding a vehicle does not grant driving privileges. Driver access is limited to adults aged 18+ after administrator-approved date-of-birth, licence, and insurance verification.
                     </p>
 
                     <div class="form-group">
@@ -354,12 +354,9 @@
             const seats = document.getElementById('setup-car-seats').value;
 
             let vehicle = null;
-            let role = currentUser.role;
 
             if (make) {
                 vehicle = { make, model: '', color, plate }; // make holds make/model
-                // If they add vehicle details, make sure their role becomes driver-enabled
-                role = 'driver'; 
             }
 
             // Preferences
@@ -372,7 +369,6 @@
                 club,
                 team,
                 avatar: avatarBase64 || Vogyr.DEFAULT_AVATAR,
-                role,
                 vehicle,
                 preferences: { maxDistance, timeFlexibility }
             };
